@@ -149,6 +149,7 @@ Note: The Neutral and ThumbsUp gestures do not tell whether the trigger is press
 
 GripTriggerOSC is a separate application that reads the actual state of the controller triggers and grips from SteamVR and sends it to VRC Scaler OSC over OSC. This makes button detection more accurate for gesture scaling and for [Double-tap Mute to set gestures]. It is optional: without it, only the gestures in the table above are used.
 
+* Download: [Latest GripTriggerOSC release](https://github.com/phone2345/GripTriggerOSC/releases/latest) (Windows x64, Linux x64)
 * How to use: Run GripTriggerOSC and VRC Scaler OSC on the computer that runs SteamVR. They connect automatically, in any starting order, and need no setup. UsingOSCQuery must be Y in the user settings.
 * How it works: Pressing or releasing a button updates its state immediately. When the gesture changes afterwards, the table above applies again, and only the trigger for Neutral and ThumbsUp follows the actual state.
 * If GripTriggerOSC is forced to close, a button may stay pressed. Start GripTriggerOSC again to correct it.

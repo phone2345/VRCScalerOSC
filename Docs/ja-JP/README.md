@@ -149,6 +149,7 @@ VRモード：
 
 GripTriggerOSC は別のアプリケーションです。SteamVR からコントローラーのトリガーとグリップの実際の状態を読み取り、OSC で VRC Scaler OSC に送信します。これにより、ジェスチャー スケーリングと、マイクボタンのダブルクリックによるジェスチャー切り替えのボタン判定がより正確になります。使用は任意で、使用しない場合は上の表のジェスチャーだけで判定します。
 
+* ダウンロード: [GripTriggerOSC の最新バージョン](https://github.com/phone2345/GripTriggerOSC/releases/latest) (Windows x64、Linux x64)
 * 使用方法: SteamVR を実行しているコンピューターで GripTriggerOSC と VRC Scaler OSC を実行します。起動順に関係なく自動的に接続され、設定は不要です。ユーザー設定の UsingOSCQuery は Y にしてください。
 * 判定方法: ボタンを押すか離すと、状態がすぐに更新されます。その後ジェスチャーが変わると上の表に従って判定し直し、Neutral と ThumbsUp のトリガーだけは実際の状態に従います。
 * GripTriggerOSC が強制終了されると、ボタンが押されたままの状態になることがあります。GripTriggerOSC をもう一度起動すると元に戻ります。

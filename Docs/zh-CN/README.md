@@ -148,6 +148,7 @@ A: 请于发布VRC Scaler OSC的网站或Discord频道寻求作者协助。
 
 GripTriggerOSC是另外的应用程式，可从SteamVR读取控制器板机键与抓握键的实际状态，并透过OSC传送给VRC Scaler OSC，让手势缩放与`双击麦克风键切换缩放手势`的按键判断更准确。此功能为选用，未使用GripTriggerOSC时仅以上表的手势判断。
 
+* 下载: [GripTriggerOSC最新版本](https://github.com/phone2345/GripTriggerOSC/releases/latest) (Windows x64、Linux x64)
 * 使用方法: 在执行SteamVR的电脑上同时执行GripTriggerOSC与VRC Scaler OSC，两者会自动连线，不需额外设定，也不限开启顺序。使用者设定中的UsingOSCQuery必须为Y。
 * 判断方式: 按下或放开按键时会立即更新状态。之后手势改变时，会依上表重新判断，只有Neutral与ThumbsUp的板机键以实际状态为准。
 * 若GripTriggerOSC被强制结束，按键可能停留在按下的状态，重新执行GripTriggerOSC即可恢复。

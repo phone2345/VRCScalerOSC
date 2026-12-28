@@ -10,7 +10,7 @@ VRC Scaler OSC is a utility application for changing avatar height in VRChat by 
 
 * Modify avatar height within allowed ranges with options for immediate change or smooth transitions. Height values can be input in meters, multiples, percentage increases/decreases, and feet/inches will automatically convert to meters.
 * Support gesture-based height adjustment, including the classic "scale the world" mode with options to select different gesture combinations or disable.
-* Optionally use the actual controller button states reported by GripTriggerOSC (a separate SteamVR application) for gesture scaling. See section 2.5 of the documentation.
+* Optionally use the actual controller button states reported by [GripTriggerOSC](https://github.com/phone2345/GripTriggerOSC/releases/latest) (a separate SteamVR application) for gesture scaling. See section 2.5 of the documentation.
 * Available in Chinese, English, Japanese, and Korean interfaces, with versions for Windows 64-bit, Linux 64-bit, and standalone headsets (PICO, Quest).
 * Allows control through specific avatar parameters, enabling potential development of avatar menu control plugins.
 * Compatible with avatars using the [Jackal Scaling System](https://spacejackal.gumroad.com/l/JackalScaler) by Space Jackal (sold separately). See section 2.10 of the documentation.
