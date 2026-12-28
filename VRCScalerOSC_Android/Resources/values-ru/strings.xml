@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC закрыт</string>
+  <string name="starting">Запуск…</string>
+  <string name="waiting">Ожидание VRChat (порт приёма %1$s)</string>
+  <string name="ready">Подключено к VRChat</string>
+  <string name="ready_tracking">Подключено к VRChat, координаты контроллеров получены</string>
+  <string name="failed">Не удалось запустить OSC: %1$s</string>
+  <string name="stop">Остановить</string>
+  <string name="connection">IP: %1$s\nПорт отправки: %2$s\nПорт приёма: %3$s</string>
+  <string name="auto_close">Закрывать автоматически при закрытии VRChat</string>
+  <string name="sound">Звуковой сигнал при подключении и автоматическом закрытии</string>
+  <string name="close">Закрыть</string>
+  <string name="keep_running">Работать в фоне</string>
+</resources>

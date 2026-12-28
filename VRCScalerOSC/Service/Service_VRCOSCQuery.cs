@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
 using VRC.OSCQuery;
@@ -11,6 +12,8 @@ namespace VRCScalerOSC.Service
     public class Service_VRCOSCQuery : IDisposable
     {
         private OSCQueryService? _service;
+        private Service_OSCDiscovery? _discovery;
+        private readonly System.Threading.Timer _networkChangedTimer;
         private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
         public int? TcpPort { get { return _service?.TcpPort; } }
         public int? OscPort { get { return _service?.OscPort; } }
@@ -22,43 +25,142 @@ namespace VRCScalerOSC.Service
         public delegate void EventHandler(OSCQueryServiceProfile? profile, List<OSCData> data);
         public event EventHandler? VRCDatareceived;
 
-        ~Service_VRCOSCQuery()
+        public Service_VRCOSCQuery()
         {
-            RemoveEndPoint();
+            _networkChangedTimer = new System.Threading.Timer(_ => RefreshNetwork(), null, Timeout.Infinite, Timeout.Infinite);
         }
 
         public void Dispose()
         {
-            RemoveEndPoint();
+            Stop();
+            _networkChangedTimer.Dispose();
+            GC.SuppressFinalize(this);
         }
 
+        /// <summary>
+        /// Stops the previous service and advertises a new one. UdpPort should already be bound, so that other
+        /// applications are never told to send to a port nobody listens on.
+        /// </summary>
         public int ReStart(IPAddress LocalIp, int UdpPort = 9001)
         {
-            IgnoreProfileList.Clear();
-            ProfileList.Clear();
             Stop();
-            _service = new OSCQueryServiceBuilder()
-                .WithServiceName("VRCScalerOSC")
-                .WithUdpPort(UdpPort <= 0 ? FindPortInRange(9010, 9100) : UdpPort)
-                .WithTcpPort(GetAvailablePort())
-                .WithHostIP(LocalIp)
-                .WithOscIP(LocalIp)
-                .AddListenerForServiceType(Service_OnOscQueryServiceAdded, OSCQueryServiceProfile.ServiceType.OSCQuery)
-                .WithDefaults()
-                .Build();
-            RemoveEndPoint();
-            AddEndPoint();
-            return _service.OscPort;
+            IgnoreProfileList.Clear();
+            lock (ProfileList)
+            {
+                ProfileList.Clear();
+            }
+            // Other applications may remember a service by its name only, so a new port needs a new name.
+            string serviceName = $"VRCScalerOSC-{Random.Shared.Next(0x10000):X4}";
+            Service_OSCDiscovery discovery = new();
+            _discovery = discovery;
+            try
+            {
+                _service = new OSCQueryServiceBuilder()
+                    .WithServiceName(serviceName)
+                    .WithUdpPort(UdpPort <= 0 ? FindPortInRange(9010, 9100) : UdpPort)
+                    .WithTcpPort(GetAvailablePort())
+                    .WithHostIP(LocalIp)
+                    .WithOscIP(LocalIp)
+                    .AddListenerForServiceType(Service_OnOscQueryServiceAdded, OSCQueryServiceProfile.ServiceType.OSCQuery)
+                    .WithDiscovery(discovery)
+                    .StartHttpServer()
+                    .Build();
+                AddEndPoint();
+                _service.AdvertiseOSCQueryService(serviceName, _service.TcpPort);
+                _service.AdvertiseOSCService(serviceName, _service.OscPort);
+                discovery.Start();
+                // The library follows network changes on Windows, the Android app reports them itself.
+                if (!OperatingSystem.IsWindows() && !OperatingSystem.IsAndroid())
+                {
+                    NetworkChange.NetworkAddressChanged += NetworkChange_NetworkAddressChanged;
+                }
+                return _service.OscPort;
+            }
+            catch
+            {
+                Stop();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Whether a VRChat found on this device still has its OSCQuery service open. It closes together with VRChat.
+        /// </summary>
+        public bool IsVRChatRunning()
+        {
+            OSCQueryServiceProfile[] profiles;
+            lock (ProfileList)
+            {
+                profiles = [.. ProfileList.Values];
+            }
+            return profiles.Any(profile => IsLocalAddress(profile.address) && IsPortOpen(profile.address, profile.port));
+        }
+
+        private static bool IsLocalAddress(IPAddress address)
+        {
+            if (IPAddress.IsLoopback(address))
+            {
+                return true;
+            }
+            try
+            {
+                using Socket socket = new(address.AddressFamily, SocketType.Dgram, ProtocolType.Udp);
+                socket.Bind(new IPEndPoint(address, 0));
+                return true;
+            }
+            catch (SocketException)
+            {
+                return false;
+            }
+        }
+
+        private static bool IsPortOpen(IPAddress address, int port)
+        {
+            using Socket socket = new(address.AddressFamily, SocketType.Stream, ProtocolType.Tcp);
+            using CancellationTokenSource timeout = new(2000);
+            try
+            {
+                socket.ConnectAsync(new IPEndPoint(address, port), timeout.Token).AsTask().GetAwaiter().GetResult();
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                // Nobody refused the connection: VRChat is only suspended, for example while the headset sleeps.
+                return true;
+            }
+            catch (SocketException)
+            {
+                return false;
+            }
+        }
+
+        /// <summary>Makes the running service visible again after a network change, without restarting it.</summary>
+        public void RefreshNetwork()
+        {
+            IgnoreProfileList.Clear();
+            _discovery?.Start();
+        }
+
+        private void NetworkChange_NetworkAddressChanged(object? sender, EventArgs e)
+        {
+            // One change raises several events: wait until the addresses have settled.
+            _networkChangedTimer.Change(1000, Timeout.Infinite);
         }
 
         private void Service_OnOscQueryServiceAdded(OSCQueryServiceProfile obj)
         {
+            if (obj.name.Contains("VRChat-Client"))
+            {
+                lock (ProfileList)
+                {
+                    ProfileList[obj.name] = obj;
+                }
+            }
             if (VRCDatareceived != null && obj.name.Contains("VRChat-Client") && GetVRCInitOSCData(obj, out List<OSCData> oOSCDataList))
             {
                 string AvatarId = oOSCDataList.Find((data) => { return data.Addr == "/avatar/change"; })?.ValueString ?? "";
                 if (oOSCDataList.Count > 0)
                 {
-                    ProfileList.TryAdd(obj.name, obj);
                     CurrentAvatarId = AvatarId;
                     if (oOSCDataList.Count > 0)
                     {
@@ -69,8 +171,13 @@ namespace VRCScalerOSC.Service
         }
         public void Stop()
         {
-            RemoveEndPoint();
+            NetworkChange.NetworkAddressChanged -= NetworkChange_NetworkAddressChanged;
+            _networkChangedTimer.Change(Timeout.Infinite, Timeout.Infinite);
+            // Say goodbye while the HTTP server is still running, then close it.
+            _discovery?.Dispose();
+            _discovery = null;
             _service?.Dispose();
+            _service = null;
         }
 
         private void AddEndPoint()
@@ -88,21 +195,6 @@ namespace VRCScalerOSC.Service
             _service?.AddEndpoint<float>("/usercamera/*", Attributes.AccessValues.ReadWrite);
             _service?.AddEndpoint("/usercamera/Pose", "ffffff", Attributes.AccessValues.WriteOnly);
         }
-        private void RemoveEndPoint()
-        {
-            _service?.RemoveEndpoint("/avatar/change");
-            _service?.RemoveEndpoint("/avatar/parameters/*");
-            _service?.RemoveEndpoint("/avatar/parameters/*");
-            _service?.RemoveEndpoint("/avatar/parameters/*");
-            _service?.RemoveEndpoint("/avatar/eyeheightscalingallowed");
-            _service?.RemoveEndpoint("/tracking/vrsystem/head/pose");
-            _service?.RemoveEndpoint("/tracking/vrsystem/leftwrist/pose");
-            _service?.RemoveEndpoint("/tracking/vrsystem/rightwrist/pose");
-            _service?.RemoveEndpoint("/usercamera/*");
-            _service?.RemoveEndpoint("/usercamera/*");
-            _service?.RemoveEndpoint("/usercamera/*");
-            _service?.RemoveEndpoint("/usercamera/Pose");
-        }
         static int GetAvailablePort()
         {
             TcpListener l = new(IPAddress.Loopback, 0);
@@ -111,6 +203,7 @@ namespace VRCScalerOSC.Service
             l.Stop();
             return port;
         }
+        /// <summary>Returns a random free UDP port in the range.</summary>
         public static int FindPortInRange(int startPort, int endPort)
         {
             Random random = new();
@@ -129,9 +222,8 @@ namespace VRCScalerOSC.Service
             {
                 try
                 {
-                    TcpListener l = new(IPAddress.Any, port);
-                    l.Start();
-                    l.Stop();
+                    using UdpClient udp = new(AddressFamily.InterNetwork) { ExclusiveAddressUse = true };
+                    udp.Client.Bind(new IPEndPoint(IPAddress.Any, port));
                     return port;
                 }
                 catch (SocketException)
@@ -139,7 +231,7 @@ namespace VRCScalerOSC.Service
                     continue;
                 }
             }
-            return GetAvailablePort();
+            return Extensions.GetAvailableUdpPort();
         }
 
         public bool GetVRCInitOSCData(OSCQueryServiceProfile profile, out List<OSCData> returnOSCDataList)

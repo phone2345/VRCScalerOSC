@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC telah ditutup</string>
+  <string name="starting">Sedang dimulakan…</string>
+  <string name="waiting">Menunggu VRChat (port terima %1$s)</string>
+  <string name="ready">Disambungkan ke VRChat</string>
+  <string name="ready_tracking">Disambungkan ke VRChat, menerima kedudukan pengawal</string>
+  <string name="failed">OSC tidak dapat dimulakan: %1$s</string>
+  <string name="stop">Henti</string>
+  <string name="connection">IP: %1$s\nPort hantar: %2$s\nPort terima: %3$s</string>
+  <string name="auto_close">Tutup secara automatik apabila VRChat ditutup</string>
+  <string name="sound">Mainkan bunyi apabila disambungkan dan ditutup secara automatik</string>
+  <string name="close">Tutup</string>
+  <string name="keep_running">Jalankan di latar belakang</string>
+</resources>

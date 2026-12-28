@@ -94,24 +94,26 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             functions.AddEvent($"{oscPathPrefix}/ShowFocus", TransferToggleData);
             functions.AddEvent($"{oscPathPrefix}/AudioFromCamera", TransferToggleData);
             functions.AddEvent($"{oscPathPrefix}/LookAtMe", TransferToggleData);
-            functions.AddEvent($"{oscPathPrefix}/Zoom", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/Exposure", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/FocalDistance", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/Aperture", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/Hue", TransferValueData2);
-            functions.AddEvent($"{oscPathPrefix}/Saturation", TransferValueData2);
-            functions.AddEvent($"{oscPathPrefix}/Lightness", TransferValueData2);
-            functions.AddEvent($"{oscPathPrefix}/FlySpeed", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/TurnSpeed", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/SmoothingStrength", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/PhotoRate", TransferValueData);
-            functions.AddEvent($"{oscPathPrefix}/Duration", TransferValueData);
+            functions.AddEvent($"{oscPathPrefix}/Zoom", TransferValueDataZoom);
+            functions.AddEvent($"{oscPathPrefix}/Exposure", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/FocalDistance", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/Aperture", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/Hue", TransferValueDataHSV);
+            functions.AddEvent($"{oscPathPrefix}/Saturation", TransferValueDataHSV);
+            functions.AddEvent($"{oscPathPrefix}/Lightness", TransferValueDataHSV);
+            functions.AddEvent($"{oscPathPrefix}/FlySpeed", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/TurnSpeed", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/SmoothingStrength", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/PhotoRate", TransferValueDataCamera);
+            functions.AddEvent($"{oscPathPrefix}/Duration", TransferValueDataCamera);
             functions.AddEvent($"{oscPathPrefix}/LookAtMeOffsetPuppetOn", (IsInitialized, service, data) =>
             {
                 if (data.ValueB.HasValue && !data.ValueB.Value)
                 {
                     _timer1.Change(Timeout.Infinite, Timeout.Infinite);
                     _timer1Runing = false;
+                    _timer2.Change(Timeout.Infinite, Timeout.Infinite);
+                    _timer2Runing = false;
                 }
             });
             functions.AddEvent($"{oscPathPrefix}/LookAtMeXOffset", (IsInitialized, service, data) =>
@@ -193,7 +195,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 if (data.ValueB.HasValue && data.ValueB.Value)
                 {
                     service?.SendOscMessage(OSCData.GetTrueOSCData("/usercamera" + data.Addr[oscPathPrefix.Length..].ToString(), "T"));
-                    service?.SendOscMessage(OSCData.GetFalseOSCData(data.Addr[oscPathPrefix.Length..].ToString(), data.TypeString));
+                    service?.SendOscMessage(OSCData.GetFalseOSCData("/usercamera" + data.Addr[oscPathPrefix.Length..].ToString(), data.TypeString));
                 }
             }
         }
@@ -211,7 +213,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
-        private void TransferValueData(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
+        private void TransferValueDataCamera(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized && data.ValueF.HasValue)
             {
@@ -232,13 +234,34 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
             }
         }
-        private void TransferValueData2(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
+        private void TransferValueDataHSV(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized && data.ValueF.HasValue)
             {
                 string param = data.Addr[oscPathPrefix.Length..].ToString().Trim('/');
                 float valueF = data.ValueF.Value;
                 valueF = valueF * (ParamLimit[param][2] - ParamLimit[param][1]) + ParamLimit[param][1];
+                service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
+            }
+        }
+        private void TransferValueDataZoom(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
+        {
+            if (IsInitialized && data.ValueF.HasValue)
+            {
+                string param = data.Addr[oscPathPrefix.Length..].ToString().Trim('/');
+                float valueF = data.ValueF.Value;
+                if (data.ValueF.Value > 0.5f)
+                {
+                    valueF = ParamLimit[param][0] * MathF.Pow(ParamLimit[param][2]/ ParamLimit[param][0], (valueF - 0.5f) * 2f);
+                }
+                else if (data.ValueF.Value < 0.5f)
+                {
+                    valueF = ParamLimit[param][1] * MathF.Pow(ParamLimit[param][0] / ParamLimit[param][1], valueF * 2f);
+                }
+                else
+                {
+                    valueF = ParamLimit[param][0];
+                }
                 service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
             }
         }

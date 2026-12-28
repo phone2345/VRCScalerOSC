@@ -64,6 +64,8 @@
                 Key.GroupBoxCustom => "ユーザー設定",
                 Key.ButtonCustomImport => "インポート",
                 Key.ButtonCustomExport => "エクスポート",
+                Key.OscPortNumberError => "OSC設定エラー：portは1～65535の数値で入力してください。",
+                Key.OscPortOccupiedError => "OSC設定エラー：受信portが既に使用されている可能性があります。",
                 _ => text.ToString(),
             };
         }

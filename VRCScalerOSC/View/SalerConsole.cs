@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Net;
+using System.Net.Sockets;
 using System.Text;
 using VRCScalerOSC.Controller;
 using VRCScalerOSC.Localization;
@@ -21,6 +22,10 @@ namespace VRCScalerOSC.View
         private int _cursorN = 20;
         private char _cursor = '_';
         private char _loadingAnimationChar = ' ';
+        private string _errorMessage = string.Empty;
+        private string _inputErrorMessage = string.Empty;
+        private string _errorOSCPortOccupied;
+        private string _errorOSCPortNumber;
         public ScalerCosole(Controller_Scaler controller)
         {
             Console.OutputEncoding = Encoding.UTF8;
@@ -28,11 +33,13 @@ namespace VRCScalerOSC.View
             _customSetting = controller.CustomSetting;
             _viewModelScaler = controller.ViewModelScaler;
             _controller_Scaler = controller;
+            _errorOSCPortOccupied = new Localization_enUS().OscPortOccupiedError;
+            _errorOSCPortNumber = new Localization_enUS().OscPortNumberError;
         }
 
         public void Run()
         {
-            _controller_Scaler.OSCSetup();
+            RunOSC(_controller_Scaler.OSCSetup);
             StringBuilder inputBuffer = new();
             StringBuilder screenBuilder = new();
 
@@ -232,6 +239,8 @@ namespace VRCScalerOSC.View
         }
         private bool DoCommend(string command)
         {
+            // An input error is shown until the next command; an OSC error (_errorMessage) until OSC is running again.
+            _inputErrorMessage = string.Empty;
             if (string.IsNullOrEmpty(command?.Trim())) return true;
 
             //pathc space
@@ -253,7 +262,7 @@ namespace VRCScalerOSC.View
             }
 
             //do commands
-            string[] commandOrder = command.ToLower().Split(' ');
+            string[] commandOrder = command.ToLower().Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (command.Equals("exit", StringComparison.CurrentCultureIgnoreCase)) return false;
             else if (command.Equals("d", StringComparison.CurrentCultureIgnoreCase)) _controller_Scaler.StartScalingByTime();
             else if (command.Equals("c", StringComparison.CurrentCultureIgnoreCase)) _controller_Scaler.StopScaling();
@@ -275,19 +284,25 @@ namespace VRCScalerOSC.View
             }
             else if (commandOrder.Length == 3 && commandOrder[0].Equals("port", StringComparison.OrdinalIgnoreCase))
             {
-                if (int.TryParse(commandOrder[2], out int portNumber) && portNumber > 0)
+                // Receive port 0 selects a random port.
+                if (!ushort.TryParse(commandOrder[2], out ushort portNumber) || (portNumber == 0 && commandOrder[1] != "r"))
+                {
+                    _inputErrorMessage = _errorOSCPortNumber;
+                }
+                else
                 {
                     if (commandOrder[1] == "s")
                     {
                         _viewModelScaler.SendPort = portNumber.ToString();
                         _customSetting.ServerOSC_SendPort = portNumber;
-                        _controller_Scaler.OSCSetup();
+                        RunOSC(_controller_Scaler.OSCSetup);
                     }
                     else if (commandOrder[1] == "r")
                     {
                         _viewModelScaler.ReceivePort = portNumber.ToString();
                         _customSetting.ServerOSC_ReceivePort = portNumber;
-                        _controller_Scaler.OSCSetup();
+                        _customSetting.ServerOSC_RandomReceiverPort = portNumber == 0;
+                        RunOSC(_controller_Scaler.OSCSetup);
                     }
                 }
             }
@@ -295,8 +310,7 @@ namespace VRCScalerOSC.View
             {
                 _viewModelScaler.IP = address.ToString();
                 _customSetting.ServerOSC_IP = address;
-                _controller_Scaler.OSCSetup();
-                _controller_Scaler.OSCSetup();
+                RunOSC(_controller_Scaler.OSCSetup);
             }
             else if (commandOrder.Length == 2 && float.TryParse(commandOrder[1].Trim('m').Trim('x').Trim('p').Trim(), out float valueF))
             {
@@ -348,6 +362,20 @@ namespace VRCScalerOSC.View
             }
             return true;
         }
+        private void RunOSC(Action action)
+        {
+            try
+            {
+                action();
+                _errorMessage = string.Empty;
+            }
+            catch (Exception ex)
+            {
+                // The system message is localized and may not fit the console, so show the error code.
+                string reason = ex is SocketException socketException ? socketException.SocketErrorCode.ToString() : ex.GetType().Name;
+                _errorMessage = $"{_errorOSCPortOccupied} ({reason})";
+            }
+        }
         private string EyeHeight_Format(float height)
         {
             if (_viewModelScaler.IsInitialized || true)
@@ -373,6 +401,14 @@ namespace VRCScalerOSC.View
 
         private string StateText(ViewModel_Scaler viewModel)
         {
+            if (!string.IsNullOrEmpty(_inputErrorMessage))
+            {
+                return _inputErrorMessage;
+            }
+            if (!string.IsNullOrEmpty(_errorMessage))
+            {
+                return _errorMessage;
+            }
             string cancelled = (!viewModel.IsScalingRunning && viewModel.ScalingCountdownSeconds > 0) ? " (Cancelled)" : "";
             if (viewModel.IsInitialized && viewModel.ScalingCountdownSeconds >= 0)
             {

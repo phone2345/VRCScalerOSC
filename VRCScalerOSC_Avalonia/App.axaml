@@ -1,0 +1,105 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="VRCScalerOSC_Avalonia.App"
+             Name="VRC Scaler OSC"
+             RequestedThemeVariant="Light">
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact" />
+
+    <!-- Captions shrink instead of being cut off: translations and installed CJK fonts differ in width. -->
+    <Style Selector="Button, CheckBox">
+      <Setter Property="ContentTemplate">
+        <DataTemplate x:DataType="x:String">
+          <Viewbox StretchDirection="DownOnly">
+            <TextBlock Text="{Binding}" />
+          </Viewbox>
+        </DataTemplate>
+      </Setter>
+    </Style>
+
+    <Style Selector="Button">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background" Value="#FDFDFD" />
+      <Setter Property="BorderBrush" Value="#C4C4C4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Padding" Value="2,0" />
+      <Setter Property="Margin" Value="3" />
+    </Style>
+    <!-- Keep the coloured captions (green/red/blue) while hovered or pressed. -->
+    <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#E0EEF9" />
+      <Setter Property="BorderBrush" Value="#0078D4" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#CCE4F7" />
+      <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
+    </Style>
+    <Style Selector="Button.drop">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+
+    <Style Selector="TextBox">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="Red" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <!-- Yellow input field, as in the Windows version. -->
+    <Style Selector="TextBox.height /template/ Border#PART_BorderElement">
+      <Setter Property="Background" Value="#FFFFC0" />
+    </Style>
+
+    <Style Selector="ComboBox">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="5,0,0,0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style Selector="CheckBox">
+      <Setter Property="MinHeight" Value="0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Padding" Value="5,0,0,0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="CheckBox:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{Binding $parent[CheckBox].Foreground}" />
+    </Style>
+
+    <!-- WinForms-like group box: a frame with the title cut into its top edge. -->
+    <Style Selector="HeaderedContentControl.group">
+      <Setter Property="Margin" Value="3,0" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid>
+            <Border BorderBrush="#D0D0D0" BorderThickness="1" Margin="0,12,0,0" />
+            <Border Background="#F0F0F0" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    Height="24" Margin="7,0,0,0" Padding="3,0">
+              <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center" />
+            </Border>
+            <ContentPresenter Content="{TemplateBinding Content}" Margin="4,26,4,4" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+  </Application.Styles>
+</Application>

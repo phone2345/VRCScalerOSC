@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">ปิด VRC Scaler OSC แล้ว</string>
+  <string name="starting">กำลังเริ่ม…</string>
+  <string name="waiting">กำลังรอ VRChat (พอร์ตรับ %1$s)</string>
+  <string name="ready">เชื่อมต่อกับ VRChat แล้ว</string>
+  <string name="ready_tracking">เชื่อมต่อกับ VRChat แล้ว กำลังรับตำแหน่งคอนโทรลเลอร์</string>
+  <string name="failed">ไม่สามารถเริ่ม OSC ได้: %1$s</string>
+  <string name="stop">หยุด</string>
+  <string name="connection">IP: %1$s\nพอร์ตส่ง: %2$s\nพอร์ตรับ: %3$s</string>
+  <string name="auto_close">ปิดอัตโนมัติเมื่อปิด VRChat</string>
+  <string name="sound">เล่นเสียงเมื่อเชื่อมต่อและเมื่อปิดอัตโนมัติ</string>
+  <string name="close">ปิด</string>
+  <string name="keep_running">ทำงานในเบื้องหลัง</string>
+</resources>

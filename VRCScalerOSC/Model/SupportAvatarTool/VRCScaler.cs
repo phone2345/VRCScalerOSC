@@ -116,9 +116,26 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             {
                 if (isInitialized && data.ValueB.HasValue && data.ValueB.Value)
                 {
-                    service?.SendOscMessage(OSCData.GetTrueOSCData("/input/Jump", "T"));
-                    await Task.Delay(500);
+                    if (data.ValueB.Value)
+                    {
+                        service?.SendOscMessage(OSCData.GetTrueOSCData("/input/Jump", "T"));
+                        await Task.Delay(500);
+                    }
                     service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Jump", "F"));
+                }
+            });
+            functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/Run", (isInitialized, service, data) =>
+            {
+                if (isInitialized && data.ValueB.HasValue)
+                {
+                    if (data.ValueB.Value)
+                    {
+                        service?.SendOscMessage(OSCData.GetTrueOSCData("/input/Run", "T"));
+                    }
+                    else
+                    {
+                        service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
+                    }
                 }
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/Horizontal", (isInitialized, service, data) =>
@@ -133,21 +150,12 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                         speed *= (viewModel.AvatarScaleFactor > 1f ? 1f : viewModel.AvatarScaleFactor);
                         speed = MathF.Abs(speed) < 0.11f ? MathF.Sign(data.ValueF.Value) * 0.11f : speed;
                         service?.SendOscMessage(new OSCData("/input/Horizontal", "f", speed));
-                        if (MathF.Abs(data.ValueF.Value) > 0.95f)
-                        {
-                            service?.SendOscMessage(OSCData.GetTrueOSCData("/input/Run", "T"));
-                        }
-                        else
-                        {
-                            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
-                        }
                     }
                 }
                 else if(_prevMoveHorizontalValue != 0f)
                 {
-                    _prevLookHorizontalValue = 0f;
+                    _prevMoveHorizontalValue = 0f;
                     service?.SendOscMessage(new OSCData("/input/Horizontal", "f", 0f));
-                    service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
                 }
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/Vertical", (isInitialized, service, data) => 
@@ -162,21 +170,12 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                         speed *= (viewModel.AvatarScaleFactor > 1f ? 1f : viewModel.AvatarScaleFactor);
                         speed = MathF.Abs(speed) < 0.11f ? MathF.Sign(data.ValueF.Value) * 0.11f : speed;
                         service?.SendOscMessage(new OSCData("/input/Vertical", "f", speed));
-                        if (MathF.Abs(data.ValueF.Value) > 0.95f)
-                        {
-                            service?.SendOscMessage(OSCData.GetTrueOSCData("/input/Run", "T"));
-                        }
-                        else
-                        {
-                            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
-                        }
                     }
                 }
                 else if(_prevMoveVerticalValue != 0f)
                 {
                     _prevMoveVerticalValue = 0f;
                     service?.SendOscMessage(new OSCData("/input/Vertical", "f", 0f));
-                    service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
                 }
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/LookHorizontal", (isInitialized, service, data) =>
@@ -239,6 +238,15 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     service?.SendOscMessage(OSCData.GetTrueOSCData("/input/UseLeft", "T"));
                     await Task.Delay(500);
                     service?.SendOscMessage(OSCData.GetFalseOSCData("/input/UseLeft", "F"));
+                }
+            });
+            functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/AFKToggle", async (isInitialized, service, data) =>
+            {
+                if (isInitialized && data.ValueB.HasValue && data.ValueB.Value)
+                {
+                    service?.SendOscMessage(OSCData.GetTrueOSCData("/input/AFKToggle", "T"));
+                    await Task.Delay(500);
+                    service?.SendOscMessage(OSCData.GetFalseOSCData("/input/AFKToggle", "F"));
                 }
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/ScaleNow", (isInitialized, service, data) =>
@@ -598,7 +606,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Gesture/Mode", (isInitialized, service, data) =>
             {
-                if (data.ValueI.HasValue && data.ValueI.Value >= 0 && data.ValueI.Value <= 5)
+                if (data.ValueI.HasValue && data.ValueI.Value >= 0 && data.ValueI.Value <= 9)
                 {
                     if (viewModel.IsInitialized) //switch Scaling Gesture Mode 
                     {
@@ -1003,6 +1011,22 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         }
 
         #endregion
+        public override void ResetOSCControlValues(Service_VRCOSCProtocols? service)
+        {
+            _prevMoveHorizontalValue = 0f;
+            _prevMoveVerticalValue = 0f;
+            _prevLookHorizontalValue = 0f;
+            _prevLookVerticalValue = 0f;
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Horizontal", "f"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Vertical", "f"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/LookHorizontal", "f"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/LookVertical", "f"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/UseRight", "F"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/UseLeft", "F"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/AFKToggle", "F"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Jump", "F"));
+            service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
+        }
         private void DoubleClickMuteCanSetGesture(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (data.ValueB.HasValue)

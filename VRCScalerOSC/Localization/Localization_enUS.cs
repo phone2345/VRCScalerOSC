@@ -64,6 +64,8 @@
                 Key.GroupBoxCustom => "Custom Settings",
                 Key.ButtonCustomImport => "Import",
                 Key.ButtonCustomExport => "Export",
+                Key.OscPortNumberError => "OSC Config error: Port number must be between 1 and 65535.",
+                Key.OscPortOccupiedError => "OSC Config error: The receiver port may already be in use.",
                 _ => text.ToString(),
             };
         }

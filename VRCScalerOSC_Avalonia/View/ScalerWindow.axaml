@@ -1,0 +1,127 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="VRCScalerOSC_Avalonia.View.ScalerWindow"
+        Title="VRC Scaler OSC"
+        Icon="/VRCScalerOSC.png"
+        Background="#F0F0F0"
+        SizeToContent="WidthAndHeight"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+  <LayoutTransformControl Name="ScaleRoot">
+    <!-- Same client area and proportions as the Windows form (764 x 341). -->
+    <Grid ColumnDefinitions="764" Height="350" RowDefinitions="*,26" TextElement.FontSize="19">
+
+      <!-- Standard mode -->
+      <Grid Name="PanelStd" Margin="6,4,6,0" ColumnDefinitions="25*,25*,50*" RowDefinitions="24*,43*,33*">
+
+        <HeaderedContentControl Name="GroupHeight" Classes="group" Grid.ColumnSpan="2">
+          <Grid ColumnDefinitions="31*,23*,46*">
+            <DockPanel>
+              <Button Name="ButtonHeightList" Classes="drop" DockPanel.Dock="Right" Content="▼" FontSize="14" />
+              <TextBox Name="TextHeight" Classes="height" />
+            </DockPanel>
+            <ComboBox Name="ComboUnit" Grid.Column="1" />
+            <Button Name="ButtonResetHeight" Grid.Column="2" Margin="3,0,0,0" />
+          </Grid>
+        </HeaderedContentControl>
+        <StackPanel Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6" Height="24" Margin="0,0,14,0"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" Background="#F0F0F0">
+          <TextBlock Name="LabelHeightRange" FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0" />
+          <Button Name="ButtonHeightRange" Width="24" Height="22" Margin="0" Padding="0" ContentTemplate="{x:Null}">
+            <PathIcon Width="14" Height="14"
+                      Data="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z" />
+          </Button>
+        </StackPanel>
+
+        <HeaderedContentControl Name="GroupSpeed" Classes="group" Grid.Row="1">
+          <Grid RowDefinitions="*,*,*" ColumnDefinitions="60*,40*">
+            <DockPanel Margin="0,1">
+              <Button Name="ButtonSpeedList" Classes="drop" DockPanel.Dock="Right" Content="▼" FontSize="14" />
+              <Panel>
+                <TextBox Name="TextTime" />
+                <TextBox Name="TextRate" />
+              </Panel>
+            </DockPanel>
+            <TextBlock Name="LabelSpeedUnit" Grid.Column="1" VerticalAlignment="Center" Margin="7,0,0,0" />
+            <CheckBox Name="CheckFixedRate" Grid.Row="1" Grid.ColumnSpan="2" />
+            <CheckBox Name="CheckAutoAbort" Grid.Row="2" Grid.ColumnSpan="2" />
+          </Grid>
+        </HeaderedContentControl>
+
+        <Grid Grid.Row="1" Grid.Column="1" RowDefinitions="16,10,*,*" Margin="3,2,3,0">
+          <TextBlock Name="LabelProgress" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          <ProgressBar Name="ProgressScaling" Grid.Row="1" Maximum="100" MinWidth="0" MinHeight="0" Height="7"
+                       Foreground="#06B025" Background="#E0E0E0" />
+          <Button Name="ButtonScale" Grid.Row="2" Foreground="Green" />
+          <Button Name="ButtonStop" Grid.Row="3" Foreground="Red" />
+        </Grid>
+
+        <HeaderedContentControl Name="GroupGesture" Classes="group" Grid.Row="2" Grid.ColumnSpan="2">
+          <Grid RowDefinitions="*,*" ColumnDefinitions="52*,48*">
+            <ComboBox Name="ComboGesture" Margin="0,1" />
+            <CheckBox Name="CheckWorldScaling" Grid.Column="1" Margin="5,0,0,0" />
+            <CheckBox Name="CheckDoubleMute" Grid.Row="1" Grid.ColumnSpan="2" />
+          </Grid>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Name="GroupForm" Classes="group" Grid.Column="2">
+          <UniformGrid Columns="3">
+            <Button Name="ButtonLanguage" Margin="3,0" />
+            <Button Name="ButtonSize" Margin="3,0" />
+            <Button Name="ButtonLite" Margin="3,0" />
+          </UniformGrid>
+        </HeaderedContentControl>
+
+        <HeaderedContentControl Name="GroupOsc" Classes="group" Grid.Row="1" Grid.Column="2">
+          <Grid RowDefinitions="*,*,*" ColumnDefinitions="43*,25*,32*">
+            <TextBlock Name="LabelIP" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" />
+            <TextBox Name="TextIP" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,1" />
+            <TextBlock Name="LabelSendPort" Grid.Row="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" />
+            <TextBox Name="TextSendPort" Grid.Row="1" Grid.Column="1" Margin="0,1" />
+            <Button Name="ButtonOscToggle" Grid.Row="1" Grid.Column="2" Margin="3,1,0,1" Foreground="Red" />
+            <TextBlock Name="LabelReceivePort" Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" />
+            <TextBox Name="TextReceivePort" Grid.Row="2" Grid.Column="1" Margin="0,1" />
+            <Button Name="ButtonOscSetup" Grid.Row="2" Grid.Column="2" Margin="3,1,0,1" Foreground="Blue" />
+          </Grid>
+        </HeaderedContentControl>
+        <Border Grid.Row="1" Grid.Column="2" Background="#F0F0F0" Height="24" Margin="0,0,14,0" Padding="4,0"
+                HorizontalAlignment="Right" VerticalAlignment="Top">
+          <CheckBox Name="CheckRandomPort" FontSize="12" />
+        </Border>
+
+        <HeaderedContentControl Name="GroupCustom" Classes="group" Grid.Row="2" Grid.Column="2">
+          <UniformGrid Columns="2">
+            <Button Name="ButtonImport" />
+            <Button Name="ButtonExport" />
+          </UniformGrid>
+        </HeaderedContentControl>
+      </Grid>
+
+      <!-- Lite mode; the 33 value buttons are added in code. -->
+      <Grid Name="PanelLite" Margin="6,4,6,0" IsVisible="False"
+            ColumnDefinitions="10.5*,14.5*,14.5*,14.5*,14.5*,14.5*,17*" RowDefinitions="*,*,*,*,*">
+        <UniformGrid Name="PanelPercent" Grid.RowSpan="5" Columns="1" />
+        <Button Name="ButtonStd" Grid.Column="6" />
+        <CheckBox Name="CheckInstant" Grid.Row="1" Grid.Column="6" Margin="3" Foreground="Blue" />
+        <CheckBox Name="CheckMultiplier" Grid.Row="2" Grid.Column="6" Margin="3" />
+        <Button Name="ButtonStopLite" Grid.Row="3" Grid.Column="6" Foreground="Red" />
+        <Button Name="ButtonResetLite" Grid.Row="4" Grid.Column="6" />
+      </Grid>
+
+      <!-- Status line -->
+      <StackPanel Name="PanelStatus" Grid.Row="1" Orientation="Horizontal" Spacing="10" Margin="12,0" TextElement.FontSize="12">
+        <TextBlock Name="LabelCurrent" VerticalAlignment="Center" />
+        <TextBlock Name="ValueCurrent" VerticalAlignment="Center" />
+        <TextBlock Name="LabelDefault" VerticalAlignment="Center" />
+        <TextBlock Name="ValueDefault" VerticalAlignment="Center" />
+        <TextBlock Name="LabelFactor" VerticalAlignment="Center" />
+        <TextBlock Name="ValueFactor" VerticalAlignment="Center" />
+        <TextBlock Name="LabelWristFailed" VerticalAlignment="Center" Foreground="Red" IsVisible="False" />
+        <TextBlock Name="LabelScalingDisabled" VerticalAlignment="Center" Foreground="Red" IsVisible="False" />
+      </StackPanel>
+      <!-- Temporarily replaces the status line. -->
+      <TextBlock Name="LabelError" Grid.Row="1" Margin="12,0" FontSize="12" VerticalAlignment="Center"
+                 Foreground="Red" TextTrimming="CharacterEllipsis" IsVisible="False" />
+    </Grid>
+  </LayoutTransformControl>
+</Window>

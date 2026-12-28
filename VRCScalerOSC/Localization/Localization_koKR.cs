@@ -64,6 +64,8 @@
                 Key.GroupBoxCustom => "사용자 설정",
                 Key.ButtonCustomImport => "가져오기",
                 Key.ButtonCustomExport => "내보내기",
+                Key.OscPortNumberError => "OSC 설정 오류: port는 1~65535 사이의 숫자여야 합니다.",
+                Key.OscPortOccupiedError => "OSC 설정 오류: 수신 port가 이미 사용 중일 수 있습니다.",
                 _ => text.ToString(),
             };
         }

@@ -8,13 +8,15 @@ VRC Scaler OSC is a utility application for changing avatar height in VRChat by 
 
 * Modify avatar height within allowed ranges with options for immediate change or smooth transitions. Height values can be input in meters, multiples, percentage increases/decreases, and feet/inches will automatically convert to meters.
 * Support gesture-based height adjustment, including the classic "scale the world" mode with options to select different gesture combinations or disable.
-* Available in Chinese, English, Japanese, and Korean interfaces, with versions for Windows 64-bit and Linux 64-bit.
+* Available in Chinese, English, Japanese, and Korean interfaces, with versions for Windows 64-bit, Linux 64-bit, and standalone headsets (Android).
 * Allows control through specific avatar parameters, enabling potential development of avatar menu control plugins.
 
 ### **1.2 Program Version**
 
 * Program written in C#, using self-developed OSC packet handling packages and [VRC OSC Query](https://github.com/vrchat-community/vrc-oscquery-lib)
 * Desktop (Windows) version: Chinese, English, Japanese, and Korean interfaces, compatible with Windows 10 and above
+* Desktop (Linux) version: Chinese, English, Japanese, and Korean interfaces, compatible with Linux 64-bit operating systems
+* Standalone headset (Android) version: Installed directly on PICO and Quest headsets. It runs in the background and is controlled from the VRChat menu. See the [Android guide](README_Android.md) for installation and use
 * Command-line (Console) version: English interface, compatible with Windows and Linux 64-bit operating systems
 * Planned to be open-sourced under MIT license. If your system doesn't support it, you can compile or modify it from source code yourself.
 
@@ -41,7 +43,7 @@ VR Mode:
   A: Please first confirm that OSC is enabled in VRChat.
 
 * Why doesn't the avatar height information in the application update?  
-  A: Check if the receive port is already in use or blocked by firewall/antivirus software. If using VRChat standalone versions (Quest, Pico), VRC Scaler OSC cannot currently receive OSC packets from these versions, only send them. Therefore, displaying current status, gesture scaling, and VRChat menu control functions will not work properly.
+  A: Check if the receive port is already in use or blocked by firewall/antivirus software. If VRC Scaler OSC runs on a computer and VRChat runs on a standalone headset (Quest, Pico), it cannot currently receive OSC packets from the headset, only send them. Therefore, displaying current status, gesture scaling, and VRChat menu control functions will not work properly. To use these functions on a standalone headset, install the Android version (APK) on the headset.
 
 * Will VRC Scaler OSC conflict with other OSC tools?  
   A: VRC Scaler OSC uses VRC OSC Query and random receive port functionality to avoid port conflicts. If VRC OSC Query doesn't work properly, you can use OSC packet distribution forwarding tools to handle conflicts, such as [VOR](https://github.com/SutekhVRC/VOR), but gesture scaling functionality relying on VRC OSC Query may not work properly.
@@ -115,7 +117,7 @@ Checking [Auto-abort] will detect whether the current height is within the expec
 
 This function in VR mode uses button combinations on both hand controllers combined with the action of both controllers getting closer or farther apart to directly adjust avatar height. The default gesture scaling mode is for the avatar to gradually shrink when both hands get closer and gradually enlarge when they separate. If [World-Scaling] is checked, it becomes similar to controlling the world's size with both hands, making yourself relatively larger or smaller.
 
-In [World-Scaling], bringing both hands closer shrinks the world making you larger, while separating them enlarges the world making you smaller. There are five controller button combinations, where L represents the left hand controller, R represents the right hand controller, T represents the trigger button, and G represents the grip button. For example, [LT+RG] means you need to press the left trigger and right grip simultaneously to trigger gesture scaling.
+In [World-Scaling], bringing both hands closer shrinks the world making you larger, while separating them enlarges the world making you smaller. There are nine controller button combinations, where L represents the left hand controller, R represents the right hand controller, T represents the trigger button, and G represents the grip button. For example, [LT+RG] means you need to press the left trigger and right grip simultaneously to trigger gesture scaling.
 
 ![](image/img2.5.1.png)
 ![](image/img2.5.2.png)
@@ -149,7 +151,7 @@ VRC Scaler OSC application uses VRC OSCQuery to achieve automatic port configura
 
 ### **2.7 User Settings**
 
-VRC Scaler OSC application can adjust default values and list values through user profiles. When the application starts, it reads the VRCScalerOSC.Setting.txt file in the execution directory. If the file doesn't exist, default values are used. Click [Import] to reconfigure using a specified settings file. Click [Export] to save the current system settings.
+VRC Scaler OSC application can adjust default values and list values through user profiles. When the application starts, it reads the VRCScalerOSC.Setting.txt file in the execution directory. The Linux desktop version then also looks in the directory of the executable and in ~/.config/VRCScalerOSC/. The Android version reads it from Android/data/com.phone2345.vrcscalerosc/files on the headset. If the file doesn't exist, default values are used. Click [Import] to reconfigure using a specified settings file. Click [Export] to save the current system settings.
 
 ![](image/img2.7.1.png)
 
@@ -171,7 +173,7 @@ Configurable items are explained below:
 | DefaultScalingTime | 3 | Default scaling time (seconds) |
 | DefaultScalingRate | 2 | Default scaling rate (multiples/second) |
 | UseFixedRate | Y | Enable fixed rate scaling (Y/N) |
-| UseAutoAbort | N | Enable auto-abort (Y/N) |
+| UseAutoAbort | Y | Enable auto-abort (Y/N) |
 | TargetEyeHeightSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000 | List values in character height dropdown menu separated by \| symbol |
 | ScalingTimeSelectItems | 0\|1\|2\|3\|5\|<br>10\|15\|30\|60\|120\|<br>300\|600\|900\|1800\|3600\|<br>7200\|10800\|14400\|18000\|21600\|<br>25600\|28800 | List values in scaling time dropdown menu separated by \| symbol |
 | ScalingRateSelectItems | 1.1\|1.2\|1.3\|1.5\|2\|<br>5\|10\|20\|50\|100\|<br>200\|500\|1000\|2000\|<br>5000\|10000 | List values in scaling rate dropdown menu separated by \| symbol |
@@ -179,7 +181,7 @@ Configurable items are explained below:
 
 ### **2.8 Compact Mode**
 
-This is a simplified version of the control screen where clicking 25 height buttons on screen can change avatar height. Default smooth scaling rate is 2 multiples per second. Check [Instant] to disable smooth scaling. Button values default to meters; check [Meters→Multiplier] to convert units from meters to multiples of the avatar's default height. Buttons ending with % function to increase or decrease the current height by a fixed percentage. Click [Stop] to immediately interrupt smooth scaling. Click [Reset] to return directly to the avatar's default height from upload. Click [Back] to go back to the normal version control screen.
+This is a simplified version of the control screen where clicking 33 size buttons on screen can change avatar height. Default smooth scaling rate is 2 multiples per second. Check [Instant] to disable smooth scaling. Button values default to meters; check [Meters→Multiplier] to convert units from meters to multiples of the avatar's default height. Buttons ending with % function to increase or decrease the current height by a fixed percentage. Click [Stop] to immediately interrupt smooth scaling. Click [Reset] to return directly to the avatar's default height from upload. Click [Back] to go back to the normal version control screen.
 
 ![](image/img2.8.1.png)
 
@@ -206,7 +208,7 @@ The command-line version includes most of the desktop version's features, with t
 * **d:** Return to default height
 * **h[number][unit]:** Immediately scale to specified [number] height. [unit] can input [m], [x], [p], representing meters, multiples, percentage increase/decrease based on current avatar height respectively.
 * **s[number][unit]:** Smooth scale to specified [number] height. [unit] is same as above.
-* **g[number]:** Gesture scaling control. [number] can input 0 to 5, corresponding to: 0: disable gesture scaling, 1: LT+RT, 2: LG+RG, 3: LT+RG, 4: LG+RT, 5: LT+RT+LG+RG
+* **g[number]:** Gesture scaling control. [number] can input 0 to 9, corresponding to: 0: disable gesture scaling, 1: LT+RT, 2: LG+RG, 3: LT+RG, 4: LG+RT, 5: LT+LG+RT+RG, 6: LT+LG+RT, 7: LT+LG+RG, 8: LT+RT+RG, 9: LG+RT+RG
 * **ws:** Toggle [World Scaling Mode] on or off
 * **dm:** Toggle [Double-click Mute Button to Switch Scaling Gesture] on or off
 
@@ -225,7 +227,7 @@ The command-line version includes most of the desktop version's features, with t
 
 * **ip[IPv4 address]:** Configure IP used for OSC
 * **port s [number]:** Configure OSC sending packet port, default 9000
-* **port r [number]:** Configure OSC receiving packet port, default random value between 9010 and 9100
+* **port r [number]:** Configure OSC receiving packet port, default random value between 9010 and 9100. Enter 0 to return to a random port
 * **t[number]:** Configure scaling time in seconds and disable fixed rate scaling
 * **r[number]:** Configure scaling rate in multiples/second and enable fixed rate scaling
 * **f:** Toggle [Fixed Rate Scaling] on or off
@@ -237,6 +239,23 @@ The command-line version includes most of the desktop version's features, with t
 
   If the bottom of the screen continuously shows "Waiting for initialization," it means waiting for VRChat's OSC packets, and display will be incorrect at this time.
 
+### **2.10 Jackal Scaling System Compatibility**
+
+VRC Scaler OSC can receive the avatar parameters of the [Jackal Scaling System](https://spacejackal.gumroad.com/l/JackalScaler) by Space Jackal. Avatars with that asset installed can be scaled from their existing VRChat menu without additional setup. The asset is sold separately by its author.
+
+| Asset version | Supported features |
+| :---- | :---- |
+| V1.4.5 (with OSC) | Size menu, scaling time, pulses, fine tuning, favorite sizes, cancel, external control through contacts, and the size remote |
+| V3.2 (older, without OSC) | Multiplier options of the size menu, except Normal Size |
+
+Please note:
+
+* Do not run the JackalOSC application at the same time, otherwise every command is executed twice.
+* Favorite sizes must first be set in JackalOSC with the command `setfav <1-4> <meters>`. VRC Scaler OSC reads these settings from the same computer. This feature is not available in the Android version.
+* External control requires Allow External Control to be enabled in the avatar menu.
+* The scaling range and auto-abort follow the VRC Scaler OSC settings. The speed curve during scaling differs slightly from JackalOSC.
+* Pulses pause briefly between steps. To stop scaling during a pause, use the cancel option in the avatar menu.
+
 ## **III. Developer Support**
 
 This section contains advanced features for developers, assuming readers are already familiar with animation controllers and VRC parameters in Unity. Only VRC Scaler OSC's exchanged parameters are briefly introduced here. To learn more about internal operations, please refer to the open-source C# source code.
@@ -247,17 +266,19 @@ Parameter names in the table omit the path prefix (/avatar/parameters/VRCScaleOS
 
 | Parameter Name | Type | Read/Write | Description |
 | :---- | :---- | :---- | :---- |
-| /Input/Horizontal | f | W | Player horizontal movement (positive: right, negative: left)<br>Automatically runs above 0.95. |
-| /input/Vertical | f | W | Player forward/backward movement (positive: forward, negative: backward)<br>Automatically runs above 0.95. |
+| /Input/Horizontal | f | W | Player horizontal movement (positive: right, negative: left)<br>Use /Input/Run as well to run. |
+| /Input/Vertical | f | W | Player forward/backward movement (positive: forward, negative: backward)<br>Use /Input/Run as well to run. |
 |  |  |  | These two parameters replace controller movement and adjust speed based on scale size. |
 | /Input/MovingPuppetOn | T/F | W | Controller movement menu state<br>Movement stops when OFF. |
-| /input/Run | T/F | W | Player running state |
-| /Input/Jump | T/F | W | Player jump state (Reset to F manually after setting T) |
+| /Input/Run | T/F | W | Player running state<br>Set it to T to start running and to F to stop. |
+| /Input/Jump | T/F | W | Player jump<br>Set it to **T**, and it will automatically switch back to **F** after 0.5 seconds. |
 | /Input/LookHorizontal | f | W | View horizontal rotation (positive: right, negative: left)<br>Large rotation also rotates the body. |
 | /Input/LookVertical | f | W | View vertical rotation (positive: up, negative: down)<br>Stops at 90 degrees. |
 | /Input/UseRight | T/F | W | Using objects with the right hand (e.g. taking object, get into station)<br>Set it to **T**, and it will automatically switch back to **F** after 0.5 seconds. |
 | /Input/UseLeft | T/F | W | Using objects with the left hand. Same as UseRight |
-|  |  |  | These six parameters can be used for player interaction gimmicks (e.g. being launched by giant footsteps, having your view rotated while grabbed). |
+| /Input/AFKToggle | T/F | W | Toggle the player's AFK state<br>Set it to **T**, and it will automatically switch back to **F** after 0.5 seconds. |
+|  |  |  | These seven parameters can be used for player interaction gimmicks (e.g. being launched by giant footsteps, having your view rotated while grabbed). |
+|  |  |  | Movement, view and button states are reset automatically when the avatar changes and when VRC Scaler OSC is stopped or closed. |
 | /StopScaling | T | W | Stop scaling immediately |
 | /AvatarDefaultHeight | f | R | Get avatar default height |
 | /BackAvatarDefaultHeight | T | W | Immediately scale to avatar default height |
@@ -341,7 +362,7 @@ To add a size menu in VRC Expressions Menu, use [RadialPuppet] and set the [Rota
 
 ![](image/img3.2.1.png)
 
-To add temporary height value functionality to each size menu option, use [Toggle] or [Button] to create corresponding functional options. Using [Button] can create both [Save] and [Delete] buttons. The [Save] button's [Parameter] is set to /DefaultValue{n}/Copy. Clicking saves the current height to corresponding /DefaultValue{n}/Value. The [Delete] button's [Parameter] is set to /DefaultValue{n}/Delete. Clicking restores the temporary value to default.
+To add temporary height value functionality to each size menu option, use [Toggle] or [Button] to create corresponding functional options. Using [Button] can create both [Save] and [Delete] buttons. The [Save] button's [Parameter] is set to /DefaultValue{n}/Save. Clicking saves the current height to corresponding /DefaultValue{n}/Value. The [Delete] button's [Parameter] is set to /DefaultValue{n}/Delete. Clicking restores the temporary value to default.
 
 Using [Toggle] and setting [Parameter] to /SetValue can create an on/off switch for setting/deleting temporary values.
 
@@ -362,7 +383,7 @@ Currently supported camera parameters are as follows:
 | Mode | i | Camera mode. 0: Off, 1: Photo, 2: Stream, 3: Emoji, 4: Multilayer, 5: Print, 6: Drone. To avoid accidentally closing the camera, OSC packets with value 0 are automatically ignored. |
 | Close, Capture, CaptureDelayed | T | These parameters are button-type, only accepting true value packets and automatically sending back false value packets. If camera is not open, VRChat.exe will open the camera before executing capture commands (Capture, CaptureDelayed). |
 | TriggerTakesPhotos, DollyPathsStayVisible, RollWhileFlying, GreenScreen, Lock, OrientationIsLandscape, Flying, SmoothMovement, AutoLevelRoll, AutoLevelPitch, ShowUIInCamera, LocalPlayer, RemotePlayer, Environment, Streaming, ShowFocus, AudioFromCamera, LookAtMe | T/F | These parameters can only be set via /usercamera when camera is open. Changing menu values when camera is closed may cause menu values to be inconsistent with actual camera values. Detailed parameter descriptions refer to [official announcement](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints). |
-| Zoom, Exposure, FocalDistance, Aperture, FlySpeed, TurnSpeed, SmoothingStrength, PhotoRate, Duration | f | Float-type parameters each have different ranges and default values. To enable setting values through menu RadialPuppet, value ranges in /avatar/parameters/MCC are adjusted to 0 to 1, with 0.5 as default. Detailed descriptions and defaults refer to [official announcement](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints). Additionally, these parameters can only be set via /usercamera when camera is open, so menu values may differ from actual camera parameters. |
+| Zoom, Exposure, FocalDistance, Aperture, FlySpeed, TurnSpeed, SmoothingStrength, PhotoRate, Duration | f | Float-type parameters each have different ranges and default values. To enable setting values through menu RadialPuppet, value ranges in /avatar/parameters/MCC are adjusted to 0 to 1, with 0.5 as default. Zoom changes proportionally: 0, 0.5 and 1 correspond to 20, 45 and 300. Detailed descriptions and defaults refer to [official announcement](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints). Additionally, these parameters can only be set via /usercamera when camera is open, so menu values may differ from actual camera parameters. |
 | Hue, Saturation, Lightness | f | Green screen color settings. Value ranges in /avatar/parameters/MCC are adjusted to 0 to 1, with 1 as default. |
 | LookAtMeXOffset, LookAtMeYOffset | f | These parameters don't directly convert to /usercamera parameters but are used as parameters for menu TwoAxisPuppet, ranging from -1 to 1. When value is greater than 0.5 or less than -0.5, smooth adjustment of /usercamera/LookAtMeXOffset and /usercamera/LookAtMeYOffset begins. |
 | LookAtMeOffsetPuppetOn | T/F | This parameter is not a /usercamera parameter, only used to determine whether currently adjusting LookAtMeX/YOffset through menu. |

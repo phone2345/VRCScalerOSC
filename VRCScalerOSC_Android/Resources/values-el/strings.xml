@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">Το VRC Scaler OSC έκλεισε</string>
+  <string name="starting">Εκκίνηση…</string>
+  <string name="waiting">Αναμονή για το VRChat (θύρα λήψης %1$s)</string>
+  <string name="ready">Συνδέθηκε με το VRChat</string>
+  <string name="ready_tracking">Συνδέθηκε με το VRChat, λήψη θέσεων χειριστηρίων</string>
+  <string name="failed">Δεν ήταν δυνατή η εκκίνηση του OSC: %1$s</string>
+  <string name="stop">Διακοπή</string>
+  <string name="connection">IP: %1$s\nΘύρα αποστολής: %2$s\nΘύρα λήψης: %3$s</string>
+  <string name="auto_close">Αυτόματο κλείσιμο όταν κλείνει το VRChat</string>
+  <string name="sound">Αναπαραγωγή ήχου κατά τη σύνδεση και το αυτόματο κλείσιμο</string>
+  <string name="close">Κλείσιμο</string>
+  <string name="keep_running">Εκτέλεση στο παρασκήνιο</string>
+</resources>

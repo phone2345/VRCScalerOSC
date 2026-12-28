@@ -30,7 +30,8 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             if (initialData.Addr.StartsWith("/avatar/parameters/", StringComparison.Ordinal))
             {
                 string param = initialData.Addr.ToString().Replace("/avatar/parameters/", "");
-                if (param.Contains("LocalJackalScale"))
+                // VRCFury may add a prefix like "VF106_". JackalScaleDisableLoco and others must not match.
+                if (param.EndsWith("LocalJackalScale", StringComparison.Ordinal))
                 {
                     return (isInitialized, service, data) =>
                     {
@@ -93,7 +94,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                         }
                     };
                 }
-                else if (param.Contains("JackalScale"))
+                else if (param.EndsWith("JackalScale", StringComparison.Ordinal))
                 {
                     return (IsInitialized, service, data) =>
                     {

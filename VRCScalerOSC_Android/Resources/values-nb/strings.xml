@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC ble lukket</string>
+  <string name="starting">Starter…</string>
+  <string name="waiting">Venter på VRChat (mottaksport %1$s)</string>
+  <string name="ready">Koblet til VRChat</string>
+  <string name="ready_tracking">Koblet til VRChat, mottar kontrollernes posisjoner</string>
+  <string name="failed">Kunne ikke starte OSC: %1$s</string>
+  <string name="stop">Stopp</string>
+  <string name="connection">IP: %1$s\nSendeport: %2$s\nMottaksport: %3$s</string>
+  <string name="auto_close">Lukk automatisk når VRChat lukkes</string>
+  <string name="sound">Spill av en lyd ved tilkobling og automatisk lukking</string>
+  <string name="close">Lukk</string>
+  <string name="keep_running">Kjør i bakgrunnen</string>
+</resources>

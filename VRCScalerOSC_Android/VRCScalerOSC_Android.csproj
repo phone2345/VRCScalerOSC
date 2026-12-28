@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>29</SupportedOSPlatformVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>1.5.0</Version>
+    <ApplicationId>com.phone2345.vrcscalerosc</ApplicationId>
+    <ApplicationTitle>VRC Scaler OSC</ApplicationTitle>
+    <ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
+    <ApplicationVersion>10500</ApplicationVersion>
+    <Authors>phone2345</Authors>
+    <Copyright>Copyright © 2026 phone2345. All Rights Reserved.</Copyright>
+
+    <!-- PICO 4 and Quest are arm64 only. The APK is installed directly, so no app bundle is needed. -->
+    <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <!-- Not trimmed: VRChat.OSCQuery reads and writes its JSON through reflection. -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+    <!-- With marshal methods the untrimmed release build does not register OnCreate and closes at start. -->
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <!-- AOT needs trimming. -->
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <!-- The lower targetSdkVersion is intended, see AndroidManifest.xml. -->
+    <NoWarn>$(NoWarn);XA4211;XA1006</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AndroidResource Include="..\VRCScalerOSC_Avalonia\VRCScalerOSC.png" Link="Resources\drawable\icon.png" />
+    <!-- Older systems call Norwegian "no" instead of "nb". -->
+    <AndroidResource Include="Resources\values-nb\strings.xml" Link="Resources\values-no\strings.xml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\VRCScalerOSC\VRCScalerOSC.csproj" />
+  </ItemGroup>
+
+</Project>

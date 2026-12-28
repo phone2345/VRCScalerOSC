@@ -64,6 +64,8 @@
                 Key.GroupBoxCustom => "用户配置",
                 Key.ButtonCustomImport => "导入配置",
                 Key.ButtonCustomExport => "导出配置",
+                Key.OscPortNumberError => "OSC设置错误：port必须是1到65535之间的数字。",
+                Key.OscPortOccupiedError => "OSC设置错误：接收port可能已被占用。",
                 _ => text.ToString(),
             };
         }

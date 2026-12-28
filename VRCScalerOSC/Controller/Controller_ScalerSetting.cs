@@ -63,16 +63,16 @@ namespace VRCScalerOSC.Controller
                                 if (IPAddress.TryParse(value, out IPAddress? ip) && ip != null) customSetting.ServerOSC_IP = ip;
                                 break;
                             case "OSC_SendPort":
-                                if (short.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out shortS))
+                                if (ushort.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out ushort sendPort) && sendPort > 0)
                                 {
-                                    customSetting.ServerOSC_SendPort = shortS;
+                                    customSetting.ServerOSC_SendPort = sendPort;
                                 }
                                 break;
                             case "OSC_ReceivePort":
-                                if (short.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out shortS))
+                                if (ushort.TryParse(value, NumberStyles.Any, CultureInfo.InvariantCulture, out ushort receivePort))
                                 {
-                                    customSetting.ServerOSC_ReceivePort = shortS;
-                                    customSetting.ServerOSC_RandomReceiverPort = shortS == 0;
+                                    customSetting.ServerOSC_ReceivePort = receivePort;
+                                    customSetting.ServerOSC_RandomReceiverPort = receivePort == 0;
                                 }
                                 break;
                             case "DefaultTargetEyeHeight":

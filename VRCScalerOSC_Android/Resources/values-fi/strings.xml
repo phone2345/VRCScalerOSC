@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC suljettiin</string>
+  <string name="starting">Käynnistetään…</string>
+  <string name="waiting">Odotetaan VRChatia (vastaanottoportti %1$s)</string>
+  <string name="ready">Yhdistetty VRChatiin</string>
+  <string name="ready_tracking">Yhdistetty VRChatiin, ohjainten sijainnit vastaanotetaan</string>
+  <string name="failed">OSC:n käynnistys epäonnistui: %1$s</string>
+  <string name="stop">Pysäytä</string>
+  <string name="connection">IP: %1$s\nLähetysportti: %2$s\nVastaanottoportti: %3$s</string>
+  <string name="auto_close">Sulje automaattisesti, kun VRChat suljetaan</string>
+  <string name="sound">Toista ääni yhdistettäessä ja suljettaessa automaattisesti</string>
+  <string name="close">Sulje</string>
+  <string name="keep_running">Suorita taustalla</string>
+</resources>

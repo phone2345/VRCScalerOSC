@@ -19,7 +19,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore
+        # Not the whole solution: the Android project needs a workload.
+        run: |
+          dotnet restore VRCScalerOSC_Windows/VRCScalerOSC_Windows.csproj
+          dotnet restore VRCScalerOSC_Console/VRCScalerOSC_Console.csproj
 
       - name: Build Windows Desktop
         run: dotnet build -c Release -f net10.0-windows7.0 VRCScalerOSC_Windows/VRCScalerOSC_Windows.csproj
@@ -50,6 +53,21 @@ jobs:
 
       - name: Build Console
         run: dotnet build -c Release VRCScalerOSC_Console/VRCScalerOSC_Console.csproj
+
+      - name: Publish Linux Desktop
+        run: dotnet publish -c Release -r linux-x64 --self-contained VRCScalerOSC_Avalonia/VRCScalerOSC_Avalonia.csproj -o ./publish/linux-desktop
+
+      - name: Start Linux Desktop on a virtual display
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libx11-6 libice6 libsm6 libfontconfig1
+          # The app must still be running when timeout stops it (124, or 137 if it had to be killed).
+          code=0
+          xvfb-run -a timeout -k 5 15 ./publish/linux-desktop/VRCScalerOSC_Avalonia || code=$?
+          if [ "$code" -ne 124 ] && [ "$code" -ne 137 ]; then
+            echo "Error: the desktop app exited early with code $code"
+            exit 1
+          fi
 
       - name: Tests (if available)
         continue-on-error: true

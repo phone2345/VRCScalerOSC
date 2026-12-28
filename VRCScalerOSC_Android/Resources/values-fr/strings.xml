@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC a été fermé</string>
+  <string name="starting">Démarrage…</string>
+  <string name="waiting">En attente de VRChat (port de réception %1$s)</string>
+  <string name="ready">Connecté à VRChat</string>
+  <string name="ready_tracking">Connecté à VRChat, positions des manettes reçues</string>
+  <string name="failed">Impossible de démarrer OSC : %1$s</string>
+  <string name="stop">Arrêter</string>
+  <string name="connection">IP : %1$s\nPort d\'envoi : %2$s\nPort de réception : %3$s</string>
+  <string name="auto_close">Fermer automatiquement à la fermeture de VRChat</string>
+  <string name="sound">Émettre un son à la connexion et à la fermeture automatique</string>
+  <string name="close">Fermer</string>
+  <string name="keep_running">Exécuter en arrière-plan</string>
+</resources>

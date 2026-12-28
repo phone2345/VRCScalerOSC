@@ -71,6 +71,8 @@
             GroupBoxCustom,
             ButtonCustomImport,
             ButtonCustomExport,
+            OscPortOccupiedError,
+            OscPortNumberError,
         }
         public string GroupBoxHeight { get; set; } = "groupBoxHeight";
         public string LabelHeightRange { get; set; } = "labelHeightRange";
@@ -130,6 +132,8 @@
         public string GroupBoxCustom { get; set; } = "groupBoxCustom";
         public string ButtonCustomImport { get; set; } = "buttonCustomImport";
         public string ButtonCustomExport { get; set; } = "buttonCustomExport";
+        public string OscPortOccupiedError { get; set; } = "OscPortOccupiedError";
+        public string OscPortNumberError { get; set; } = "OscPortNumberError";
         public Localization()
         {
             foreach (var prop in GetType().GetProperties())

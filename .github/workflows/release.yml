@@ -21,7 +21,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore dependencies
-        run: dotnet restore
+        # Not the whole solution: the Android project needs a workload.
+        run: |
+          dotnet restore VRCScalerOSC_Windows/VRCScalerOSC_Windows.csproj
+          dotnet restore VRCScalerOSC_Console/VRCScalerOSC_Console.csproj
 
       - name: Publish Windows Desktop (win-x64 - Single File R2R)
         run: dotnet publish -c Release -f net10.0-windows7.0 -r win-x64 --self-contained -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false VRCScalerOSC_Windows/VRCScalerOSC_Windows.csproj -o ./publish/windows-desktop
@@ -49,10 +52,17 @@ jobs:
             exit 1
           }
 
+          # Windows replaces an installed version only when the MSI version is higher, so take it from the tag (v1.4.1 -> 1.4.1)
+          if ($env:GITHUB_REF_NAME -notmatch '^v(\d+\.\d+\.\d+)') {
+            Write-Error "Cannot read a version from tag: $env:GITHUB_REF_NAME"
+            exit 1
+          }
+          $msiVersion = $Matches[1]
+
           # 4. Dynamically generate WiX source code (product.wxs) linked to your custom .ico file
           $wxsContent = @"
           <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-            <Package Name="VRCScalerOSC" Manufacturer="VRCScalerOSC Team" Version="1.0.0" UpgradeCode="db7bc624-9b8e-4a6c-9a1d-2394fd5e2a22" Language="1028" Scope="perMachine">
+            <Package Name="VRCScalerOSC" Manufacturer="VRCScalerOSC Team" Version="$msiVersion" UpgradeCode="db7bc624-9b8e-4a6c-9a1d-2394fd5e2a22" Language="1028" Scope="perMachine">
               <MajorUpgrade DowngradeErrorMessage="A newer version of VRCScalerOSC is already installed." />
               <MediaTemplate EmbedCab="yes" />
 
@@ -93,7 +103,7 @@ jobs:
           Set-Content -Path "product.wxs" -Value $wxsContent
 
           # 5. Compile and link into the final msi package
-          wix build product.wxs -ext WixToolset.UI.wixext -acceptEula wix7 -o "packages/VRCScalerOSC-windows-desktop-x64.msi"
+          wix build product.wxs -arch x64 -ext WixToolset.UI.wixext -acceptEula wix7 -o "packages/VRCScalerOSC-windows-desktop-x64.msi"
           Write-Host "MSI Installer with custom EULA and custom ICO file created successfully"
 
       - name: Package Windows Desktop (Keep Zip & Extract EXE)
@@ -157,8 +167,21 @@ jobs:
       - name: Publish Linux Console (linux-x64 - Single File R2R with Trimming)
         run: dotnet publish -c Release -f net10.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:PublishTrimmed=true -p:DebugType=none -p:DebugSymbols=false VRCScalerOSC_Console/VRCScalerOSC_Console.csproj -o ./publish/linux-x64
 
+      - name: Publish Linux Desktop (linux-x64 - Single File)
+        run: dotnet publish -c Release -f net10.0 -r linux-x64 --self-contained -p:PublishSingleFile=true -p:DebugType=none -p:DebugSymbols=false VRCScalerOSC_Avalonia/VRCScalerOSC_Avalonia.csproj -o ./publish/linux-desktop
+
       - name: Create packages directory
         run: mkdir -p packages
+
+      - name: Package Linux Desktop (Tar.gz with installer & Executable)
+        run: |
+          name=VRCScalerOSC-linux-desktop-x64
+          mkdir -p "staging/$name"
+          install -m 755 publish/linux-desktop/VRCScalerOSC_Avalonia "staging/$name/VRCScalerOSC_Avalonia"
+          install -m 755 VRCScalerOSC_Avalonia/packaging/install.sh "staging/$name/install.sh"
+          install -m 644 VRCScalerOSC_Avalonia/VRCScalerOSC.png VRCScalerOSC_Avalonia/README.md LICENSE.txt "staging/$name/"
+          tar -czf "packages/$name.tar.gz" -C staging "$name"
+          install -m 755 publish/linux-desktop/VRCScalerOSC_Avalonia "packages/$name"
 
       - name: Package Linux Console (Keep Tar.gz & Extract Executable)
         run: |
@@ -181,6 +204,10 @@ jobs:
             echo "Error: Linux package not created!"
             exit 1
           fi
+          if [ ! -f "packages/VRCScalerOSC-linux-desktop-x64.tar.gz" ]; then
+            echo "Error: Linux desktop package not created!"
+            exit 1
+          fi
 
       - name: Upload Linux artifacts
         uses: actions/upload-artifact@v4
@@ -188,8 +215,91 @@ jobs:
           name: linux-artifacts
           path: packages/
 
+  build-android:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Check version and signing key
+        shell: pwsh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          # The headset only updates an installed APK when the version code is higher
+          [xml]$project = Get-Content "VRCScalerOSC_Android/VRCScalerOSC_Android.csproj"
+          $version = "$($project.Project.PropertyGroup.ApplicationDisplayVersion)".Trim()
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            Write-Error "Tag $env:GITHUB_REF_NAME does not match the APK version $version in VRCScalerOSC_Android.csproj"
+            exit 1
+          }
+          # Without the fixed key the APK could not update the installed version
+          if (-not $env:ANDROID_KEYSTORE_BASE64 -or -not $env:ANDROID_KEYSTORE_PASSWORD) {
+            Write-Error "Add the repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD, see Docs/en-US/README_Android.md"
+            exit 1
+          }
+          Write-Host "Version $version, signing key found"
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      - name: Build and sign APK (arm64 - PICO, Quest)
+        shell: pwsh
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          $keystore = Join-Path $env:RUNNER_TEMP "release.keystore"
+          try {
+            [IO.File]::WriteAllBytes($keystore, [Convert]::FromBase64String($env:ANDROID_KEYSTORE_BASE64))
+            # "env:" passes the name of the variable, so the password is never on a command line
+            dotnet build -c Release VRCScalerOSC_Android/VRCScalerOSC_Android.csproj -p:AndroidKeyStore=true "-p:AndroidSigningKeyStore=$keystore" -p:AndroidSigningKeyAlias=vrcscalerosc -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD -p:AndroidSigningKeyPass=env:ANDROID_KEYSTORE_PASSWORD
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          } finally {
+            Remove-Item $keystore -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Package and verify APK
+        shell: pwsh
+        env:
+          # SHA-256 of the release certificate (public), also listed in the READMEs
+          CERTIFICATE_SHA256: 0ea9b4412a33dbf09f52c440ed289780640fe127986707c8837662832f4bf2d3
+        run: |
+          New-Item -ItemType Directory -Path packages -Force | Out-Null
+          $apk = "packages/VRCScalerOSC-android-arm64.apk"
+          Copy-Item "VRCScalerOSC_Android/bin/Release/net10.0-android/android-arm64/com.phone2345.vrcscalerosc-Signed.apk" $apk
+          $apksigner = Get-ChildItem "$env:ANDROID_HOME/build-tools/36*/apksigner.bat" | Sort-Object FullName | Select-Object -Last 1
+          $certificate = & $apksigner.FullName verify --print-certs $apk
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $certificate | ForEach-Object { Write-Host $_ }
+          # Another key could not update the installed version
+          $digests = @($certificate | Select-String "certificate SHA-256 digest: ([0-9a-f]{64})" | ForEach-Object { $_.Matches[0].Groups[1].Value })
+          if ($digests.Count -eq 0 -or @($digests | Where-Object { $_ -ne $env:CERTIFICATE_SHA256 }).Count -gt 0) {
+            Write-Error "The APK was not signed with the release key. Expected $env:CERTIFICATE_SHA256, found: $digests"
+            exit 1
+          }
+          Write-Host "Signed with the release key"
+
+      - name: Upload Android artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-artifacts
+          path: packages/
+
   create-release:
-    needs: [build-windows, build-linux]
+    needs: [build-windows, build-linux, build-android]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -207,6 +317,12 @@ jobs:
           name: linux-artifacts
           path: release-packages
 
+      - name: Download Android artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: android-artifacts
+          path: release-packages
+
       - name: Extract version from tag
         id: get_version
         run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
@@ -222,8 +338,11 @@ jobs:
             release-packages/VRCScalerOSC-windows-desktop-x64.exe
             release-packages/VRCScalerOSC-windows-console-x64.zip
             release-packages/VRCScalerOSC-windows-console-x64.exe
+            release-packages/VRCScalerOSC-linux-desktop-x64.tar.gz
+            release-packages/VRCScalerOSC-linux-desktop-x64
             release-packages/VRCScalerOSC-linux-console-x64.tar.gz
             release-packages/VRCScalerOSC-linux-console-x64
+            release-packages/VRCScalerOSC-android-arm64.apk
           draft: false
           prerelease: false
           generate_release_notes: true
@@ -236,11 +355,16 @@ jobs:
             ### Application Packages (Including Dependencies)
             * **Windows Desktop App**: `VRCScalerOSC-windows-desktop-x64.zip`
             * **Windows Console App**: `VRCScalerOSC-windows-console-x64.zip`
+            * **Linux Desktop App**: `VRCScalerOSC-linux-desktop-x64.tar.gz` (Includes install script)
             * **Linux Console App**: `VRCScalerOSC-linux-console-x64.tar.gz`
+
+            ### Standalone VR Headsets (PICO, Quest)
+            * **Android App**: `VRCScalerOSC-android-arm64.apk` (Installed with adb or a file manager)
 
             ### Single Standalone Executables
             * **Windows Desktop Executable**: `VRCScalerOSC-windows-desktop-x64.exe`
             * **Windows Console Executable**: `VRCScalerOSC-windows-console-x64.exe`
+            * **Linux Desktop Executable**: `VRCScalerOSC-linux-desktop-x64`
             * **Linux Console Executable**: `VRCScalerOSC-linux-console-x64`
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

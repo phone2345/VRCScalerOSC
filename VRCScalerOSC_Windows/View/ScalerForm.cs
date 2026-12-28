@@ -23,16 +23,19 @@ namespace VRCScalerOSC_Windows
             _viewModelScaler = controller.ViewModelScaler;
             _controllerScaler = controller;
             _bindingSource = [];
+            _viewModelScaler.RandomReceiverPort = _customSetting.ServerOSC_RandomReceiverPort;
             SetupBindings();
             _bindingSource.DataSource = _viewModelScaler;
             _bindingSource.ResetBindings(false);
+            // Binding the check box without a data source has cleared it, and its handler has turned the setting off.
+            _controllerScaler.SetAutoAbort(_customSetting.FormAutoAbort);
             _viewModelScaler.PropertyChanged += ViewModel_PropertyChanged;
             Text += $" v{ViewModel_Scaler.AppVersion.Major}.{ViewModel_Scaler.AppVersion.Minor}.{ViewModel_Scaler.AppVersion.Build}";
             buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
             saveFileDialog1.InitialDirectory = AppContext.BaseDirectory;
             openFileDialog1.InitialDirectory = AppContext.BaseDirectory;
             InitScaleButtonSetText(_customSetting.MenuScaleValueList);
-            controller.OSCSetup();
+            FormClosed += (sender, e) => controller.OSCStop();
             comboBoxScalingRate.TextChanged += comboBoxScalingRate_TextChanged;
             comboBoxScalingTime.TextChanged += comboBoxScalingTime_TextChanged;
             comboBoxGesture.SelectedIndexChanged += comboBoxGesture_SelectedIndexChanged;
@@ -50,6 +53,7 @@ namespace VRCScalerOSC_Windows
             _viewModelScaler.IP = _customSetting.ServerOSC_IP.ToString();
             _viewModelScaler.SendPort = _customSetting.ServerOSC_SendPort.ToString();
             _viewModelScaler.ReceivePort = _customSetting.ServerOSC_ReceivePort.ToString();
+            _viewModelScaler.RandomReceiverPort = _customSetting.ServerOSC_RandomReceiverPort;
 
             _viewModelScaler.TargetEyeHeightList.Clear();
             _viewModelScaler.TargetEyeHeightList.AddRange(_customSetting.FormTargetEyeHeightList);
@@ -219,6 +223,7 @@ namespace VRCScalerOSC_Windows
                 _viewModelScaler.SetContext(SynchronizationContext.Current);
             }
             AutoSelectLanguage(sender, e);
+            RunOSC(_controllerScaler.OSCSetup);
         }
 
         private void buttonChangeScale_Click(object sender, EventArgs e)
@@ -241,31 +246,43 @@ namespace VRCScalerOSC_Windows
 
         private void buttonOSCSetup_Click(object sender, EventArgs e)
         {
-            if (short.TryParse(_viewModelScaler.SendPort, out short sendPort) && short.TryParse(_viewModelScaler.ReceivePort, out short receivePort) && IPAddress.TryParse(_viewModelScaler.IP, out IPAddress? ip) && ip != null)
+            bool randomReceivePort = checkBoxOSCRandomReceiverPort.Checked;
+            bool ipValid = IPAddress.TryParse(_viewModelScaler.IP, out IPAddress? ip);
+            bool sendPortValid = ushort.TryParse(_viewModelScaler.SendPort, out ushort sendPort) && sendPort > 0;
+            bool receivePortValid = (ushort.TryParse(_viewModelScaler.ReceivePort, out ushort receivePort) && receivePort > 0) || randomReceivePort;
+            textBoxIP.BackColor = ipValid ? SystemColors.Window : Color.LightPink;
+            textBoxSendPort.BackColor = sendPortValid ? SystemColors.Window : Color.LightPink;
+            textBoxReceivePort.BackColor = receivePortValid ? SystemColors.Window : Color.LightPink;
+            if (ipValid && ip != null && sendPortValid && receivePortValid)
             {
                 _customSetting.ServerOSC_IP = ip;
-                _customSetting.ServerOSC_ReceivePort = checkBoxOSCRandomReceiverPort.Checked ? 0 : receivePort;
+                _customSetting.ServerOSC_RandomReceiverPort = randomReceivePort;
+                _customSetting.ServerOSC_ReceivePort = randomReceivePort ? 0 : receivePort;
                 _customSetting.ServerOSC_SendPort = sendPort;
-                _controllerScaler.OSCSetup();
-                buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
+                RunOSC(_controllerScaler.OSCSetup);
             }
+            else if (!sendPortValid || !receivePortValid)
+            {
+                MessageBox.Show(loc.OscPortNumberError, this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void RunOSC(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"{loc.OscPortOccupiedError}\n({ex.Message})", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
         }
 
         private void buttonOSCStop_Click(object sender, EventArgs e)
         {
-            try
-            {
-                if (_viewModelScaler.IsOSCRunning)
-                {
-                    _controllerScaler.OSCStop();
-                }
-                else
-                {
-                    _controllerScaler.OSCStart();
-                }
-                buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
-            }
-            catch { }
+            RunOSC(_viewModelScaler.IsOSCRunning ? _controllerScaler.OSCStop : _controllerScaler.OSCStart);
         }
 
 
@@ -359,49 +376,49 @@ namespace VRCScalerOSC_Windows
         {
             if (sender == toolStripMenuItemLangEN)
             {
-                SelectLanguage(Localization_enUS.LocalizationId.enUS);
+                SelectLanguage(Localization.LocalizationId.enUS);
             }
             else if (sender == toolStripMenuItemLangJP)
             {
-                SelectLanguage(Localization_enUS.LocalizationId.jaJP);
+                SelectLanguage(Localization.LocalizationId.jaJP);
             }
             else if (sender == toolStripMenuItemLangKR)
             {
-                SelectLanguage(Localization_enUS.LocalizationId.koKR);
+                SelectLanguage(Localization.LocalizationId.koKR);
             }
             else if (sender == toolStripMenuItemLangCN)
             {
-                SelectLanguage(Localization_enUS.LocalizationId.zhCN);
+                SelectLanguage(Localization.LocalizationId.zhCN);
             }
             else if (sender == toolStripMenuItemLangTW)
             {
-                SelectLanguage(Localization_enUS.LocalizationId.zhTW);
+                SelectLanguage(Localization.LocalizationId.zhTW);
             }
             else
             {
                 switch (CultureInfo.CurrentUICulture.Name)
                 {
                     case "zh-CN":
-                        SelectLanguage(Localization_enUS.LocalizationId.zhCN);
+                        SelectLanguage(Localization.LocalizationId.zhCN);
                         break;
                     case "zh-TW":
                     case "zh-HK":
-                        SelectLanguage(Localization_enUS.LocalizationId.zhTW);
+                        SelectLanguage(Localization.LocalizationId.zhTW);
                         break;
                     case "ja-JP":
-                        SelectLanguage(Localization_enUS.LocalizationId.jaJP);
+                        SelectLanguage(Localization.LocalizationId.jaJP);
                         break;
                     case "ko-KR":
-                        SelectLanguage(Localization_enUS.LocalizationId.koKR);
+                        SelectLanguage(Localization.LocalizationId.koKR);
                         break;
                     case "en-US":
                     default:
-                        SelectLanguage(Localization_enUS.LocalizationId.enUS);
+                        SelectLanguage(Localization.LocalizationId.enUS);
                         break;
                 }
             }
         }
-        private void SelectLanguage(Localization_enUS.LocalizationId localizationId)
+        private void SelectLanguage(Localization.LocalizationId localizationId)
         {
             this.loc = localizationId switch
             {
@@ -493,7 +510,7 @@ namespace VRCScalerOSC_Windows
             {
                 if (value.Contains('%'))
                 {
-                    _controllerScaler.StartScaling(_viewModelScaler.IsMultiplier, !checkBoxInstant.Checked, _viewModelScaler.CurrentEyeHeight * (1 + eyeHeight / 100f), -1, checkBoxInstant.Checked ? float.MaxValue : 2f);
+                    _controllerScaler.StartScaling(false, !checkBoxInstant.Checked, _viewModelScaler.CurrentEyeHeight * (1 + eyeHeight / 100f), -1, checkBoxInstant.Checked ? float.MaxValue : 2f);
                 }
                 else
                 {

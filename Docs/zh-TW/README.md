@@ -8,13 +8,15 @@ VRC Scaler OSC 是用於改變VRChat中avatar身高的工具應用程式，經�
 
 * 在允許範圍內任意修改avatar身高，可選擇立即改變或平滑變化，身高數值單位可用公尺、倍數、增減百分比等方式輸入，輸入英尺與英吋將自動轉換為公尺。  
 * 支援手勢改變身高功能，包含經典的`縮放世界`模式，可選擇不同手勢搭配或停用。  
-* 有中英日韓介面，以及win64與linux64版本可選用。  
+* 有中英日韓介面，以及win64、linux64與一體機(Android)版本可選用。  
 * 可以透過特定名稱的avatar參數控制，具有開發avatar選單控制插件可能性。
 
 ### **1.2 程式版本**
 
 * 程式以C\#撰寫，使用自主開發的OSC封包處理套件及[VRC OSC Query](https://github.com/vrchat-community/vrc-oscquery-lib)  
 * 桌面(Windows)版本: 中英日韓介面，適用於Windows 10以上作業系統  
+* 桌面(Linux)版本: 中英日韓介面，適用於Linux 64位元作業系統  
+* 一體機(Android)版本: 直接安裝在PICO、Quest頭盔中，於背景執行並透過VRChat選單控制，安裝與使用方法請參閱[Android版說明](README_Android.md)  
 * 命令列(Console)版本: 英文介面，適用於Windows 及Linux 64位元作業系統  
 * 預計以MIT授權開源，若使用的系統不支援可自行從原始碼編譯或改寫。
 
@@ -41,7 +43,7 @@ VR模式：
   A: 請先確認於VRChat中有開啟OSC功能。  
 
 * 為什麼應用程式畫面中的avatar身高資訊不會更新?  
-  A: 請檢查接收port是否已被占用或有防火牆/防毒軟體封鎖網路功能。若使用VRChat一體機版本(Quest, Pico)，目前VRC Scaler OSC尚無法接收到這些版本中的OSC封包，僅能對其發送OSC封包，因此顯示當前狀態、手勢縮放與透過VRChat選單控制VRC Scaler OSC的功能將無法正常使用。  
+  A: 請檢查接收port是否已被占用或有防火牆/防毒軟體封鎖網路功能。若在電腦上執行VRC Scaler OSC並搭配VRChat一體機版本(Quest, Pico)，目前尚無法接收到這些版本中的OSC封包，僅能對其發送OSC封包，因此顯示當前狀態、手勢縮放與透過VRChat選單控制VRC Scaler OSC的功能將無法正常使用。若要在一體機上使用這些功能，請將Android版本(APK)安裝到頭盔中執行。  
 
 * VRC Scaler OSC會與其他OSC工具衝突嗎?  
   A: VRC Scaler OSC使用VRC OSC Query及隨機接收port功能來避免port衝突。若VRC OSC Query無法正常運作，則可以使用OSC封包分配轉發工具來處理衝突，例如[VOR](https://github.com/SutekhVRC/VOR)，但依賴VRC OSC Query的手勢縮放功能可能無法正常運作。  
@@ -54,12 +56,12 @@ VR模式：
 
 ### **1.5 關聯商品**
 
-5. Real Size Scale Adjuster (RSSAdj) v2，以VRC Scaler OSC為基礎的avatar插件，讓玩家在VRChat中透過選單修改身高。  
-6. Menu Control Camera (MCC)，利用OSC發送VRC相機指令功能，讓玩家能用選單選項調整相機設定與拍照，以解決avatar尺寸過大時難以控制相機的問題。Lite版本已整合在RSSAdj v2中。
+* Real Size Scale Adjuster (RSSAdj) v2，以VRC Scaler OSC為基礎的avatar插件，讓玩家在VRChat中透過選單修改身高。  
+* Menu Control Camera (MCC)，利用OSC發送VRC相機指令功能，讓玩家能用選單選項調整相機設定與拍照，以解決avatar尺寸過大時難以控制相機的問題。Lite版本已整合在RSSAdj v2中。
 
 ## **二、功能介紹**
 
-本章大部分說明以桌面(Windows)版本為主，命令列(Conlose)版本請參閱2.8節。在使用前，請先確保有開啟VRChat中的OSC功能，並且在VRChat的設定選單中已開啟`允許透過OSC發送頭部與腕部的VR追蹤數據`。  
+本章大部分說明以桌面(Windows)版本為主，命令列(Console)版本請參閱2.9節。在使用前，請先確保有開啟VRChat中的OSC功能，並且在VRChat的設定選單中已開啟`允許透過OSC發送頭部與腕部的VR追蹤數據`。  
 
 ![image](image/img2.0.1.png)
 ![image](image/img2.0.2.png)
@@ -90,7 +92,7 @@ VR模式：
 
 縮放範圍用於限制VRC Scaler OSC的改變身高後的最大值與與最小值。此功能不影響VRChat內建角色縮放功能、World縮放功能或其他改變身高工具的縮放效果。點選角色身高區塊右上角的齒輪可以開啟縮放範圍設定選單。共有以下幾種選項:   
 * Avatar預設值 (0.2 \~ 5公尺): 與VRChat中內建的縮放範圍一致  
-* World預設值(0.1 \~ 100公尺): 過去VRChat中Wirld容許改變的身高範圍  
+* World預設值(0.1 \~ 100公尺): 過去VRChat中World容許改變的身高範圍  
 * 安全預設值(0.05 \~ 3000公尺): VR玩家是否能看見手中圓形選單的建議範圍  
 * VRChat限制值(0.01 \~ 10000公尺): 目前VRChat容許改變的身高的最大範圍  
 * 使用者設定檔: 在使用者設定檔中設定的數值，若未特別設定則為最大範圍  
@@ -114,7 +116,7 @@ VR模式：
 
 此功能在VR模式中透過雙手控制器的按鈕組合，並結合雙手控制器彼此靠近或分開的動作，直接調整avatar身高。預設手勢縮放模式為雙手靠近時逐漸縮小，雙手分開時逐漸放大。若勾選`世界縮放模式`，則會變成類似雙手控制世界的尺寸，自己相對變大或變小。
 
-在`世界縮放模式`中，雙手靠近代表把世界縮小使自己變大，雙手分開則為放大世界，使自己縮小。控制器按鍵組合共有五種，其中L代表左手控制器、R代表右手控制器、T代表板機鍵、G代表抓握鍵。以`LT+RG`為例，代表需同時按下左手扳機鍵與右手抓握鍵才會觸發手勢縮放。  
+在`世界縮放模式`中，雙手靠近代表把世界縮小使自己變大，雙手分開則為放大世界，使自己縮小。控制器按鍵組合共有九種，其中L代表左手控制器、R代表右手控制器、T代表板機鍵、G代表抓握鍵。以`LT+RG`為例，代表需同時按下左手扳機鍵與右手抓握鍵才會觸發手勢縮放。  
 
 ![image](image/img2.5.1.png)
 ![image](image/img2.5.2.png)
@@ -148,7 +150,7 @@ VRC Scaler OSC應用程式使用VRC OSCQuery以實現自動設定port的功能�
 
 ### **2.7 使用者設定**
 
-VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設值與清單數值。應用程式開啟時將讀取執行目錄下的VRCScalerOSC.Setting.txt文件。若該文件不存在則採用預設值。點選`匯入設定`可以用指定的設定檔進行重新設定。點選`匯出設定`可儲存當前系統中的設定值。  
+VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設值與清單數值。應用程式開啟時將讀取執行目錄下的VRCScalerOSC.Setting.txt文件。Linux桌面版本會再依序尋找執行檔所在目錄與~/.config/VRCScalerOSC/，Android版本則讀取頭盔中的Android/data/com.phone2345.vrcscalerosc/files。若該文件不存在則採用預設值。點選`匯入設定`可以用指定的設定檔進行重新設定。點選`匯出設定`可儲存當前系統中的設定值。  
 
 ![image](image/img2.7.1.png)
 
@@ -170,13 +172,13 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 | DefaultScalingTime | 3 | 縮放時間預設值(秒) |
 | DefaultScalingRate | 2 | 縮放速率預設值(倍/秒) |
 | UseFixedRate | Y | 啟用定速縮放 (Y/N) |
-| UseAutoAbort | N | 啟用自動中斷 (Y/N) |
+| UseAutoAbort | Y | 啟用自動中斷 (Y/N) |
 | TargetEyeHeightSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000 | 角色身高下拉式選單中的清單值<br>以符號 | 分隔 |
 | ScalingTimeSelectItems | 0\|1\|2\|3\|5\|<br>10\|15\|30\|60\|120\|<br>300\|600\|900\|1800\|3600\|<br>7200\|10800\|14400\|18000\|21600\|<br>25600\|28800 | 縮放時間下拉式選單中的清單值<br>以符號 | 分隔 |
 | ScalingRateSelectItems | 1.1\|1.2\|1.3\|1.5\|2\|<br>5\|10\|20\|50\|100\|<br>200\|500\|1000\|2000\|<br>5000\|10000 | 縮放速率下拉式選單中的清單值<br>以符號 | 分隔 |
 | ScalerMenuSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000\|<br>0.5\|0.25\|0.1\|0.05\|<br>-0.05\|-0.1\|-0.25\|-0.5 | 精簡模式中的身高按鈕數值<br>以符號 | 分隔<br>RSSAdj v2中的尺寸選單也會共用此清單數值 |
 
-### **2.8 精簡模式**d
+### **2.8 精簡模式**
 
 此為簡化版本的控制畫面，點選畫面中33個尺寸按鈕即可改變avatar身高。預設平滑縮放速率為每秒2倍，勾選`即時縮放`可取消平滑縮放。按鈕上的數值單位預設為公尺，勾選`公尺→倍`可將數值單位由公尺轉為以avatar預設身高為基礎的倍數。結尾為%的按鈕功能為以當前身高為基礎增加或減少固定百分比。點選`停止`立刻中斷平滑縮放。點選`預設身高`將直接變為avatar上傳時的預設身高。點選`返回`將回到普通版本的控制畫面。  
 
@@ -194,7 +196,7 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 * **Range:** 目前可縮放的上下限  
 * **Scaling time:** 平滑縮放時間，以秒為單位  
 * **Scaling rate:** 平滑縮放速率，以倍/秒為單位  
-* **FiexdRate:** 定速縮放設定狀態  
+* **FixedRate:** 定速縮放設定狀態  
 * **Auto-Abort:** 自動中斷設定狀態  
 * **Gesture:** 手勢縮放設定狀態
 
@@ -205,7 +207,7 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 * **d:** 變回預設身高  
 * **h[數字][單位]:** 立刻縮放至指定`數字`的身高，`單位`可輸入`m`,`x`,`p`，分別代表公尺、倍數、以目前avatar身高增減百分比。  
 * **s[數字][單位]:** 平滑縮放至指定`數字`的身高，`單位`的說明同上  
-* **g[數字]:** 手勢縮放控制，`數字`可輸入0至5，分別對應: 0: 禁用手勢縮放, 1: LT+RT, 2: LG+RG, 3:LT+RG, 4:LG+RT, 5:LT+RT+LG+RG
+* **g[數字]:** 手勢縮放控制，`數字`可輸入0至9，分別對應: 0: 禁用手勢縮放, 1: LT+RT, 2: LG+RG, 3:LT+RG, 4:LG+RT, 5: LT+LG+RT+RG, 6: LT+LG+RT, 7: LT+LG+RG, 8: LT+RT+RG, 9: LG+RT+RG
 * **ws:** 切換`世界縮放模式`為啟用或禁用
 * **dm:** 切換`雙擊靜音鍵切換縮放手勢`為啟用或禁用
 
@@ -224,7 +226,7 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 
 * **ip[IP4地址]:** 設定OSC使用的IP  
 * **port s [數字]:** 設定OSC發送封包的port，預設為9000  
-* **port s [數字]:** 設定OSC接收封包的port，預設為9010至9100間的隨機值  
+* **port r [數字]:** 設定OSC接收封包的port，預設為9010至9100間的隨機值，輸入0可恢復為隨機  
 * **t[數字]:** 設定縮放時間，以秒為單位，並禁用定速縮放  
 * **r[數字]:** 設定縮放速率，以倍/秒為單位，並啟用定速縮放  
 * **f:** 切換`定速縮放`為啟用或禁用  
@@ -236,6 +238,23 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 
   若畫面底部持續呈現 Waiting for initialization，代表正在等候VRChat的OSC封包，此時將無法正確顯示。
 
+### **2.10 Jackal Scaling System 相容功能**
+
+VRC Scaler OSC可接收由Space Jackal製作的[Jackal Scaling System](https://spacejackal.gumroad.com/l/JackalScaler)的avatar參數，讓已安裝該插件的avatar直接透過原有的VRChat選單縮放，不需額外設定。插件需另外向原作者購買。
+
+| 插件版本 | 支援內容 |
+| :---- | :---- |
+| V1.4.5 (OSC版) | 尺寸選單、縮放時間、分段脈衝、微調、常用尺寸、取消，以及經由contact的外部控制與遙控器 |
+| V3.2 (舊版，無OSC) | 尺寸選單的倍率選項，但不支援Normal Size |
+
+使用時請注意：
+
+* 請勿同時執行JackalOSC應用程式，否則每個指令都會重複執行。
+* 常用尺寸需先在JackalOSC中以`setfav <1~4> <公尺>`指令設定，VRC Scaler OSC會讀取同一台電腦上的設定。Android版本無法使用此功能。
+* 外部控制需在avatar選單中開啟Allow External Control。
+* 縮放範圍與自動中斷依VRC Scaler OSC的設定，縮放過程的速度變化與JackalOSC略有不同。
+* 分段脈衝在每段之間會短暫停頓，此時請使用avatar選單中的取消功能停止縮放。
+
 ## **三、開發支援**
 
 本章內容為面相開發者的進階功能，在此假設讀者已熟悉Unity中的動畫控制器與VRC parameter如何使用，故僅針對VRC Scaler OSC的交換參數做簡單的介紹。若還想要深入了解內部運作方式請參閱開源的C\#原始碼。
@@ -246,17 +265,19 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 
 | 參數名稱 | 型別 | 讀寫 | 說明 |
 | :---- | :---- | :---- | :---- |
-| /Input/Horizontal | f | W | 玩家左右移動(正數向右，負數向左)<br>當數值超過0.95自動進入跑步狀態 |
-| /input/Vertical | f | W | 玩家前後移動(正數向前，負數向後)<br>當數值超過0.95自動進入跑步狀態 |
+| /Input/Horizontal | f | W | 玩家左右移動(正數向右，負數向左)<br>若要跑步請同時使用/Input/Run |
+| /Input/Vertical | f | W | 玩家前後移動(正數向前，負數向後)<br>若要跑步請同時使用/Input/Run |
 |  |  |  | 說明: 上面兩個參數可替代控制器移動，並根據玩家縮小的程度自動減少移動速度 |
 | /Input/MovingPuppetOn | T/F | W | 控制器移動選單是否開啟<br>選單關閉後將自動停止移動 |
-| /input/Run | T/F | W | 玩家跑步狀態 |
-| /Input/Jump | T/F | W | 玩家跳躍狀態(設為T後須自行重設為F) |
+| /Input/Run | T/F | W | 玩家跑步狀態<br>設為T開始跑步，設為F停止跑步 |
+| /Input/Jump | T/F | W | 玩家跳躍<br>設為T後0.5秒將自動設為F |
 | /Input/LookHorizontal | f | W | 玩家視角水平轉動(正數向右，負數向左)<br>當視角過大時會帶動身體轉動 |
 | /Input/LookVertical | f | W | 玩家視角上下轉動(正數向上，負數向下)<br>當視角達到90度後會停止 |
 | /Input/UseRight | T/F | W | 玩家右手使用物件，例如抓物件或進入station<br>設為T後0.5秒將自動設為F |
 | /Input/UseLeft | T/F | W | 玩家左手使用物件，同上 |
-|  |  |  | 說明: 上面六個參數可用於開發玩家互動效果，例如被巨大的踏步震飛(跳躍)、被抓著頭轉動視角 |
+| /Input/AFKToggle | T/F | W | 切換玩家AFK狀態<br>設為T後0.5秒將自動設為F |
+|  |  |  | 說明: 上面七個參數可用於開發玩家互動效果，例如被巨大的踏步震飛(跳躍)、被抓著頭轉動視角 |
+|  |  |  | 說明: 更換avatar、停止或關閉VRC Scaler OSC時，移動、視角與按鈕狀態會自動歸零 |
 | /StopScaling | T | W | 立刻停止縮放 |
 | /AvatarDefaultHeight | f | R | 取得avatar預設身高 |
 | /BackAvatarDefaultHeight  | T | W | 即時縮放至avatar預設身高 |
@@ -271,7 +292,7 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 | /Multiplier/ScalingEyeHeight | f | W | 以輸入的數值為目標身高立刻縮放(倍數) |
 | /SmoothScalingEyeHeight | f | W | 以輸入的數值為目標身高平滑縮放<br>身高單位根據/IsMultiplier而定 |
 | /Meters/SmoothScalingEyeHeight | f | W | 以輸入的數值為目標身高平滑縮放(公尺) |
-| /Multiplier/SmoothScalingEyeHeight | f | W | 以輸入的數值為目標身高立刻縮放(倍數) |
+| /Multiplier/SmoothScalingEyeHeight | f | W | 以輸入的數值為目標身高平滑縮放(倍數) |
 | /ScalingPercentage | f | W | 以輸入的數值為當前身高百分比數立刻縮放 |
 | /SmoothScalingPercentage | f | W | 以輸入的數值為當前身高百分比數平滑縮放 |
 |  |  |  | 例如當前身高2公尺，輸入數值為200，則代表縮放到4公尺 |
@@ -306,9 +327,9 @@ VRC Scaler OSC應用程式可經由使用者設定檔來調整畫面中的預設
 | /DefaultValue{n}/Scaling | T | W | 以預設選單位置{n}的數值立刻縮放 |
 | /DefaultValue{n}/Smooth  | T | W | 以預設選單位置{n}的數值平滑縮放 |
 | /DefaultValue{n}/PercentageScaling | T | W | 以預設選單位置{n}的數值為當前身高倍數立刻縮放 |
-| /DefaultValue{n}/PercentageSmooth | T | W | 以預設選單位置{n}的數值為當前身高倍數差值立刻縮放 |
+| /DefaultValue{n}/PercentageSmooth | T | W | 以預設選單位置{n}的數值為當前身高倍數平滑縮放 |
 |  |  |  | 為配合VRC選單Radial顯示數值1為100%，此處參數名稱雖為Percentage，設定時請以當前身高的倍數為單位<br>例如當前身高2公尺，輸入數值為2，則代表縮放到4公尺 |
-| /DefaultValue{n}/DiffPercentageScaling | T | W | 以預設選單位置{n}的數值為當前身高倍數平滑縮放 |
+| /DefaultValue{n}/DiffPercentageScaling | T | W | 以預設選單位置{n}的數值為當前身高倍數差值立刻縮放 |
 | /DefaultValue{n}/DiffPercentageSmooth | T | W | 以預設選單位置{n}的數值為當前身高倍數差值平滑縮放 |
 |  |  |  | 為配合VRC選單Radial顯示數值1為100%，此處參數名稱雖為Percentage，設定時請以當前身高的倍數為單位<br>例如當前身高2公尺，輸入數值為+0.5，則代表縮放到3公尺 |
 | /DefaultValue{n}/Save | T | W | 將目前身高數值複製到預設選單位置{n}的數值 |
@@ -339,7 +360,7 @@ VRC Scaler OSC其中一項特色是使用者能自訂精簡模式的縮放選單
 
 ![image](image/img3.2.1.png)
 
-要對每個尺寸選單選項增加暫存身高數值的功能，可使用`Toggle`或`Button`製作對應的功能選項。選用`Button`可分別製作`暫存`與`刪除`兩種按鈕。`暫存`按鈕中的`Parameter`設為/DefaultValue{n}/Copy，點擊按鈕時將目前身高暫存至對應的/DefaultValue{n}/Value中。`刪除`按鈕中的`Parameter`設為/DefaultValue{n}/Delete，點擊按鈕時將暫存數值回復成預設值。  
+要對每個尺寸選單選項增加暫存身高數值的功能，可使用`Toggle`或`Button`製作對應的功能選項。選用`Button`可分別製作`暫存`與`刪除`兩種按鈕。`暫存`按鈕中的`Parameter`設為/DefaultValue{n}/Save，點擊按鈕時將目前身高暫存至對應的/DefaultValue{n}/Value中。`刪除`按鈕中的`Parameter`設為/DefaultValue{n}/Delete，點擊按鈕時將暫存數值回復成預設值。  
 
 選用`Toggle`並將`Parameter`的參數設為/SetValue，可製作設定/刪除暫存值的開關。 
 
@@ -360,7 +381,7 @@ Menu Control Camera (MCC)是一款能用VRC Expressions Menu控制VRC相機的av
 | Mode | i | 相機模式 <br>0: Off <br>1: Photo <br>2: Stream <br>3: Emoji <br>4: Multilayer <br>5: Print <br>6: Drone <br> 為了避免意外關閉相機，會自動忽略數值為0的OSC封包。 |
 | Close <br>Capture <br>CaptureDelayed | T | 這些參數為按鈕性質，只接受true值封包，並且會自動回送false值封包 若相機未開啟，VRChat.exe將於開啟相機後執行拍照指令(Capture, CaptureDelayed)。 |
 | TriggerTakesPhotos <br>DollyPathsStayVisible <br>RollWhileFlying <br>GreenScreen <br>Lock <br>OrientationIsLandscape <br>Flying <br>SmoothMovement <br>AutoLevelRoll <br>AutoLevelPitch <br>ShowUIInCamera <br>LocalPlayer <br>RemotePlayer <br>Environment <br>Streaming <br>ShowFocus <br>AudioFromCamera <br>LookAtMe | T/F | 這些參數只會在相機開啟時才能經由發送/usercamera進行設定，若相機未開啟時更動選單數值，可能導致選單數值與相機實際數值不一致。參數詳細說明請參閱[官方公告](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints)。 |
-| Zoom <br>Exposure <br>FocalDistance <br>Aperture <br>FlySpeed <br>TurnSpeed <br>SmoothingStrength <br>PhotoRate <br>Duration | f | float型別參數各有不同範圍與預設值，為使其能由選單RadialPuppet設定數值，於/avatar/parameters/MCC中的數值範圍調整為0至1，並以0.5作為預設值。詳細說明與預設值請參閱[官方公告](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints)。此外，這些參數只會在相機開啟時才能經由發送/usercamera進行設定，因此選單中的數值可能與相機實際參數值不同。 |
+| Zoom <br>Exposure <br>FocalDistance <br>Aperture <br>FlySpeed <br>TurnSpeed <br>SmoothingStrength <br>PhotoRate <br>Duration | f | float型別參數各有不同範圍與預設值，為使其能由選單RadialPuppet設定數值，於/avatar/parameters/MCC中的數值範圍調整為0至1，並以0.5作為預設值。其中Zoom為等比例變化，0、0.5、1分別對應20、45、300。詳細說明與預設值請參閱[官方公告](https://docs.vrchat.com/docs/vrchat-202533#osc-camera-endpoints)。此外，這些參數只會在相機開啟時才能經由發送/usercamera進行設定，因此選單中的數值可能與相機實際參數值不同。 |
 | Hue <br>Saturation <br>Lightness | f | 綠幕顏色設定於/avatar/parameters/MCC中的數值範圍調整為0至1，並以1為預設值。 |
 | LookAtMeXOffset <br>LookAtMeYOffset | f | 此參數不直接轉換為/usercamera參數，而是做為選單TwoAxisPuppet的參數使用，範圍介於-1至1之間。當數值大於0.5或小於-0.5時會開始平滑調整/usercamera/LookAtMeXOffset與/usercamera/LookAtMeYOffset。 |
 | LookAtMeOffsetPuppetOn | T/F | 此參數不屬於/usercamera參數，僅為了判斷當下是否正在透過選單調整LookAtMeX/YOffset時使用。 |

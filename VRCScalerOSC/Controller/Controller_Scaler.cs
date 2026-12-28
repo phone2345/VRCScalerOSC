@@ -132,6 +132,7 @@ namespace VRCScalerOSC.Controller
                 new RSSAdjOld(this, ViewModelScaler),
                 new MagScaler(this, ViewModelScaler),
                 new JackalAvatarScalerV3(this, ViewModelScaler),
+                new JackalAvatarScalerOSC(this, ViewModelScaler),
                 new MenuControlCamera(customSetting.OSCPathPrefixForMCC, ViewModelMCC)
             ];
 
@@ -163,6 +164,7 @@ namespace VRCScalerOSC.Controller
                 Debug.WriteLine($"{data} IsInitialized={isInitialized}");
                 if (isInitialized)
                 {
+                    ResetOSCControlValues();
                     _isInitialized = false;
                     ViewModelScaler.IsInitialized = false;
                     ViewModelScaler.RealHeightRatio = -1;
@@ -260,12 +262,12 @@ namespace VRCScalerOSC.Controller
         }
         private void DelayForAvatarParameterInit()
         {
-
-            System.Threading.Timer timer = new((state) =>
+            // Not a local Timer: it could be garbage collected before it fires.
+            _ = Task.Delay(2000).ContinueWith(_ =>
             {
                 ViewModelScaler.IsInitialized = true;
                 _serviceOSCProtocols?.SendOscMessage(new OSCData(ScalerOSCPathPrefix + "/AvatarDefaultHeight", "f", ViewModelScaler.AvatarDefaultEyeHeight));
-            }, null, 2000, Timeout.Infinite);
+            });
         }
         private void LoadVRCData(List<OSCData> dataList)
         {
@@ -788,6 +790,7 @@ namespace VRCScalerOSC.Controller
             ViewModelScaler.ScalingPercentage = 0;
             if (_serviceOSCProtocols != null)
             {
+                ResetOSCControlValues(true);
                 while (!_serviceOSCProtocols.Stop())
                 {
                     Task.Delay(_serviceOSCProtocols.SendTaskDelay);
@@ -796,14 +799,10 @@ namespace VRCScalerOSC.Controller
                 _serviceOSCProtocols.Dispose();
             }
             _currentProfile = null;
-            _serviceOSCQuery.ProfileList.Clear();
-            if (CustomSetting.UsingOSCQuery)
+            _serviceOSCQuery.Stop();
+            if (CustomSetting.ServerOSC_ReceivePort == 0)
             {
-                CustomSetting.ServerOSC_ReceivePort = _serviceOSCQuery.ReStart(IPAddress.Loopback, CustomSetting.ServerOSC_ReceivePort);
-            }
-            else if (CustomSetting.ServerOSC_ReceivePort == 0)
-            {
-                CustomSetting.ServerOSC_ReceivePort = 9001;
+                CustomSetting.ServerOSC_ReceivePort = CustomSetting.UsingOSCQuery ? Service_VRCOSCQuery.FindPortInRange(9010, 9100) : 9001;
             }
 
             _serviceOSCProtocols = new Service_VRCOSCProtocols(CustomSetting.ServerOSC_IP.ToString(), CustomSetting.ServerOSC_SendPort, CustomSetting.ServerOSC_ReceivePort, CustomSetting.SendTaskDelay);
@@ -816,12 +815,52 @@ namespace VRCScalerOSC.Controller
         }
         public void OSCStart()
         {
-            _serviceOSCProtocols?.Start();
-            ReLoadVRCData();
+            if (_serviceOSCProtocols == null)
+            {
+                return;
+            }
+            try
+            {
+                _serviceOSCProtocols.Start();
+                ReLoadVRCData();
+                if (CustomSetting.UsingOSCQuery)
+                {
+                    _serviceOSCQuery.ReStart(IPAddress.Loopback, _serviceOSCProtocols.ListenPort);
+                }
+            }
+            catch
+            {
+                OSCStop();
+                throw;
+            }
             ViewModelScaler.IsOSCRunning = true;
+        }
+        public void RefreshOSCQuery()
+        {
+            _serviceOSCQuery.RefreshNetwork();
+        }
+        public bool IsVRChatRunning()
+        {
+            return _serviceOSCQuery.IsVRChatRunning();
+        }
+        private void ResetOSCControlValues(bool isStopping = false)
+        {
+            if (_serviceOSCProtocols == null || !_serviceOSCProtocols.IsActive || _supportAvatarTool == null)
+            {
+                return;
+            }
+            if (isStopping)
+            {
+                _serviceOSCProtocols.StopReceiver(); //No new movement after the reset
+            }
+            foreach (var supportScaler in _supportAvatarTool)
+            {
+                supportScaler.ResetOSCControlValues(_serviceOSCProtocols);
+            }
         }
         public void OSCStop()
         {
+            ResetOSCControlValues(true);
             _serviceOSCProtocols?.Stop();
             _serviceOSCQuery.Stop();
             _ctsScaler?.Cancel();
@@ -837,7 +876,7 @@ namespace VRCScalerOSC.Controller
             {
                 return;
             }
-            else if (!_isInitialized && _supportAvatarTool != null)
+            else if (_supportAvatarTool != null)
             {
                 foreach (var supportScaler in _supportAvatarTool)
                 {
@@ -920,16 +959,6 @@ namespace VRCScalerOSC.Controller
             {
                 return;
             }
-            //int processValue = Convert.ToInt32(
-            //        MathF.Log(eyeHeight / _scaleData.HeightOrginal, _scaleData.IterativeRate) * 100f /
-            //        MathF.Log(_scaleData.HeightTarget / _scaleData.HeightOrginal, _scaleData.IterativeRate)); ;
-            //int ScalingCountdownSeconds = Convert.ToInt32(_scaleData.ScalingTime -
-            //    MathF.Log(eyeHeight / _scaleData.HeightOrginal, _scaleData.IterativeRate) * _scaleData.ScalingTime /
-            //    MathF.Log(_scaleData.HeightTarget / _scaleData.HeightOrginal, _scaleData.IterativeRate));
-
-            //ViewModelScaler.ScalingPercentage = processValue > 100 ? 100 : processValue < 0 ? 0 : processValue;
-            //ViewModelScaler.ScalingCountdownSeconds = ScalingCountdownSeconds;
-
             eyeHeight = Math.Clamp(eyeHeight, _scaleData.HeightMin, _scaleData.HeightMax);
             Debug.WriteLine("{0:yyyy/MM/dd HH:mm:ss:fff} Send {1}: {2:0.0000} Task={3}", DateTime.Now, "/avatar/eyeheight", eyeHeight, _serviceOSCProtocols?.SendTaskCount);
             _serviceOSCProtocols?.SendOscMessage(OSCData.GetEyeHeightByteArray(eyeHeight));

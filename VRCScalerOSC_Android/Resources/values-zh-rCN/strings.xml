@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC 已关闭</string>
+  <string name="starting">启动中…</string>
+  <string name="waiting">等待 VRChat（接收 port %1$s）</string>
+  <string name="ready">已连接 VRChat</string>
+  <string name="ready_tracking">已连接 VRChat，已收到控制器坐标</string>
+  <string name="failed">OSC 无法启动：%1$s</string>
+  <string name="stop">停止</string>
+  <string name="connection">IP：%1$s\n发送 port：%2$s\n接收 port：%3$s</string>
+  <string name="auto_close">VRChat 关闭时自动关闭</string>
+  <string name="sound">连接与自动关闭时播放提示音</string>
+  <string name="close">关闭程序</string>
+  <string name="keep_running">在后台运行</string>
+</resources>

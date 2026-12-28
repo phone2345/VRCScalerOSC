@@ -1,6 +1,7 @@
-﻿using VRCScalerOSC.Controller;
-using VRCScalerOSC.ViewModel;
+﻿using System.Runtime.InteropServices;
+using VRCScalerOSC.Controller;
 using VRCScalerOSC.View;
+using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC_Console
 {
@@ -20,6 +21,9 @@ namespace VRCScalerOSC_Console
             }
             catch { }
             ScalerCosole scaler = new(controller);
+            using var onClose = PosixSignalRegistration.Create(PosixSignal.SIGHUP, _ => controller.OSCStop());
+            using var onCtrlC = PosixSignalRegistration.Create(PosixSignal.SIGINT, _ => controller.OSCStop());
+            using var onTerm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ => controller.OSCStop());
             scaler.Run();
         }
     }

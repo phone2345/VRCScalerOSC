@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="closed">VRC Scaler OSC kapatıldı</string>
+  <string name="starting">Başlatılıyor…</string>
+  <string name="waiting">VRChat bekleniyor (alma portu %1$s)</string>
+  <string name="ready">VRChat\'e bağlandı</string>
+  <string name="ready_tracking">VRChat\'e bağlandı, kumanda konumları alınıyor</string>
+  <string name="failed">OSC başlatılamadı: %1$s</string>
+  <string name="stop">Durdur</string>
+  <string name="connection">IP: %1$s\nGönderme portu: %2$s\nAlma portu: %3$s</string>
+  <string name="auto_close">VRChat kapandığında otomatik olarak kapat</string>
+  <string name="sound">Bağlanınca ve otomatik kapanınca ses çal</string>
+  <string name="close">Kapat</string>
+  <string name="keep_running">Arka planda çalıştır</string>
+</resources>

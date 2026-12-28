@@ -15,6 +15,8 @@ namespace VRCScalerOSC.Service
         private CancellationTokenSource? _ctsReceive;
         private CancellationTokenSource? _ctsProcess;
         private CancellationTokenSource? _ctsSend;
+        private Task? _senderTask;
+        private Task? _processTask;
         private readonly Channel<OSCDataEventArgs> _channelReceiveTask;
         private readonly Channel<OSCDataEventArgs> _channelSendTask;
         private readonly int _sendTaskDelay = 5;
@@ -43,7 +45,7 @@ namespace VRCScalerOSC.Service
         private IPAddress RemoteIp { get; set; }
         private IPAddress LocalIp { get; set; }
         private int SendPort { get; set; }
-        private int ListenPort { get; set; }
+        public int ListenPort { get; private set; }
         private readonly IPEndPoint? SendPEndPoint;
 
         public bool IsActive = false;
@@ -90,7 +92,15 @@ namespace VRCScalerOSC.Service
             }
             _udpReceive = new UdpClient();
             _udpReceive.Client.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.ReuseAddress, true);
-            _udpReceive.Client.Bind(new IPEndPoint(LocalIp, ListenPort));
+            try
+            {
+                _udpReceive.Client.Bind(new IPEndPoint(LocalIp, ListenPort));
+            }
+            catch
+            {
+                _udpReceive.Dispose();
+                throw;
+            }
 
             RunSender();
             RunReceiverProcess();
@@ -112,16 +122,22 @@ namespace VRCScalerOSC.Service
             _ctsProcess?.Cancel();
             _ctsProcess = new CancellationTokenSource();
             var tokenProcess = _ctsProcess.Token;
-            Task.Run(() => ReceiverProcessAsync(tokenProcess), tokenProcess);
+            _processTask = Task.Run(() => ReceiverProcessAsync(tokenProcess));
         }
         public void RunSender()
         {
             _ctsSend?.Cancel();
             _ctsSend = new CancellationTokenSource();
             var tokenSend = _ctsSend.Token;
-            Task.Run(() => SenderAsync(tokenSend), tokenSend);
+            _senderTask = Task.Run(() => SenderAsync(tokenSend));
         }
 
+        public void StopReceiver()
+        {
+            _ctsReceive?.Cancel();
+            _ctsProcess?.Cancel();
+            _processTask?.Wait(200); //Limited, the handler may be waiting for the UI thread
+        }
         public bool Stop()
         {
             if (IsActive)
@@ -129,6 +145,7 @@ namespace VRCScalerOSC.Service
                 _ctsReceive?.Cancel();
                 _ctsProcess?.Cancel();
                 _ctsSend?.Cancel();
+                _senderTask?.Wait(1000); //The sender sends what is still in the queue before it ends
                 _udpReceive?.Close();
                 _udpReceive?.Dispose();
                 IsActive = false;
@@ -149,10 +166,13 @@ namespace VRCScalerOSC.Service
         {
             if (_ignoreAddrListTemp != null)
             {
-                _ignoreAddrList = _ignoreAddrListTemp.Keys.ToList()
+                lock (_ignoreAddrList)
+                {
+                    _ignoreAddrList = _ignoreAddrListTemp.Keys.ToList()
                     .Select(p => XxHash64.HashToUInt64(Encoding.UTF8.GetBytes(p)))
                     .ToHashSet();
-                _tempCache?.Clear();
+                    _tempCache?.Clear();
+                }
             }
         }
         public bool IgnoreAddrListContainsKey(string addr)
@@ -285,6 +305,10 @@ namespace VRCScalerOSC.Service
                 {
                     await foreach (var item in _channelReceiveTask.Reader.ReadAllAsync(ct))
                     {
+                        if (ct.IsCancellationRequested) //ReadAllAsync still returns what is in the queue
+                        {
+                            break;
+                        }
                         if (OSCDataReceived != null)
                         {
                             OSCData oOSCData = new(item.Data);
@@ -330,7 +354,10 @@ namespace VRCScalerOSC.Service
                     {
                         if (item.Data.Length > 0)
                         {
-                            await periodicTimer.WaitForNextTickAsync(ct);
+                            if (!ct.IsCancellationRequested)
+                            {
+                                await periodicTimer.WaitForNextTickAsync(CancellationToken.None);
+                            }
                             await udpSend.SendAsync(item.Data, item.Data.Length, item.EndPoint);
                         }
                     }
