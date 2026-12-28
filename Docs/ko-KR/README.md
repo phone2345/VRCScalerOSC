@@ -134,14 +134,34 @@ VR 모드:
 
 | 제스처 이름 | 제스처 매개변수 값 | 트리거 버튼 눌림 (T) | 그립 버튼 눌림 (G) |
 | :---- | :---- | :---- | :---- |
-| Neutral | 0 | ❌ | ❌ |
+| Neutral | 0 | ❌\* | ❌ |
 | Fist | 1 | ✅ | ✅ |
 | HandOpen | 2 | ❌ | ❌ |
 | FingerPoint | 3 | ❌ | ✅ |
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ✅ | ✅ |
+| ThumbsUp | 7 | ❌\* | ✅ |
+
+참고: Neutral과 ThumbsUp은 제스처만으로 트리거가 눌렸는지 알 수 없으므로 누르지 않은 것으로 처리합니다(❌\*). 아래의 GripTriggerOSC를 사용하면 실제 트리거 상태를 따릅니다.
+
+**GripTriggerOSC로 실제 버튼 상태 사용**
+
+GripTriggerOSC는 별도의 응용 프로그램으로, SteamVR에서 컨트롤러 트리거와 그립의 실제 상태를 읽어 OSC로 VRC Scaler OSC에 보냅니다. 제스처 스케일링과 마이크 버튼 두 번 누르기로 제스처를 전환할 때 버튼을 더 정확하게 판단할 수 있습니다. 선택 사항이며, 사용하지 않으면 위 표의 제스처로만 판단합니다.
+
+* 사용 방법: SteamVR을 실행하는 컴퓨터에서 GripTriggerOSC와 VRC Scaler OSC를 함께 실행합니다. 실행 순서와 관계없이 자동으로 연결되며 따로 설정할 필요가 없습니다. 사용자 설정의 UsingOSCQuery는 Y여야 합니다.
+* 판단 방식: 버튼을 누르거나 놓으면 상태가 바로 갱신됩니다. 이후 제스처가 바뀌면 위 표에 따라 다시 판단하며, Neutral과 ThumbsUp의 트리거만 실제 상태를 따릅니다.
+* GripTriggerOSC가 강제로 종료되면 버튼이 눌린 상태로 남을 수 있습니다. GripTriggerOSC를 다시 실행하면 복구됩니다.
+* Android 버전에서는 이 기능을 사용할 수 없습니다.
+
+수신하는 OSC 경로는 다음과 같습니다. 데이터 형식은 모두 T/F이며 다른 응용 프로그램에서도 보낼 수 있습니다:
+
+| OSC 경로 | 설명 |
+| :---- | :---- |
+| /CtrlInput/LeftTriggerClick | 왼쪽 트리거를 눌렀는지 여부 |
+| /CtrlInput/LeftGripClick | 왼쪽 그립을 눌렀는지 여부 |
+| /CtrlInput/RightTriggerClick | 오른쪽 트리거를 눌렀는지 여부 |
+| /CtrlInput/RightGripClick | 오른쪽 그립을 눌렀는지 여부 |
 
 ### **2.6 OSC 설정**
 

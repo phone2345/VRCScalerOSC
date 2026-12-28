@@ -43,6 +43,7 @@ VRChat only sends the controller positions to programs registered through OSCQue
 
 1. Enable [Allow Sending Head and Wrist VR Tracking OSC Data] in VRChat's settings.
 2. Choose a gesture with the menu parameter `/Gesture/Mode` (1 to 9) or by double-tapping the microphone button.
+   - The Android version detects buttons from VRChat gestures only and does not support GripTriggerOSC. ThumbsUp counts as the grip only; use the Fist gesture for trigger and grip together.
 
 Once the positions arrive, the small window shows "receiving controller positions".
 

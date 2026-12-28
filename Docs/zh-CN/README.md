@@ -133,14 +133,34 @@ A: 请于发布VRC Scaler OSC的网站或Discord频道寻求作者协助。
 
 | 手势名称 | Gesture参数值 | 板机键按下(T) | 抓握键按下(G) |  
 | :---- | :---- | :---- | :---- |  
-| Neutral | 0 | ❌ | ❌ |  
+| Neutral | 0 | ❌\* | ❌ |  
 | Fist | 1 | ✅ | ✅ |  
 | HandOpen | 2 | ❌ | ❌ |  
 | FingerPoint | 3 | ❌ | ✅ |  
 | Victory | 4 | ❌ | ❌ |  
 | RockNRoll | 5 | ✅ | ❌ |  
 | HandGun | 6 | ❌ | ✅ |  
-| ThumbsUp | 7 | ✅ | ✅ |  
+| ThumbsUp | 7 | ❌\* | ✅ |
+
+注: Neutral与ThumbsUp无法从手势判断板机键是否按下，因此视为未按下(❌\*)。若搭配下述的GripTriggerOSC，则以实际的板机键状态为准。
+
+**搭配GripTriggerOSC取得实际按键状态**
+
+GripTriggerOSC是另外的应用程式，可从SteamVR读取控制器板机键与抓握键的实际状态，并透过OSC传送给VRC Scaler OSC，让手势缩放与`双击麦克风键切换缩放手势`的按键判断更准确。此功能为选用，未使用GripTriggerOSC时仅以上表的手势判断。
+
+* 使用方法: 在执行SteamVR的电脑上同时执行GripTriggerOSC与VRC Scaler OSC，两者会自动连线，不需额外设定，也不限开启顺序。使用者设定中的UsingOSCQuery必须为Y。
+* 判断方式: 按下或放开按键时会立即更新状态。之后手势改变时，会依上表重新判断，只有Neutral与ThumbsUp的板机键以实际状态为准。
+* 若GripTriggerOSC被强制结束，按键可能停留在按下的状态，重新执行GripTriggerOSC即可恢复。
+* 一体机(Android)版本不支援此功能。
+
+接收的OSC路径如下，资料型别皆为T/F，其他应用程式也可以传送:
+
+| OSC路径 | 说明 |
+| :---- | :---- |
+| /CtrlInput/LeftTriggerClick | 左手板机键是否按下 |
+| /CtrlInput/LeftGripClick | 左手抓握键是否按下 |
+| /CtrlInput/RightTriggerClick | 右手板机键是否按下 |
+| /CtrlInput/RightGripClick | 右手抓握键是否按下 |
 
 ### **2.6 OSC设定**  
 

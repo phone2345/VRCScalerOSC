@@ -134,14 +134,34 @@ VRモード：
 
 | ジェスチャー名 | ジェスチャー パラメータ値 | トリガー ボタン押下 (T) | グリップ ボタン押下 (G) |
 | :---- | :---- | :---- | :---- |
-| Neutral | 0 | ❌ | ❌ |
+| Neutral | 0 | ❌\* | ❌ |
 | Fist | 1 | ✅ | ✅ |
 | HandOpen | 2 | ❌ | ❌ |
 | FingerPoint | 3 | ❌ | ✅ |
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ✅ | ✅ |
+| ThumbsUp | 7 | ❌\* | ✅ |
+
+注: Neutral と ThumbsUp では、ジェスチャーからトリガーが押されているかどうかを判断できないため、押されていないものとして扱います (❌\*)。下記の GripTriggerOSC を使用すると、実際のトリガーの状態が使われます。
+
+**GripTriggerOSC による実際のボタン状態の取得**
+
+GripTriggerOSC は別のアプリケーションです。SteamVR からコントローラーのトリガーとグリップの実際の状態を読み取り、OSC で VRC Scaler OSC に送信します。これにより、ジェスチャー スケーリングと、マイクボタンのダブルクリックによるジェスチャー切り替えのボタン判定がより正確になります。使用は任意で、使用しない場合は上の表のジェスチャーだけで判定します。
+
+* 使用方法: SteamVR を実行しているコンピューターで GripTriggerOSC と VRC Scaler OSC を実行します。起動順に関係なく自動的に接続され、設定は不要です。ユーザー設定の UsingOSCQuery は Y にしてください。
+* 判定方法: ボタンを押すか離すと、状態がすぐに更新されます。その後ジェスチャーが変わると上の表に従って判定し直し、Neutral と ThumbsUp のトリガーだけは実際の状態に従います。
+* GripTriggerOSC が強制終了されると、ボタンが押されたままの状態になることがあります。GripTriggerOSC をもう一度起動すると元に戻ります。
+* Android 版ではこの機能を使用できません。
+
+受信する OSC パスは次のとおりです。データ型はすべて T/F で、他のアプリケーションから送信することもできます:
+
+| OSC パス | 説明 |
+| :---- | :---- |
+| /CtrlInput/LeftTriggerClick | 左トリガーが押されているかどうか |
+| /CtrlInput/LeftGripClick | 左グリップが押されているかどうか |
+| /CtrlInput/RightTriggerClick | 右トリガーが押されているかどうか |
+| /CtrlInput/RightGripClick | 右グリップが押されているかどうか |
 
 ### **2.6 OSC 設定**
 

@@ -9,6 +9,8 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         private bool _muteState;
         private bool _earmuffsState;
         private bool _waitMtueDoubleClick;
+        private bool _CtrlInputLeftHandTrigger = false;
+        private bool _CtrlInputRightHandTrigger = false;
         private float _prevMoveHorizontalValue;
         private float _prevMoveVerticalValue;
         private float _prevLookHorizontalValue;
@@ -28,7 +30,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     switch (data.ValueI.Value)
                     {
                         case 0: //Neutral
-                            viewModel.LeftHandTrigger = false;
+                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger;
                             viewModel.LeftHandGrip = false;
                             break;
                         case 1: //Fist
@@ -56,7 +58,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                             viewModel.LeftHandGrip = true;
                             break;
                         case 7: //ThumbsUp
-                            viewModel.LeftHandTrigger = true;
+                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger;
                             viewModel.LeftHandGrip = true;
                             break;
                     }
@@ -69,7 +71,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     switch (data.ValueI.Value)
                     {
                         case 0: //Neutral
-                            viewModel.RightHandTrigger = false;
+                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger;
                             viewModel.RightHandGrip = false;
                             break;
                         case 1: //Fist
@@ -97,10 +99,40 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                             viewModel.RightHandGrip = true;
                             break;
                         case 7: //ThumbsUp
-                            viewModel.RightHandTrigger = true;
+                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger;
                             viewModel.RightHandGrip = true;
                             break;
                     }
+                }
+            });
+            functions.AddEvent("/CtrlInput/LeftTriggerClick", (isInitialized, service, data) =>
+            {
+                if (data.ValueB.HasValue)
+                {
+                    _CtrlInputLeftHandTrigger = data.ValueB.Value;
+                    viewModel.LeftHandTrigger = data.ValueB.Value;
+                }
+            });
+            functions.AddEvent("/CtrlInput/RightTriggerClick", (isInitialized, service, data) =>
+            {
+                if (data.ValueB.HasValue)
+                {
+                    _CtrlInputRightHandTrigger = data.ValueB.Value;
+                    viewModel.RightHandTrigger = data.ValueB.Value;
+                }
+            });
+            functions.AddEvent("/CtrlInput/LeftGripClick", (isInitialized, service, data) =>
+            {
+                if (data.ValueB.HasValue)
+                {
+                    viewModel.LeftHandGrip = data.ValueB.Value;
+                }
+            });
+            functions.AddEvent("/CtrlInput/RightGripClick", (isInitialized, service, data) =>
+            {
+                if (data.ValueB.HasValue)
+                {
+                    viewModel.RightHandGrip = data.ValueB.Value;
                 }
             });
 

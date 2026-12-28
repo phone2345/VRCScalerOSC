@@ -43,6 +43,7 @@ VRChat 只會把控制器座標送給透過 OSCQuery 登記的程式。本程式
 
 1. 在 VRChat 設定中開啟「允許透過OSC發送頭部與腕部的VR追蹤數據」。
 2. 用選單參數 `/Gesture/Mode`（1 ~ 9）或雙擊麥克風鍵選擇手勢。
+   - Android 版只能以 VRChat 手勢判斷按鍵，不支援 GripTriggerOSC。ThumbsUp 手勢只視為按下抓握鍵，要同時按下扳機鍵與抓握鍵請用 Fist 手勢。
 
 收到座標後，小視窗會顯示「已收到控制器座標」。
 

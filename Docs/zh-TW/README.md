@@ -133,14 +133,34 @@ VR模式：
 
 | 手勢名稱 | Gesture參數值 | 板機鍵按下(T) | 抓握鍵按下(G) |
 | :---- | :---- | :---- | :---- |
-| Neutral | 0 | ❌ | ❌ |
+| Neutral | 0 | ❌\* | ❌ |
 | Fist | 1 | ✅ | ✅ |
 | HandOpen | 2 | ❌ | ❌ |
 | FingerPoint | 3 | ❌ | ✅ |
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ✅ | ✅ |
+| ThumbsUp | 7 | ❌\* | ✅ |
+
+註: Neutral與ThumbsUp無法從手勢判斷板機鍵是否按下，因此視為未按下(❌\*)。若搭配下述的GripTriggerOSC，則以實際的板機鍵狀態為準。
+
+**搭配GripTriggerOSC取得實際按鍵狀態**
+
+GripTriggerOSC是另外的應用程式，可從SteamVR讀取控制器板機鍵與抓握鍵的實際狀態，並透過OSC傳送給VRC Scaler OSC，讓手勢縮放與`雙擊麥克風鍵切換縮放手勢`的按鍵判斷更準確。此功能為選用，未使用GripTriggerOSC時僅以上表的手勢判斷。
+
+* 使用方法: 在執行SteamVR的電腦上同時執行GripTriggerOSC與VRC Scaler OSC，兩者會自動連線，不需額外設定，也不限開啟順序。使用者設定中的UsingOSCQuery必須為Y。
+* 判斷方式: 按下或放開按鍵時會立即更新狀態。之後手勢改變時，會依上表重新判斷，只有Neutral與ThumbsUp的板機鍵以實際狀態為準。
+* 若GripTriggerOSC被強制結束，按鍵可能停留在按下的狀態，重新執行GripTriggerOSC即可恢復。
+* 一體機(Android)版本不支援此功能。
+
+接收的OSC路徑如下，資料型別皆為T/F，其他應用程式也可以傳送:
+
+| OSC路徑 | 說明 |
+| :---- | :---- |
+| /CtrlInput/LeftTriggerClick | 左手板機鍵是否按下 |
+| /CtrlInput/LeftGripClick | 左手抓握鍵是否按下 |
+| /CtrlInput/RightTriggerClick | 右手板機鍵是否按下 |
+| /CtrlInput/RightGripClick | 右手抓握鍵是否按下 |
 
 ### **2.6 OSC設定**
 

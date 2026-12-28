@@ -134,14 +134,34 @@ Since gesture scaling relies on the GestureLeft and GestureRight parameters in t
 
 | Gesture Name | Gesture Parameter Value | Trigger Button Pressed (T) | Grip Button Pressed (G) |
 | :---- | :---- | :---- | :---- |
-| Neutral | 0 | ❌ | ❌ |
+| Neutral | 0 | ❌\* | ❌ |
 | Fist | 1 | ✅ | ✅ |
 | HandOpen | 2 | ❌ | ❌ |
 | FingerPoint | 3 | ❌ | ✅ |
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ✅ | ✅ |
+| ThumbsUp | 7 | ❌\* | ✅ |
+
+Note: The Neutral and ThumbsUp gestures do not tell whether the trigger is pressed, so it counts as released (❌\*). With GripTriggerOSC, described below, the actual trigger state is used instead.
+
+**Actual button states with GripTriggerOSC**
+
+GripTriggerOSC is a separate application that reads the actual state of the controller triggers and grips from SteamVR and sends it to VRC Scaler OSC over OSC. This makes button detection more accurate for gesture scaling and for [Double-tap Mute to set gestures]. It is optional: without it, only the gestures in the table above are used.
+
+* How to use: Run GripTriggerOSC and VRC Scaler OSC on the computer that runs SteamVR. They connect automatically, in any starting order, and need no setup. UsingOSCQuery must be Y in the user settings.
+* How it works: Pressing or releasing a button updates its state immediately. When the gesture changes afterwards, the table above applies again, and only the trigger for Neutral and ThumbsUp follows the actual state.
+* If GripTriggerOSC is forced to close, a button may stay pressed. Start GripTriggerOSC again to correct it.
+* This feature is not available in the Android version.
+
+The following OSC paths are received. All of them are of type T/F, and other applications can send them too:
+
+| OSC path | Description |
+| :---- | :---- |
+| /CtrlInput/LeftTriggerClick | Whether the left trigger is pressed |
+| /CtrlInput/LeftGripClick | Whether the left grip is pressed |
+| /CtrlInput/RightTriggerClick | Whether the right trigger is pressed |
+| /CtrlInput/RightGripClick | Whether the right grip is pressed |
 
 ### **2.6 OSC Settings**
 

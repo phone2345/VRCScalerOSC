@@ -190,6 +190,10 @@ namespace VRCScalerOSC.Service
             _service?.AddEndpoint("/tracking/vrsystem/head/pose", "ffffff", Attributes.AccessValues.WriteOnly);
             _service?.AddEndpoint("/tracking/vrsystem/leftwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
             _service?.AddEndpoint("/tracking/vrsystem/rightwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+            _service?.AddEndpoint<bool>("/CtrlInput/LeftTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
+            _service?.AddEndpoint<bool>("/CtrlInput/LeftGripClick", Attributes.AccessValues.ReadWrite, [false]);
+            _service?.AddEndpoint<bool>("/CtrlInput/RightTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
+            _service?.AddEndpoint<bool>("/CtrlInput/RightGripClick", Attributes.AccessValues.ReadWrite, [false]);
             _service?.AddEndpoint<int>("/usercamera/*", Attributes.AccessValues.ReadWrite);
             _service?.AddEndpoint<bool>("/usercamera/*", Attributes.AccessValues.ReadWrite);
             _service?.AddEndpoint<float>("/usercamera/*", Attributes.AccessValues.ReadWrite);
