@@ -29,6 +29,7 @@
 
   <ItemGroup>
     <Content Include="VRCScalerOSC.ico" />
+    <EmbeddedResource Include="VRCScalerOSC.ico" LogicalName="VRCScalerOSC.ico" />
   </ItemGroup>
 
   <ItemGroup>

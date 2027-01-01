@@ -367,3 +367,6 @@ FodyWeavers.xsd
 # Android signing keys
 *.keystore
 *.jks
+
+# Meta store material, kept on this computer only
+/Docs/MetaStore/

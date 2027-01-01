@@ -18,6 +18,10 @@ namespace VRCScalerOSC_Windows
         {
             Theme.SetDark(_isSystemDark);
             InitializeComponent();
+            using (Stream icon = typeof(ScalerForm).Assembly.GetManifestResourceStream("VRCScalerOSC.ico")!)
+            {
+                Icon = new Icon(icon);
+            }
             ApplyTheme();
             MatchFieldHeights();
             checkBoxGestureMuteDoubleClickMode.SizeChanged += (_, _) => FitGestureText();
