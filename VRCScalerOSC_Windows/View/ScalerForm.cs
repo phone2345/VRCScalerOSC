@@ -24,6 +24,13 @@ namespace VRCScalerOSC_Windows
             }
             ApplyTheme();
             MatchFieldHeights();
+            foreach (ComboBox box in new[] { comboBoxTargetEyeHeight, comboBoxScalingRate, comboBoxScalingTime })
+            {
+                box.SizeChanged += (_, _) => ClearSelection();
+                box.TextChanged += (_, _) => ClearSelection();
+                box.VisibleChanged += (_, _) => ClearSelection();
+            }
+            Shown += (_, _) => ClearSelection();
             checkBoxGestureMuteDoubleClickMode.SizeChanged += (_, _) => FitGestureText();
             checkBoxGestureMuteDoubleClickMode.TextChanged += (_, _) => FitGestureText();
             comboBoxGesture.SelectedIndex = 0;
@@ -101,6 +108,7 @@ namespace VRCScalerOSC_Windows
             ApplyTheme();
             UpdateOSCButton();
             Theme.UpdateWindow(this);
+            ClearSelection();
         }
 
         protected override void WndProc(ref Message m)
@@ -128,6 +136,25 @@ namespace VRCScalerOSC_Windows
                 tableLayoutPanel6.ColumnStyles[0].Width = tableLayoutPanel6.Height + buttonTheme.Margin.Horizontal;
                 tableLayoutPanel6.ColumnStyles[1].Width = tableLayoutPanel6.Height + buttonLanguage.Margin.Horizontal;
             };
+        }
+
+        // Windows selects the whole text of an input field with a list when it is laid out, even without the focus.
+        private void ClearSelection()
+        {
+            if (!IsHandleCreated)
+            {
+                return;
+            }
+            BeginInvoke(() =>
+            {
+                foreach (ComboBox box in new[] { comboBoxTargetEyeHeight, comboBoxScalingRate, comboBoxScalingTime })
+                {
+                    if (box.IsHandleCreated && !box.Focused)
+                    {
+                        box.SelectionLength = 0;
+                    }
+                }
+            });
         }
 
         private static void MatchHeight(Control field, Button button)
