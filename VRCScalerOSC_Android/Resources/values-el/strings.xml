@@ -5,11 +5,19 @@
   <string name="waiting">Αναμονή για το VRChat (θύρα λήψης %1$s)</string>
   <string name="ready">Συνδέθηκε με το VRChat</string>
   <string name="ready_tracking">Συνδέθηκε με το VRChat, λήψη θέσεων χειριστηρίων</string>
+  <string name="no_data">Το VRChat δεν στέλνει δεδομένα. Κλείστε το εντελώς και ανοίξτε το ξανά.</string>
+  <string name="hint_osc">Αν το OSC είναι απενεργοποιημένο στο VRChat, ενεργοποιήστε το στο Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Για κλιμάκωση με χειρονομίες, ενεργοποιήστε το «Allow Sending Head and Wrist VR Tracking OSC Data» στις ρυθμίσεις του VRChat</string>
   <string name="failed">Δεν ήταν δυνατή η εκκίνηση του OSC: %1$s</string>
-  <string name="stop">Διακοπή</string>
   <string name="connection">IP: %1$s\nΘύρα αποστολής: %2$s\nΘύρα λήψης: %3$s</string>
   <string name="auto_close">Αυτόματο κλείσιμο όταν κλείνει το VRChat</string>
   <string name="sound">Αναπαραγωγή ήχου κατά τη σύνδεση και το αυτόματο κλείσιμο</string>
+  <string name="height_min">Κάτω όριο ύψους (m)</string>
+  <string name="height_max">Άνω όριο ύψους (m)</string>
+  <string name="height_apply">Εφαρμογή</string>
+  <string name="height_applied">Τα όρια ύψους εφαρμόστηκαν</string>
+  <string name="height_invalid">Εισαγάγετε έναν αριθμό από %1$s έως %2$s</string>
+  <string name="height_reset">Επαναφορά προεπιλεγμένου ύψους</string>
   <string name="close">Κλείσιμο</string>
   <string name="keep_running">Εκτέλεση στο παρασκήνιο</string>
 </resources>

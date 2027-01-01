@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel;
+using System.Globalization;
 using Android.App;
 using Android.Content;
 using Android.Net;
@@ -15,12 +16,11 @@ namespace VRCScalerOSC_Android
     /// <summary>
     /// Runs the scaler while VRChat is in front. It is controlled only by the avatar menu parameters.
     /// </summary>
-    [Service(Exported = false)]
+    [Service(Exported = false, ForegroundServiceType = Android.Content.PM.ForegroundService.TypeConnectedDevice)]
     public class ScalerService : Service
     {
         private const string Tag = "VRCScalerOSC";
         private const string ChannelId = "scaler";
-        private const string ActionStop = "com.phone2345.vrcscalerosc.STOP";
         private const string SettingFileName = "VRCScalerOSC.Setting.txt";
         private const int NotificationId = 1;
         private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(2);
@@ -28,6 +28,8 @@ namespace VRCScalerOSC_Android
         private static readonly TimeSpan ClosedDelay = TimeSpan.FromSeconds(5);
         /// <summary>Used when OSCQuery has not found VRChat: it sends nothing while the player stands still.</summary>
         private static readonly TimeSpan SilenceDelay = TimeSpan.FromSeconds(30);
+        /// <summary>How long a VRChat that runs may send nothing at all before the player is told to restart it. Loading takes a while.</summary>
+        private static readonly TimeSpan NoDataDelay = TimeSpan.FromSeconds(30);
 
         private readonly Lock _lock = new();
         private Controller_Scaler? _controller;
@@ -36,6 +38,9 @@ namespace VRCScalerOSC_Android
         private NetworkCallback? _networkCallback;
         private readonly CancellationTokenSource _watchCancel = new();
         private volatile bool _hasTracking = false;
+        private volatile bool _hasData = false;
+        private volatile bool _isNoData = false;
+        private volatile bool _closedWithVRChat = false;
         private int _connected = 0;
         private volatile bool _destroyed = false;
         private long _lastPacketTime = long.MinValue / 2;
@@ -44,6 +49,13 @@ namespace VRCScalerOSC_Android
         public static ScalerService? Current { get; private set; }
 
         public string StatusText { get; private set; } = "";
+        /// <summary>The VRChat setting the player may still have to turn on, or an empty text.</summary>
+        public string HintText =>
+            _controller?.ViewModelScaler.IsOSCRunning != true ? ""
+            : !IsConnected ? GetString(Resource.String.hint_osc)
+            // Without any data VRChat is still loading, or the status tells what to do.
+            : _hasData && !_hasTracking ? GetString(Resource.String.hint_tracking)
+            : "";
         private bool IsConnected => Volatile.Read(ref _connected) == 1;
         public ViewModel_Scaler? ViewModel => _controller?.ViewModelScaler;
 
@@ -52,6 +64,9 @@ namespace VRCScalerOSC_Android
         public override void OnCreate()
         {
             base.OnCreate();
+            // VRChat.OSCQuery searches its paths with the rules of the system language, and with Thai that crashes the app.
+            // The texts of the window are not affected, Android chooses them.
+            CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             NotificationManager?.CreateNotificationChannel(new NotificationChannel(ChannelId, GetString(Resource.String.app_name), NotificationImportance.Low));
             StatusText = GetString(Resource.String.starting);
             StartForeground(NotificationId, CreateNotification(StatusText));
@@ -72,11 +87,6 @@ namespace VRCScalerOSC_Android
 
         public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
         {
-            if (intent?.Action == ActionStop)
-            {
-                StopSelf();
-                return StartCommandResult.NotSticky;
-            }
             // Network access is not allowed on the main thread.
             Task.Run(StartScaler);
             return StartCommandResult.Sticky;
@@ -95,6 +105,10 @@ namespace VRCScalerOSC_Android
                 lock (_lock)
                 {
                     _destroyed = true;
+                    if (!_closedWithVRChat && _controller?.ViewModelScaler.IsOSCRunning == true)
+                    {
+                        PortKeeper.Keep(_controller.CustomSetting.ServerOSC_ReceivePort);
+                    }
                     _controller?.OSCStop();
                 }
             }).Wait(TimeSpan.FromSeconds(3));
@@ -120,10 +134,11 @@ namespace VRCScalerOSC_Android
                     }
                     if (_controller.CustomSetting.ServerOSC_RandomReceiverPort)
                     {
-                        // Choose again when the last start failed.
-                        _controller.CustomSetting.ServerOSC_ReceivePort = 0;
+                        // The port VRChat may still send to, otherwise choose one, also when the last start failed.
+                        _controller.CustomSetting.ServerOSC_ReceivePort = PortKeeper.Port;
                     }
                     _controller.OSCSetup();
+                    PortKeeper.Release();
                     _controller.OSCDataReceived += Controller_OSCDataReceived;
                     ShowStatus();
                 }
@@ -147,14 +162,13 @@ namespace VRCScalerOSC_Android
             ScalerSetting setting = new();
             try
             {
-                string path = Path.Combine((GetExternalFilesDir(null) ?? FilesDir!).AbsolutePath, SettingFileName);
-                if (File.Exists(path))
+                if (File.Exists(SettingPath))
                 {
-                    Controller_ScalerSetting.ImportCustomSetting(setting, path);
+                    Controller_ScalerSetting.ImportCustomSetting(setting, SettingPath);
                 }
                 else
                 {
-                    Controller_ScalerSetting.ExportCustomSetting(setting, path, ViewModel_Scaler.AppVersion.ToString(3));
+                    SaveSetting(setting);
                 }
             }
             catch (Exception ex)
@@ -162,6 +176,65 @@ namespace VRCScalerOSC_Android
                 Log.Warn(Tag, $"Setting file: {ex.Message}");
             }
             return setting;
+        }
+
+        private string SettingPath => Path.Combine((GetExternalFilesDir(null) ?? FilesDir!).AbsolutePath, SettingFileName);
+
+        private void SaveSetting(ScalerSetting setting) =>
+            Controller_ScalerSetting.ExportCustomSetting(setting, SettingPath, ViewModel_Scaler.AppVersion.ToString(3));
+
+        /// <summary>Uses the height limits at once and keeps them for the next start.</summary>
+        public void SetHeightRange(float min, float max)
+        {
+            // Network access is not allowed on the main thread.
+            Task.Run(() =>
+            {
+                lock (_lock)
+                {
+                    if (_destroyed || _controller == null)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        _controller.SetMinEyeHeight(min);
+                        _controller.SetMaxEyeHeight(max);
+                        _controller.CustomSetting.MinHeight = _controller.ViewModelScaler.MinEyeHeight;
+                        _controller.CustomSetting.MaxHeight = _controller.ViewModelScaler.MaxEyeHeight;
+                        SaveSetting(_controller.CustomSetting);
+                        Log.Info(Tag, FormattableString.Invariant($"Height limits: {_controller.CustomSetting.MinHeight} to {_controller.CustomSetting.MaxHeight} m"));
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(Tag, ex.ToString());
+                    }
+                }
+            });
+        }
+
+        /// <summary>Scales to the height the avatar was uploaded with, like the button of the desktop versions.</summary>
+        public void ResetHeight()
+        {
+            // Network access is not allowed on the main thread.
+            Task.Run(() =>
+            {
+                lock (_lock)
+                {
+                    // The height is not known before the avatar has loaded.
+                    if (_destroyed || _controller?.ViewModelScaler.IsInitialized != true)
+                    {
+                        return;
+                    }
+                    try
+                    {
+                        _controller.StartScalingByTime();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(Tag, ex.ToString());
+                    }
+                }
+            });
         }
 
         private void RefreshNetwork()
@@ -182,6 +255,7 @@ namespace VRCScalerOSC_Android
         {
             bool wasFound = false;
             long lastSeen = 0;
+            TimeSpan noDataTime = TimeSpan.Zero;
             try
             {
                 while (true)
@@ -204,13 +278,23 @@ namespace VRCScalerOSC_Android
                     if (isRunning)
                     {
                         SetConnected();
+                        // VRChat sends nothing while the headset sleeps.
+                        if (!_hasData && (GetSystemService(PowerService) as PowerManager)?.IsInteractive == true)
+                        {
+                            noDataTime += CheckInterval;
+                            _isNoData = noDataTime >= NoDataDelay;
+                        }
                     }
                     else if (isGone)
                     {
                         Interlocked.Exchange(ref _connected, 0);
                         _hasTracking = false;
+                        _hasData = false;
+                        _isNoData = false;
+                        noDataTime = TimeSpan.Zero;
                         if (wasFound && AppPreferences.GetAutoClose(this))
                         {
+                            _closedWithVRChat = true;
                             Log.Info(Tag, "VRChat was closed, closing too");
                             await SoundCue.PlayClosed(this);
                             StopSelf();
@@ -229,7 +313,13 @@ namespace VRCScalerOSC_Android
         private void Controller_OSCDataReceived(Service_VRCOSCProtocols? service, OSCData data)
         {
             Interlocked.Exchange(ref _lastPacketTime, System.Environment.TickCount64);
+            _hasData = true;
             SetConnected();
+            if (_isNoData)
+            {
+                _isNoData = false;
+                ShowStatus();
+            }
             if (!_hasTracking && data.IsVRSystem)
             {
                 _hasTracking = true;
@@ -250,7 +340,7 @@ namespace VRCScalerOSC_Android
         {
             if (_controller == null) return;
             SetStatus(IsConnected
-                ? GetString(_hasTracking ? Resource.String.ready_tracking : Resource.String.ready)
+                ? GetString(_isNoData && !_hasData ? Resource.String.no_data : _hasTracking ? Resource.String.ready_tracking : Resource.String.ready)
                 : GetString(Resource.String.waiting, new Java.Lang.String(_controller.ViewModelScaler.ReceivePort ?? "")));
         }
 
@@ -282,13 +372,14 @@ namespace VRCScalerOSC_Android
 
         private Notification CreateNotification(string text)
         {
-            PendingIntent? stop = PendingIntent.GetService(this, 0, new Intent(this, typeof(ScalerService)).SetAction(ActionStop), PendingIntentFlags.Immutable);
+            // No stop button here: it was the only action, and touching the notification on a Quest closed the app by accident.
+            PendingIntent? open = PendingIntent.GetActivity(this, 0, new Intent(this, typeof(MainActivity)), PendingIntentFlags.Immutable);
             return new Notification.Builder(this, ChannelId)
                 .SetContentTitle(GetString(Resource.String.app_name))!
                 .SetContentText(text)!
                 .SetSmallIcon(Android.Resource.Drawable.IcMenuZoom)!
                 .SetOngoing(true)!
-                .AddAction(new Notification.Action.Builder(null, GetString(Resource.String.stop), stop).Build())!
+                .SetContentIntent(open)!
                 .Build()!;
         }
 

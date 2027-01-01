@@ -2,9 +2,61 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="VRCScalerOSC_Avalonia.App"
              Name="VRC Scaler OSC"
-             RequestedThemeVariant="Light">
+             RequestedThemeVariant="Default">
+  <!-- Colours, see Docs/UI_SPEC.md. -->
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="WindowBrush" Color="#F3F3F3" />
+          <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="LineBrush" Color="#D1D1D1" />
+          <SolidColorBrush x:Key="TrackBrush" Color="#E5E5E5" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ButtonBrush" Color="#FBFBFB" />
+          <SolidColorBrush x:Key="ButtonHoverBrush" Color="#E5F1FB" />
+          <SolidColorBrush x:Key="ButtonPressedBrush" Color="#CCE4F7" />
+          <SolidColorBrush x:Key="PrimaryBrush" Color="#0067C0" />
+          <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#1F7ACC" />
+          <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#00539C" />
+          <SolidColorBrush x:Key="OnPrimaryBrush" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#C42B1C" />
+          <SolidColorBrush x:Key="SecondaryTextBrush" Color="#5F5F5F" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="WindowBrush" Color="#202020" />
+          <SolidColorBrush x:Key="CardBrush" Color="#2B2B2B" />
+          <SolidColorBrush x:Key="LineBrush" Color="#4A4A4A" />
+          <SolidColorBrush x:Key="TrackBrush" Color="#454545" />
+          <SolidColorBrush x:Key="FieldBrush" Color="#323232" />
+          <SolidColorBrush x:Key="ButtonBrush" Color="#373737" />
+          <SolidColorBrush x:Key="ButtonHoverBrush" Color="#454545" />
+          <SolidColorBrush x:Key="ButtonPressedBrush" Color="#2F4A63" />
+          <SolidColorBrush x:Key="PrimaryBrush" Color="#60CDFF" />
+          <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#85D9FF" />
+          <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#46A9D8" />
+          <SolidColorBrush x:Key="OnPrimaryBrush" Color="#000000" />
+          <SolidColorBrush x:Key="DangerBrush" Color="#FF9EB8" />
+          <SolidColorBrush x:Key="SecondaryTextBrush" Color="#BDBDBD" />
+          <!-- The check mark on the light blue box. -->
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#000000" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#000000" />
+          <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#000000" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+      <CornerRadius x:Key="OverlayCornerRadius">8</CornerRadius>
+    </ResourceDictionary>
+  </Application.Resources>
+
   <Application.Styles>
-    <FluentTheme DensityStyle="Compact" />
+    <!-- A fixed accent, not the one of the desktop. -->
+    <FluentTheme DensityStyle="Compact">
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#0067C0" />
+        <ColorPaletteResources x:Key="Dark" Accent="#60CDFF" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
 
     <!-- Captions shrink instead of being cut off: translations and installed CJK fonts differ in width. -->
     <Style Selector="Button, CheckBox">
@@ -22,54 +74,76 @@
       <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="HorizontalContentAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Background" Value="#FDFDFD" />
-      <Setter Property="BorderBrush" Value="#C4C4C4" />
+      <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="3" />
-      <Setter Property="Padding" Value="2,0" />
-      <Setter Property="Margin" Value="3" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="6,0" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
     </Style>
-    <!-- Keep the coloured captions (green/red/blue) while hovered or pressed. -->
+    <!-- Keep the caption colours while hovered or pressed. -->
     <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#E0EEF9" />
-      <Setter Property="BorderBrush" Value="#0078D4" />
+      <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
       <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
     </Style>
     <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#CCE4F7" />
+      <Setter Property="Background" Value="{DynamicResource ButtonPressedBrush}" />
       <Setter Property="Foreground" Value="{Binding $parent[Button].Foreground}" />
     </Style>
-    <Style Selector="Button.drop">
-      <Setter Property="Width" Value="28" />
-      <Setter Property="Margin" Value="0" />
+    <Style Selector="Button.danger">
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource OnPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}" />
+    </Style>
+    <Style Selector="Button.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}" />
+    </Style>
+    <Style Selector="Button.icon">
+      <Setter Property="ContentTemplate" Value="{x:Null}" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <!-- The button at the right end of an input field. -->
+    <Style Selector="Button.drop">
+      <Setter Property="Width" Value="32" />
+      <Setter Property="Margin" Value="-1,0,0,0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="0,6,6,0" />
+      <Setter Property="FontSize" Value="13" />
     </Style>
 
     <Style Selector="TextBox">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="MinWidth" Value="0" />
-      <Setter Property="Padding" Value="4,0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="8,0" />
+      <Setter Property="CornerRadius" Value="6" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
-      <Setter Property="BorderBrush" Value="Red" />
-      <Setter Property="BorderThickness" Value="2" />
+    <Style Selector="TextBox.joined">
+      <Setter Property="CornerRadius" Value="6,0,0,6" />
     </Style>
-    <!-- Yellow input field, as in the Windows version. -->
-    <Style Selector="TextBox.height /template/ Border#PART_BorderElement">
-      <Setter Property="Background" Value="#FFFFC0" />
+    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
+      <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
+      <Setter Property="BorderThickness" Value="2" />
     </Style>
 
     <Style Selector="ComboBox">
-      <Setter Property="Background" Value="White" />
+      <Setter Property="Background" Value="{DynamicResource FieldBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="MinWidth" Value="0" />
-      <Setter Property="Padding" Value="5,0,0,0" />
-      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="8,0,0,0" />
+      <Setter Property="CornerRadius" Value="6" />
       <Setter Property="HorizontalAlignment" Value="Stretch" />
       <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
@@ -77,29 +151,43 @@
     <Style Selector="CheckBox">
       <Setter Property="MinHeight" Value="0" />
       <Setter Property="MinWidth" Value="0" />
-      <Setter Property="Padding" Value="5,0,0,0" />
+      <Setter Property="Padding" Value="6,0,0,0" />
+      <Setter Property="CornerRadius" Value="4" />
       <Setter Property="VerticalAlignment" Value="Center" />
       <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
-    <Style Selector="CheckBox:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Foreground" Value="{Binding $parent[CheckBox].Foreground}" />
+
+    <Style Selector="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryBrush}" />
+      <Setter Property="Background" Value="{DynamicResource TrackBrush}" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="MinHeight" Value="0" />
     </Style>
 
-    <!-- WinForms-like group box: a frame with the title cut into its top edge. -->
-    <Style Selector="HeaderedContentControl.group">
-      <Setter Property="Margin" Value="3,0" />
-      <Setter Property="Template">
-        <ControlTemplate>
-          <Grid>
-            <Border BorderBrush="#D0D0D0" BorderThickness="1" Margin="0,12,0,0" />
-            <Border Background="#F0F0F0" HorizontalAlignment="Left" VerticalAlignment="Top"
-                    Height="24" Margin="7,0,0,0" Padding="3,0">
-              <ContentPresenter Content="{TemplateBinding Header}" VerticalAlignment="Center" />
-            </Border>
-            <ContentPresenter Content="{TemplateBinding Content}" Margin="4,26,4,4" />
-          </Grid>
-        </ControlTemplate>
-      </Setter>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource LineBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="12,8" />
+    </Style>
+    <Style Selector="TextBlock">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}" />
+    </Style>
+    <Style Selector="TextBlock.warning">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+    </Style>
+    <Style Selector="TextBlock.value">
+      <Setter Property="FontSize" Value="24" />
     </Style>
   </Application.Styles>
 </Application>

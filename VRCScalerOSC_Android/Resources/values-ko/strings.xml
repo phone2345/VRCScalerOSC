@@ -5,11 +5,19 @@
   <string name="waiting">VRChat 대기 중(수신 port %1$s)</string>
   <string name="ready">VRChat에 연결됨</string>
   <string name="ready_tracking">VRChat에 연결됨, 컨트롤러 위치 수신 중</string>
+  <string name="no_data">VRChat에서 데이터가 오지 않습니다. VRChat을 완전히 종료한 후 다시 실행하세요.</string>
+  <string name="hint_osc">VRChat의 OSC가 꺼져 있으면 Action Menu에서 켜세요: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">제스처 스케일링을 사용하려면 VRChat 설정에서 \"OSC를 통한 머리와 손목 트래킹 데이터 전송\"(Allow Sending Head and Wrist VR Tracking OSC Data)을 켜세요</string>
   <string name="failed">OSC를 시작할 수 없습니다: %1$s</string>
-  <string name="stop">중지</string>
   <string name="connection">IP: %1$s\n송신 port: %2$s\n수신 port: %3$s</string>
   <string name="auto_close">VRChat 종료 시 자동으로 종료</string>
   <string name="sound">연결 및 자동 종료 시 알림음 재생</string>
+  <string name="height_min">신장 하한(m)</string>
+  <string name="height_max">신장 상한(m)</string>
+  <string name="height_apply">적용</string>
+  <string name="height_applied">신장 상한과 하한을 적용했습니다</string>
+  <string name="height_invalid">%1$s~%2$s 사이의 숫자를 입력하세요</string>
+  <string name="height_reset">기본 신장으로 복원</string>
   <string name="close">종료</string>
   <string name="keep_running">백그라운드에서 실행</string>
 </resources>

@@ -49,9 +49,12 @@
             LabelSF,
             LabelGetWristInfoFailed,
             LabelAvatarScalingDisabled,
+            LabelCheckVRChatOSC,
             WaitLoading,
             ButtonLite,
             ButtonStd,
+            ButtonGrow,
+            ButtonShrink,
             CheckBoxInstant,
             CheckBoxFixedRate,
             CheckBoxIsMultiplier,
@@ -110,9 +113,12 @@
         public string LabelSF { get; set; } = "labelSF";
         public string LabelGetWristInfoFailed { get; set; } = "labelGetWristInfoFailed";
         public string LabelAvatarScalingDisabled { get; set; } = "labelAvatarScalingDisabled";
+        public string LabelCheckVRChatOSC { get; set; } = "labelCheckVRChatOSC";
         public string WaitLoading { get; set; } = "waitLoading";
         public string ButtonLite { get; set; } = "buttonLite";
         public string ButtonStd { get; set; } = "buttonStd";
+        public string ButtonGrow { get; set; } = "buttonGrow";
+        public string ButtonShrink { get; set; } = "buttonShrink";
         public string CheckBoxInstant { get; set; } = "checkBoxInstant";
         public string CheckBoxFixedRate { get; set; } = "checkBoxFixedRate";
         public string CheckBoxIsMultiplier { get; set; } = "checkBoxIsMultiplier";

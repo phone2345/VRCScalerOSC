@@ -1,6 +1,6 @@
 # VRCScalerOSC_Android（PICO 4 一体机版）
 
-直接在头显上后台运行的版本，只有一个显示状态的小窗口，没有缩放设置画面。缩放与菜单参数使用共用的 `VRCScalerOSC` 核心项目，
+直接在头显上后台运行的版本，只有一个显示状态与基本设置的小窗口。缩放与菜单参数使用共用的 `VRCScalerOSC` 核心项目，
 由玩家在 VRChat 中通过 avatar 菜单参数（`/avatar/parameters/VRCScaleOSC/...`，或 RSSAdj v2）操作。
 
 已在 PICO 4（Android 10）实机上测试菜单缩放与手势缩放。
@@ -34,6 +34,8 @@ apksigner verify --print-certs VRCScalerOSC-android-arm64.apk
 2. **先打开 VRC Scaler OSC**，在小窗口按“在后台运行”。头显重新启动后需要再打开一次。
 3. 再打开 VRChat，加载角色约 2 秒后即可用菜单缩放。
 
+PICO 4 必须先关闭 VRChat 才能打开其他程序，因此请先完成 VRC Scaler OSC 的设置，再打开 VRChat。
+
 VRChat 只在加载角色或身高改变时发送当前身高。若先打开了 VRChat，请重新换一次角色，
 或用 VRChat 内置的身高设置改变一次身高，菜单指令才会生效。
 
@@ -47,17 +49,25 @@ VRChat 只会把控制器坐标发送给通过 OSCQuery 登记的程序。本程
 
 收到坐标后，小窗口会显示“已收到控制器坐标”。
 
+若小窗口显示“收不到 VRChat 的数据”，请完全关闭 VRChat 后重新打开。OSC 程序在 VRChat 运行中被强制结束或更新后，VRChat 可能停止发送 OSC，直到重新启动。
+
 ### 小窗口
 
 点程序图标就会打开，程序已在运行时也不会重复运行；若上次启动失败则会重试。
 
-- 显示是否已与 VRChat 连接、IP、发送 port 与接收 port。
+- 显示是否已与 VRChat 连接、IP、发送 port 与接收 port。还没连接，或没有收到控制器坐标时，会提示需要在 VRChat 开启的设置。
 - **VRChat 关闭时自动关闭**：默认开启，会记住上次的选择。VRChat 结束约 5 ~ 10 秒后，程序会自行关闭。
 - **连接与自动关闭时播放提示音**：默认开启，同样会记住。与 VRChat 建立连接时是两声上升的音，自动关闭时是两声下降的音。
+- **身高下限、身高上限**：缩放时身高不会超出这个范围。下限可输入 0.01 ~ 1 米，上限可输入 1 ~ 10000 米，按“应用”后立即生效，并存入设置文件。从 avatar 菜单更改上下限时，输入框会跟着更新，但不会保存。
+- **回到预设身高**：立即回到 avatar 上传时的身高，仍受身高上下限限制。加载角色后才能使用。PICO 4 在 VRChat 运行中无法打开小窗口，请改用菜单参数 `/BackAvatarDefaultHeight`。
 - **关闭程序**：立即结束。
 - **在后台运行**：只关闭窗口，程序继续运行。
 
 自动关闭需要通过 OSCQuery 找到 VRChat；若没有找到，请手动关闭。
+
+## 隐私
+
+本程序不会收集您的数据，详见隐私政策（[English](../en-US/PRIVACY.md) | [繁體中文](../zh-TW/PRIVACY.md)）。
 
 ## 语言
 
@@ -72,6 +82,8 @@ VRChat 只会把控制器坐标发送给通过 OSCQuery 登记的程序。本程
 第一次运行后会生成配置文件，格式与电脑版相同，修改后需停止并重新打开程序：
 
 `Android/data/com.phone2345.vrcscalerosc/files/VRCScalerOSC.Setting.txt`
+
+设定档中的数值不论操作系统的语言或地区，一律以句点（`.`）作为小数点，例如 `0.01`。请勿使用逗号（`,`）。
 
 接收 port 默认为 0，每次启动会从 9010 ~ 9100 随机选一个未使用的 port，避免与其他 OSC 程序冲突，
 再通过 OSCQuery 告知 VRChat。因此请不要关闭 `UsingOSCQuery`。

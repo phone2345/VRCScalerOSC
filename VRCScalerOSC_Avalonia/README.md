@@ -24,6 +24,8 @@ cd VRCScalerOSC-linux-desktop-x64
 2. 執行檔所在目錄
 3. `~/.config/VRCScalerOSC/`
 
+設定檔中的數值不論作業系統的語言或地區，一律以句號（`.`）作為小數點，例如 `0.01`。請勿使用逗號（`,`）。
+
 ## 編譯
 
 ```sh

@@ -5,11 +5,19 @@
   <string name="waiting">กำลังรอ VRChat (พอร์ตรับ %1$s)</string>
   <string name="ready">เชื่อมต่อกับ VRChat แล้ว</string>
   <string name="ready_tracking">เชื่อมต่อกับ VRChat แล้ว กำลังรับตำแหน่งคอนโทรลเลอร์</string>
+  <string name="no_data">VRChat ไม่ได้ส่งข้อมูล โปรดปิด VRChat ให้สนิทแล้วเปิดใหม่</string>
+  <string name="hint_osc">หาก OSC ใน VRChat ปิดอยู่ ให้เปิดใน Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">หากต้องการปรับขนาดด้วยท่าทาง ให้เปิด \"Allow Sending Head and Wrist VR Tracking OSC Data\" ในการตั้งค่า VRChat</string>
   <string name="failed">ไม่สามารถเริ่ม OSC ได้: %1$s</string>
-  <string name="stop">หยุด</string>
   <string name="connection">IP: %1$s\nพอร์ตส่ง: %2$s\nพอร์ตรับ: %3$s</string>
   <string name="auto_close">ปิดอัตโนมัติเมื่อปิด VRChat</string>
   <string name="sound">เล่นเสียงเมื่อเชื่อมต่อและเมื่อปิดอัตโนมัติ</string>
+  <string name="height_min">ความสูงต่ำสุด (ม.)</string>
+  <string name="height_max">ความสูงสูงสุด (ม.)</string>
+  <string name="height_apply">ใช้</string>
+  <string name="height_applied">ใช้ขีดจำกัดความสูงแล้ว</string>
+  <string name="height_invalid">ป้อนตัวเลขตั้งแต่ %1$s ถึง %2$s</string>
+  <string name="height_reset">กลับไปใช้ความสูงเริ่มต้น</string>
   <string name="close">ปิด</string>
   <string name="keep_running">ทำงานในเบื้องหลัง</string>
 </resources>

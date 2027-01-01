@@ -5,11 +5,19 @@
   <string name="waiting">Menunggu VRChat (port terima %1$s)</string>
   <string name="ready">Disambungkan ke VRChat</string>
   <string name="ready_tracking">Disambungkan ke VRChat, menerima kedudukan pengawal</string>
+  <string name="no_data">VRChat tidak menghantar data. Tutup VRChat sepenuhnya dan buka semula.</string>
+  <string name="hint_osc">Jika OSC dimatikan dalam VRChat, hidupkannya dalam Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Untuk penskalaan dengan gerak isyarat, hidupkan \"Allow Sending Head and Wrist VR Tracking OSC Data\" dalam tetapan VRChat</string>
   <string name="failed">OSC tidak dapat dimulakan: %1$s</string>
-  <string name="stop">Henti</string>
   <string name="connection">IP: %1$s\nPort hantar: %2$s\nPort terima: %3$s</string>
   <string name="auto_close">Tutup secara automatik apabila VRChat ditutup</string>
   <string name="sound">Mainkan bunyi apabila disambungkan dan ditutup secara automatik</string>
+  <string name="height_min">Had bawah ketinggian (m)</string>
+  <string name="height_max">Had atas ketinggian (m)</string>
+  <string name="height_apply">Guna</string>
+  <string name="height_applied">Had ketinggian telah digunakan</string>
+  <string name="height_invalid">Masukkan nombor dari %1$s hingga %2$s</string>
+  <string name="height_reset">Kembali ke ketinggian lalai</string>
   <string name="close">Tutup</string>
   <string name="keep_running">Jalankan di latar belakang</string>
 </resources>

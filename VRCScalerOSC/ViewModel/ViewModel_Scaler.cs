@@ -74,6 +74,10 @@ namespace VRCScalerOSC.ViewModel
 
         private bool _scalerUnUsable = false;
         public bool ScalerUnUsable { get => _scalerUnUsable; set => SetProperty(ref _scalerUnUsable, value); }
+
+        private bool _showCheckVRChatOSCLabel = false;
+        /// <summary>True from the start of OSC until the data of an avatar has arrived.</summary>
+        public bool ShowCheckVRChatOSCLabel { get => _showCheckVRChatOSCLabel; set => SetProperty(ref _showCheckVRChatOSCLabel, value); }
         // --- avatar height ---
         private float _upright = 1f;
         public float Upright { get => _upright; set => SetProperty(ref _upright, value); }

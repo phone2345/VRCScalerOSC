@@ -5,11 +5,19 @@
   <string name="waiting">VRChat bekleniyor (alma portu %1$s)</string>
   <string name="ready">VRChat\'e bağlandı</string>
   <string name="ready_tracking">VRChat\'e bağlandı, kumanda konumları alınıyor</string>
+  <string name="no_data">VRChat veri göndermiyor. VRChat\'i tamamen kapatıp yeniden açın.</string>
+  <string name="hint_osc">VRChat\'te OSC kapalıysa Action Menu\'den açın: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Hareketlerle ölçekleme için VRChat ayarlarında \"Allow Sending Head and Wrist VR Tracking OSC Data\" seçeneğini açın</string>
   <string name="failed">OSC başlatılamadı: %1$s</string>
-  <string name="stop">Durdur</string>
   <string name="connection">IP: %1$s\nGönderme portu: %2$s\nAlma portu: %3$s</string>
   <string name="auto_close">VRChat kapandığında otomatik olarak kapat</string>
   <string name="sound">Bağlanınca ve otomatik kapanınca ses çal</string>
+  <string name="height_min">Alt boy sınırı (m)</string>
+  <string name="height_max">Üst boy sınırı (m)</string>
+  <string name="height_apply">Uygula</string>
+  <string name="height_applied">Boy sınırları uygulandı</string>
+  <string name="height_invalid">%1$s ile %2$s arasında bir sayı girin</string>
+  <string name="height_reset">Varsayılan boya dön</string>
   <string name="close">Kapat</string>
   <string name="keep_running">Arka planda çalıştır</string>
 </resources>

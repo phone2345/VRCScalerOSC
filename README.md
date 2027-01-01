@@ -53,3 +53,5 @@ Available in multiple languages:
 ## License
 
 This project is licensed under the MIT License. See `LICENSE` for details.
+
+This is an unofficial tool. It is not affiliated with, sponsored by or endorsed by VRChat Inc. VRChat is a trademark of VRChat Inc.

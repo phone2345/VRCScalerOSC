@@ -5,11 +5,19 @@
   <string name="waiting">Odotetaan VRChatia (vastaanottoportti %1$s)</string>
   <string name="ready">Yhdistetty VRChatiin</string>
   <string name="ready_tracking">Yhdistetty VRChatiin, ohjainten sijainnit vastaanotetaan</string>
+  <string name="no_data">VRChat ei lähetä tietoja. Sulje VRChat kokonaan ja käynnistä se uudelleen.</string>
+  <string name="hint_osc">Jos OSC on pois päältä VRChatissa, ota se käyttöön Action Menussa: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Jos haluat skaalata eleillä, ota \"Allow Sending Head and Wrist VR Tracking OSC Data\" käyttöön VRChatin asetuksissa</string>
   <string name="failed">OSC:n käynnistys epäonnistui: %1$s</string>
-  <string name="stop">Pysäytä</string>
   <string name="connection">IP: %1$s\nLähetysportti: %2$s\nVastaanottoportti: %3$s</string>
   <string name="auto_close">Sulje automaattisesti, kun VRChat suljetaan</string>
   <string name="sound">Toista ääni yhdistettäessä ja suljettaessa automaattisesti</string>
+  <string name="height_min">Pituuden alaraja (m)</string>
+  <string name="height_max">Pituuden yläraja (m)</string>
+  <string name="height_apply">Käytä</string>
+  <string name="height_applied">Pituusrajat otettu käyttöön</string>
+  <string name="height_invalid">Anna luku väliltä %1$s–%2$s</string>
+  <string name="height_reset">Palauta oletuspituus</string>
   <string name="close">Sulje</string>
   <string name="keep_running">Suorita taustalla</string>
 </resources>

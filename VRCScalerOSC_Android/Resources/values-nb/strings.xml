@@ -5,11 +5,19 @@
   <string name="waiting">Venter på VRChat (mottaksport %1$s)</string>
   <string name="ready">Koblet til VRChat</string>
   <string name="ready_tracking">Koblet til VRChat, mottar kontrollernes posisjoner</string>
+  <string name="no_data">VRChat sender ingen data. Lukk VRChat helt, og start det på nytt.</string>
+  <string name="hint_osc">Hvis OSC er slått av i VRChat, slår du det på i Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">For å skalere med bevegelser slår du på \"Allow Sending Head and Wrist VR Tracking OSC Data\" i innstillingene i VRChat</string>
   <string name="failed">Kunne ikke starte OSC: %1$s</string>
-  <string name="stop">Stopp</string>
   <string name="connection">IP: %1$s\nSendeport: %2$s\nMottaksport: %3$s</string>
   <string name="auto_close">Lukk automatisk når VRChat lukkes</string>
   <string name="sound">Spill av en lyd ved tilkobling og automatisk lukking</string>
+  <string name="height_min">Nedre høydegrense (m)</string>
+  <string name="height_max">Øvre høydegrense (m)</string>
+  <string name="height_apply">Bruk</string>
+  <string name="height_applied">Høydegrensene er tatt i bruk</string>
+  <string name="height_invalid">Skriv inn et tall fra %1$s til %2$s</string>
+  <string name="height_reset">Tilbakestill til standardhøyde</string>
   <string name="close">Lukk</string>
   <string name="keep_running">Kjør i bakgrunnen</string>
 </resources>

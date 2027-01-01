@@ -5,11 +5,19 @@
   <string name="waiting">Se așteaptă VRChat (port de recepție %1$s)</string>
   <string name="ready">Conectat la VRChat</string>
   <string name="ready_tracking">Conectat la VRChat, se primesc pozițiile controlerelor</string>
+  <string name="no_data">VRChat nu trimite date. Închideți complet VRChat și porniți-l din nou.</string>
+  <string name="hint_osc">Dacă OSC este dezactivat în VRChat, activați-l din Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Pentru scalarea prin gesturi, activați „Allow Sending Head and Wrist VR Tracking OSC Data” în setările VRChat</string>
   <string name="failed">OSC nu a putut fi pornit: %1$s</string>
-  <string name="stop">Oprește</string>
   <string name="connection">IP: %1$s\nPort de trimitere: %2$s\nPort de recepție: %3$s</string>
   <string name="auto_close">Închide automat când se închide VRChat</string>
   <string name="sound">Redă un sunet la conectare și la închiderea automată</string>
+  <string name="height_min">Înălțimea minimă (m)</string>
+  <string name="height_max">Înălțimea maximă (m)</string>
+  <string name="height_apply">Aplică</string>
+  <string name="height_applied">Limitele de înălțime au fost aplicate</string>
+  <string name="height_invalid">Introduceți un număr de la %1$s la %2$s</string>
+  <string name="height_reset">Revino la înălțimea implicită</string>
   <string name="close">Închide</string>
   <string name="keep_running">Rulează în fundal</string>
 </resources>

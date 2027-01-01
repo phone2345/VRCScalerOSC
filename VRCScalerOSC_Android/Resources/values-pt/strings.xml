@@ -5,11 +5,19 @@
   <string name="waiting">Aguardando o VRChat (porta de recebimento %1$s)</string>
   <string name="ready">Conectado ao VRChat</string>
   <string name="ready_tracking">Conectado ao VRChat, recebendo as posições dos controles</string>
+  <string name="no_data">O VRChat não está enviando dados. Feche o VRChat completamente e abra-o de novo.</string>
+  <string name="hint_osc">Se o OSC estiver desativado no VRChat, ative-o no Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Para redimensionar com gestos, ative \"Allow Sending Head and Wrist VR Tracking OSC Data\" nas configurações do VRChat</string>
   <string name="failed">Não foi possível iniciar o OSC: %1$s</string>
-  <string name="stop">Parar</string>
   <string name="connection">IP: %1$s\nPorta de envio: %2$s\nPorta de recebimento: %3$s</string>
   <string name="auto_close">Fechar automaticamente quando o VRChat for fechado</string>
   <string name="sound">Tocar um som ao conectar e ao fechar automaticamente</string>
+  <string name="height_min">Altura mínima (m)</string>
+  <string name="height_max">Altura máxima (m)</string>
+  <string name="height_apply">Aplicar</string>
+  <string name="height_applied">Limites de altura aplicados</string>
+  <string name="height_invalid">Digite um número de %1$s a %2$s</string>
+  <string name="height_reset">Restaurar a altura padrão</string>
   <string name="close">Fechar</string>
   <string name="keep_running">Executar em segundo plano</string>
 </resources>

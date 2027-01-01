@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -43,6 +44,7 @@ namespace VRCScalerOSC.Service
         /// </summary>
         public int ReStart(IPAddress LocalIp, int UdpPort = 9001)
         {
+            using InvariantCulture _ = new();
             Stop();
             IgnoreProfileList.Clear();
             lock (ProfileList)
@@ -96,7 +98,7 @@ namespace VRCScalerOSC.Service
             return profiles.Any(profile => IsLocalAddress(profile.address) && IsPortOpen(profile.address, profile.port));
         }
 
-        private static bool IsLocalAddress(IPAddress address)
+        public static bool IsLocalAddress(IPAddress address)
         {
             if (IPAddress.IsLoopback(address))
             {
@@ -137,6 +139,7 @@ namespace VRCScalerOSC.Service
         /// <summary>Makes the running service visible again after a network change, without restarting it.</summary>
         public void RefreshNetwork()
         {
+            using InvariantCulture _ = new();
             IgnoreProfileList.Clear();
             _discovery?.Start();
         }
@@ -171,6 +174,7 @@ namespace VRCScalerOSC.Service
         }
         public void Stop()
         {
+            using InvariantCulture _ = new();
             NetworkChange.NetworkAddressChanged -= NetworkChange_NetworkAddressChanged;
             _networkChangedTimer.Change(Timeout.Infinite, Timeout.Infinite);
             // Say goodbye while the HTTP server is still running, then close it.
@@ -178,6 +182,17 @@ namespace VRCScalerOSC.Service
             _discovery = null;
             _service?.Dispose();
             _service = null;
+        }
+
+        /// <summary>
+        /// The OSCQuery libraries search text with the rules of the system language. Thai ignores the "/" of a path,
+        /// which ends in an endless recursion and closes the application. The threads and timers started meanwhile keep this culture.
+        /// </summary>
+        private sealed class InvariantCulture : IDisposable
+        {
+            private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
+            public InvariantCulture() => CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            public void Dispose() => CultureInfo.CurrentCulture = _culture;
         }
 
         private void AddEndPoint()

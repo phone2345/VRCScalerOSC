@@ -5,11 +5,19 @@
   <string name="waiting">Ожидание VRChat (порт приёма %1$s)</string>
   <string name="ready">Подключено к VRChat</string>
   <string name="ready_tracking">Подключено к VRChat, координаты контроллеров получены</string>
+  <string name="no_data">VRChat не отправляет данные. Полностью закройте VRChat и запустите его снова.</string>
+  <string name="hint_osc">Если OSC в VRChat выключен, включите его в Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Чтобы менять рост жестами, включите «Allow Sending Head and Wrist VR Tracking OSC Data» в настройках VRChat</string>
   <string name="failed">Не удалось запустить OSC: %1$s</string>
-  <string name="stop">Остановить</string>
   <string name="connection">IP: %1$s\nПорт отправки: %2$s\nПорт приёма: %3$s</string>
   <string name="auto_close">Закрывать автоматически при закрытии VRChat</string>
   <string name="sound">Звуковой сигнал при подключении и автоматическом закрытии</string>
+  <string name="height_min">Нижний предел роста (м)</string>
+  <string name="height_max">Верхний предел роста (м)</string>
+  <string name="height_apply">Применить</string>
+  <string name="height_applied">Пределы роста применены</string>
+  <string name="height_invalid">Введите число от %1$s до %2$s</string>
+  <string name="height_reset">Вернуть рост по умолчанию</string>
   <string name="close">Закрыть</string>
   <string name="keep_running">Работать в фоне</string>
 </resources>

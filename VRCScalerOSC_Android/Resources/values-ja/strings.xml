@@ -5,11 +5,19 @@
   <string name="waiting">VRChat を待機中（受信 port %1$s）</string>
   <string name="ready">VRChat に接続しました</string>
   <string name="ready_tracking">VRChat に接続済み、コントローラーの位置を受信中</string>
+  <string name="no_data">VRChat からデータが届きません。VRChat を完全に終了し、もう一度起動してください。</string>
+  <string name="hint_osc">VRChat の OSC がオフの場合は、Action Menu で有効にしてください：Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">ジェスチャーでスケーリングするには、VRChat の設定で「OSC 経由で頭部と手首のトラッキングデータの送信を許可」（Allow Sending Head and Wrist VR Tracking OSC Data）を有効にしてください</string>
   <string name="failed">OSC を開始できません：%1$s</string>
-  <string name="stop">停止</string>
   <string name="connection">IP：%1$s\n送信 port：%2$s\n受信 port：%3$s</string>
   <string name="auto_close">VRChat の終了時に自動的に終了する</string>
   <string name="sound">接続時と自動終了時に音を鳴らす</string>
+  <string name="height_min">身長の下限（m）</string>
+  <string name="height_max">身長の上限（m）</string>
+  <string name="height_apply">適用</string>
+  <string name="height_applied">身長の上限と下限を適用しました</string>
+  <string name="height_invalid">%1$s ～ %2$s の数値を入力してください</string>
+  <string name="height_reset">デフォルト身長に戻す</string>
   <string name="close">終了</string>
   <string name="keep_running">バックグラウンドで実行</string>
 </resources>

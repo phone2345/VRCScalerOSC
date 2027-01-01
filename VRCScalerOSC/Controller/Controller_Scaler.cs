@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using VRC.OSCQuery;
@@ -152,6 +153,7 @@ namespace VRCScalerOSC.Controller
             if (e.PropertyName == nameof(ViewModelScaler.IsInitialized) && ViewModelScaler.IsInitialized)
             {
                 _isInitialized = ViewModelScaler.IsInitialized;
+                ViewModelScaler.ShowCheckVRChatOSCLabel = false;
                 Debug.WriteLine("IsInitialized");
             }
         }
@@ -228,6 +230,11 @@ namespace VRCScalerOSC.Controller
         }
         private void OscQuery_OnGetVRCData(OSCQueryServiceProfile? profile, List<OSCData> dataList)
         {
+            // Another device in the network, for example a headset, can run VRChat too. Its data is used only when it is the target.
+            if (profile != null && Service_VRCOSCQuery.IsLocalAddress(CustomSetting.ServerOSC_IP) && !Service_VRCOSCQuery.IsLocalAddress(profile.address))
+            {
+                return;
+            }
             if ((!_isInitialized || _currentProfile == null) && dataList.Count > 0)
             {
                 _isInitialized = false;
@@ -756,6 +763,9 @@ namespace VRCScalerOSC.Controller
 
             if (feetSignCount == 0 && inchSignCount == 0) return false;
 
+            // A period is always accepted, and also the decimal separator of the system, for example 5,5' in German.
+            input = input.Replace(CultureInfo.CurrentCulture.NumberFormat.NumberDecimalSeparator, ".");
+
             string pattern = @"^(?:(?<ft>\d+(?:\.\d+)?)\')?(?:(?<in>\d+(?:\.\d+)?)"")?$";
             Match match = Regex.Match(input, pattern);
 
@@ -766,12 +776,12 @@ namespace VRCScalerOSC.Controller
 
             if (match.Groups["ft"].Success)
             {
-                feet = float.Parse(match.Groups["ft"].Value);
+                feet = float.Parse(match.Groups["ft"].Value, CultureInfo.InvariantCulture);
             }
 
             if (match.Groups["in"].Success)
             {
-                inches = float.Parse(match.Groups["in"].Value);
+                inches = float.Parse(match.Groups["in"].Value, CultureInfo.InvariantCulture);
             }
 
             meters = (feet * 0.3048f) + (inches * 0.0254f);
@@ -834,6 +844,7 @@ namespace VRCScalerOSC.Controller
                 throw;
             }
             ViewModelScaler.IsOSCRunning = true;
+            ViewModelScaler.ShowCheckVRChatOSCLabel = !ViewModelScaler.IsInitialized;
         }
         public void RefreshOSCQuery()
         {
@@ -866,6 +877,7 @@ namespace VRCScalerOSC.Controller
             _ctsScaler?.Cancel();
             _scalerTimer.Change(Timeout.Infinite, Timeout.Infinite);
             ViewModelScaler.IsOSCRunning = false;
+            ViewModelScaler.ShowCheckVRChatOSCLabel = false;
         }
         #endregion
 

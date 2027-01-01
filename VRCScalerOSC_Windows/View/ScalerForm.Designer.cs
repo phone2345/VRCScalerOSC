@@ -39,7 +39,7 @@
             buttonOSCSetup = new Button();
             buttonChangeScale = new Button();
             buttonResetHeight = new Button();
-            groupBoxHeight = new GroupBox();
+            groupBoxHeight = new CardBox();
             buttonHeightRange = new Button();
             labelHeightRange = new Label();
             tableLayoutPanel3 = new TableLayoutPanel();
@@ -48,8 +48,9 @@
             buttonComboEyeHeight = new Button();
             comboBoxTargetEyeHeight = new ComboBox();
             comboBoxIsMultiplier = new ComboBox();
-            groupBoxScalingTime = new GroupBox();
+            groupBoxScalingTime = new CardBox();
             tableLayoutPanel4 = new TableLayoutPanel();
+            tableLayoutPanelSpeed = new TableLayoutPanel();
             checkBoxFixedRate = new CheckBox();
             panel3 = new Panel();
             panel4 = new Panel();
@@ -58,25 +59,25 @@
             comboBoxScalingRate = new ComboBox();
             checkBoxAutoAbort = new CheckBox();
             labelSec = new Label();
-            groupBoxOSCConfig = new GroupBox();
+            groupBoxOSCConfig = new CardBox();
             checkBoxOSCRandomReceiverPort = new CheckBox();
             tableLayoutPanel5 = new TableLayoutPanel();
             buttonOSCStop = new Button();
             buttonStop = new Button();
-            progressBarScaling = new ProgressBar();
+            progressBarScaling = new FlatProgressBar();
             tableLayoutPanelStd = new TableLayoutPanel();
             tableLayoutPanel2 = new TableLayoutPanel();
             labelSCS = new Label();
-            groupBoxSetting = new GroupBox();
             tableLayoutPanel6 = new TableLayoutPanel();
-            buttonLanguage = new Button();
+            buttonTheme = new ThemeButton();
+            buttonLanguage = new LanguageButton();
             buttonFormSize = new Button();
             buttonLite = new Button();
-            groupBoxCustom = new GroupBox();
+            groupBoxCustom = new CardBox();
             tableLayoutPanel7 = new TableLayoutPanel();
             buttonCustomImport = new Button();
             buttonCustomExport = new Button();
-            groupBoxGesture = new GroupBox();
+            groupBoxGesture = new CardBox();
             tableLayoutPanel1 = new TableLayoutPanel();
             checkBoxWorldScaling = new CheckBox();
             comboBoxGesture = new ComboBox();
@@ -118,7 +119,9 @@
             buttonSet6 = new Button();
             buttonSet5 = new Button();
             buttonSet4 = new Button();
-            buttonStd = new Button();
+            tableLayoutPanelLiteOption = new TableLayoutPanel();
+            buttonShrink = new Button();
+            buttonGrow = new Button();
             buttonSet3 = new Button();
             buttonSet2 = new Button();
             buttonSet1 = new Button();
@@ -132,8 +135,13 @@
             buttonSet31 = new Button();
             buttonSet32 = new Button();
             buttonSet33 = new Button();
-            splitContainer1 = new SplitContainer();
-            flowLayoutPanelAvatarHeight = new FlowLayoutPanel();
+            tableLayoutPanelRoot = new TableLayoutPanel();
+            cardStatus = new CardBox();
+            tableLayoutPanelStatus = new TableLayoutPanel();
+            panelContent = new Panel();
+            cardScaling = new CardBox();
+            tableLayoutPanelScaling = new TableLayoutPanel();
+            flowLayoutPanelWarning = new FlowLayoutPanel();
             labelCEH = new Label();
             labelCEHV = new Label();
             labelDEH = new Label();
@@ -142,6 +150,7 @@
             labelSFV = new Label();
             labelGetWristInfoFailed = new Label();
             labelAvatarScalingDisabled = new Label();
+            labelCheckVRChatOSC = new Label();
             openFileDialog1 = new OpenFileDialog();
             saveFileDialog1 = new SaveFileDialog();
             contextMenuStripHetightRange = new ContextMenuStrip(components);
@@ -158,13 +167,13 @@
             panel2.SuspendLayout();
             groupBoxScalingTime.SuspendLayout();
             tableLayoutPanel4.SuspendLayout();
+            tableLayoutPanelSpeed.SuspendLayout();
             panel3.SuspendLayout();
             panel4.SuspendLayout();
             groupBoxOSCConfig.SuspendLayout();
             tableLayoutPanel5.SuspendLayout();
             tableLayoutPanelStd.SuspendLayout();
             tableLayoutPanel2.SuspendLayout();
-            groupBoxSetting.SuspendLayout();
             tableLayoutPanel6.SuspendLayout();
             groupBoxCustom.SuspendLayout();
             tableLayoutPanel7.SuspendLayout();
@@ -173,12 +182,15 @@
             contextMenuStripFormSize.SuspendLayout();
             contextMenuStripLanguage.SuspendLayout();
             tableLayoutPanelLite.SuspendLayout();
+            tableLayoutPanelLiteOption.SuspendLayout();
             tableLayoutPanelLitePercentage.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
-            splitContainer1.Panel1.SuspendLayout();
-            splitContainer1.Panel2.SuspendLayout();
-            splitContainer1.SuspendLayout();
-            flowLayoutPanelAvatarHeight.SuspendLayout();
+            tableLayoutPanelRoot.SuspendLayout();
+            cardStatus.SuspendLayout();
+            tableLayoutPanelStatus.SuspendLayout();
+            panelContent.SuspendLayout();
+            cardScaling.SuspendLayout();
+            tableLayoutPanelScaling.SuspendLayout();
+            flowLayoutPanelWarning.SuspendLayout();
             contextMenuStripHetightRange.SuspendLayout();
             SuspendLayout();
             // 
@@ -186,7 +198,7 @@
             // 
             labelOSCSendPort.Dock = DockStyle.Fill;
             labelOSCSendPort.Location = new Point(1, 35);
-            labelOSCSendPort.Margin = new Padding(1, 3, 1, 0);
+            labelOSCSendPort.Margin = new Padding(1, 0, 1, 3);
             labelOSCSendPort.Name = "labelOSCSendPort";
             labelOSCSendPort.Size = new Size(161, 29);
             labelOSCSendPort.TabIndex = 1;
@@ -207,7 +219,7 @@
             // 
             labelOSCReceivePort.Dock = DockStyle.Fill;
             labelOSCReceivePort.Location = new Point(1, 67);
-            labelOSCReceivePort.Margin = new Padding(1, 3, 1, 0);
+            labelOSCReceivePort.Margin = new Padding(1, 0, 1, 3);
             labelOSCReceivePort.Name = "labelOSCReceivePort";
             labelOSCReceivePort.Size = new Size(161, 29);
             labelOSCReceivePort.TabIndex = 2;
@@ -228,7 +240,7 @@
             // 
             labelOSCIP.Dock = DockStyle.Fill;
             labelOSCIP.Location = new Point(1, 3);
-            labelOSCIP.Margin = new Padding(1, 3, 1, 0);
+            labelOSCIP.Margin = new Padding(1, 0, 1, 3);
             labelOSCIP.Name = "labelOSCIP";
             labelOSCIP.Size = new Size(161, 29);
             labelOSCIP.TabIndex = 3;
@@ -240,7 +252,7 @@
             tableLayoutPanel5.SetColumnSpan(textBoxIP, 2);
             textBoxIP.Dock = DockStyle.Fill;
             textBoxIP.Location = new Point(164, 1);
-            textBoxIP.Margin = new Padding(1, 1, 1, 0);
+            textBoxIP.Margin = new Padding(1, 1, 0, 0);
             textBoxIP.Name = "textBoxIP";
             textBoxIP.Size = new Size(199, 33);
             textBoxIP.TabIndex = 6;
@@ -248,11 +260,9 @@
             // 
             // buttonOSCSetup
             // 
-            buttonOSCSetup.AutoSize = true;
             buttonOSCSetup.Dock = DockStyle.Top;
-            buttonOSCSetup.ForeColor = Color.Blue;
             buttonOSCSetup.Location = new Point(254, 64);
-            buttonOSCSetup.Margin = new Padding(0);
+            buttonOSCSetup.Margin = new Padding(8, 1, 0, 2);
             buttonOSCSetup.Name = "buttonOSCSetup";
             buttonOSCSetup.Size = new Size(110, 32);
             buttonOSCSetup.TabIndex = 7;
@@ -263,11 +273,10 @@
             // buttonChangeScale
             // 
             buttonChangeScale.Dock = DockStyle.Fill;
-            buttonChangeScale.ForeColor = Color.Green;
-            buttonChangeScale.Location = new Point(3, 29);
-            buttonChangeScale.Margin = new Padding(3, 4, 3, 4);
+            buttonChangeScale.Location = new Point(0, 36);
+            buttonChangeScale.Margin = new Padding(0, 0, 4, 4);
             buttonChangeScale.Name = "buttonChangeScale";
-            buttonChangeScale.Size = new Size(182, 44);
+            buttonChangeScale.Size = new Size(226, 87);
             buttonChangeScale.TabIndex = 24;
             buttonChangeScale.Text = "Scaling Now";
             buttonChangeScale.UseVisualStyleBackColor = true;
@@ -275,38 +284,40 @@
             // 
             // buttonResetHeight
             // 
+            tableLayoutPanel2.SetColumnSpan(buttonResetHeight, 2);
             buttonResetHeight.Dock = DockStyle.Fill;
-            buttonResetHeight.Location = new Point(181, 0);
-            buttonResetHeight.Margin = new Padding(0);
+            buttonResetHeight.Location = new Point(0, 131);
+            buttonResetHeight.Margin = new Padding(0, 4, 0, 0);
             buttonResetHeight.Name = "buttonResetHeight";
-            buttonResetHeight.Size = new Size(183, 32);
-            buttonResetHeight.TabIndex = 25;
+            buttonResetHeight.Size = new Size(354, 57);
+            buttonResetHeight.TabIndex = 32;
             buttonResetHeight.Text = "Reset Height";
             buttonResetHeight.UseVisualStyleBackColor = true;
             buttonResetHeight.Click += buttonResetHeight_Click;
             // 
             // groupBoxHeight
             // 
-            tableLayoutPanelStd.SetColumnSpan(groupBoxHeight, 2);
             groupBoxHeight.Controls.Add(buttonHeightRange);
             groupBoxHeight.Controls.Add(labelHeightRange);
             groupBoxHeight.Controls.Add(tableLayoutPanel3);
             groupBoxHeight.Dock = DockStyle.Fill;
-            groupBoxHeight.Location = new Point(3, 4);
-            groupBoxHeight.Margin = new Padding(3, 4, 3, 4);
+            groupBoxHeight.Location = new Point(0, 0);
+            groupBoxHeight.Margin = new Padding(0, 0, 0, 8);
             groupBoxHeight.Name = "groupBoxHeight";
-            groupBoxHeight.Padding = new Padding(3, 2, 3, 4);
-            groupBoxHeight.Size = new Size(370, 64);
-            groupBoxHeight.TabIndex = 28;
+            groupBoxHeight.Padding = new Padding(0);
+            groupBoxHeight.ShowBorder = false;
+            groupBoxHeight.Size = new Size(354, 62);
+            groupBoxHeight.TabIndex = 0;
             groupBoxHeight.TabStop = false;
             groupBoxHeight.Text = "Avatar EyeHeight";
             // 
             // buttonHeightRange
             // 
+            buttonHeightRange.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             buttonHeightRange.BackgroundImage = (Image)resources.GetObject("buttonHeightRange.BackgroundImage");
             buttonHeightRange.BackgroundImageLayout = ImageLayout.Zoom;
             buttonHeightRange.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
-            buttonHeightRange.Location = new Point(332, 0);
+            buttonHeightRange.Location = new Point(332, 1);
             buttonHeightRange.Margin = new Padding(0);
             buttonHeightRange.Name = "buttonHeightRange";
             buttonHeightRange.Size = new Size(22, 22);
@@ -316,31 +327,29 @@
             // 
             // labelHeightRange
             // 
-            labelHeightRange.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-            labelHeightRange.AutoSize = true;
+            labelHeightRange.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             labelHeightRange.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
-            labelHeightRange.Location = new Point(183, 4);
+            labelHeightRange.Location = new Point(168, 1);
             labelHeightRange.Name = "labelHeightRange";
-            labelHeightRange.Size = new Size(138, 16);
+            labelHeightRange.Size = new Size(160, 22);
             labelHeightRange.TabIndex = 1;
             labelHeightRange.Text = "Range: 0.01 to 10000m";
+            labelHeightRange.TextAlign = ContentAlignment.MiddleRight;
             // 
             // tableLayoutPanel3
             // 
-            tableLayoutPanel3.ColumnCount = 3;
-            tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 32F));
-            tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 18F));
-            tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel3.ColumnCount = 2;
+            tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
+            tableLayoutPanel3.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
             tableLayoutPanel3.Controls.Add(panel1, 0, 0);
-            tableLayoutPanel3.Controls.Add(buttonResetHeight, 2, 0);
             tableLayoutPanel3.Controls.Add(comboBoxIsMultiplier, 1, 0);
             tableLayoutPanel3.Dock = DockStyle.Fill;
-            tableLayoutPanel3.Location = new Point(3, 28);
+            tableLayoutPanel3.Location = new Point(0, 26);
             tableLayoutPanel3.Margin = new Padding(0);
             tableLayoutPanel3.Name = "tableLayoutPanel3";
             tableLayoutPanel3.RowCount = 1;
             tableLayoutPanel3.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableLayoutPanel3.Size = new Size(364, 32);
+            tableLayoutPanel3.Size = new Size(354, 36);
             tableLayoutPanel3.TabIndex = 0;
             // 
             // panel1
@@ -351,16 +360,16 @@
             panel1.Location = new Point(0, 0);
             panel1.Margin = new Padding(0);
             panel1.Name = "panel1";
-            panel1.Size = new Size(116, 32);
+            panel1.Size = new Size(230, 36);
             panel1.TabIndex = 35;
             // 
             // panel2
             // 
             panel2.Controls.Add(buttonComboEyeHeight);
             panel2.Dock = DockStyle.Right;
-            panel2.Location = new Point(86, 0);
+            panel2.Location = new Point(200, 0);
             panel2.Name = "panel2";
-            panel2.Size = new Size(30, 32);
+            panel2.Size = new Size(30, 36);
             panel2.TabIndex = 30;
             // 
             // buttonComboEyeHeight
@@ -377,14 +386,12 @@
             // 
             // comboBoxTargetEyeHeight
             // 
-            comboBoxTargetEyeHeight.BackColor = Color.FromArgb(255, 255, 192);
             comboBoxTargetEyeHeight.Dock = DockStyle.Fill;
-            comboBoxTargetEyeHeight.FlatStyle = FlatStyle.Flat;
             comboBoxTargetEyeHeight.FormattingEnabled = true;
             comboBoxTargetEyeHeight.Location = new Point(0, 0);
             comboBoxTargetEyeHeight.Margin = new Padding(3, 2, 3, 2);
             comboBoxTargetEyeHeight.Name = "comboBoxTargetEyeHeight";
-            comboBoxTargetEyeHeight.Size = new Size(116, 32);
+            comboBoxTargetEyeHeight.Size = new Size(230, 32);
             comboBoxTargetEyeHeight.TabIndex = 28;
             comboBoxTargetEyeHeight.DropDownClosed += comboBoxEyeHeight_TextChanged;
             comboBoxTargetEyeHeight.KeyDown += comboBoxTargetEyeHeight_KeyDown;
@@ -396,10 +403,10 @@
             comboBoxIsMultiplier.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxIsMultiplier.FormattingEnabled = true;
             comboBoxIsMultiplier.Items.AddRange(new object[] { "公尺", "倍" });
-            comboBoxIsMultiplier.Location = new Point(116, 0);
-            comboBoxIsMultiplier.Margin = new Padding(0);
+            comboBoxIsMultiplier.Location = new Point(238, 0);
+            comboBoxIsMultiplier.Margin = new Padding(8, 0, 0, 0);
             comboBoxIsMultiplier.Name = "comboBoxIsMultiplier";
-            comboBoxIsMultiplier.Size = new Size(65, 32);
+            comboBoxIsMultiplier.Size = new Size(116, 32);
             comboBoxIsMultiplier.TabIndex = 36;
             comboBoxIsMultiplier.SelectedIndexChanged += comboBoxIsMultiplier_SelectedIndexChanged;
             // 
@@ -407,43 +414,58 @@
             // 
             groupBoxScalingTime.Controls.Add(tableLayoutPanel4);
             groupBoxScalingTime.Dock = DockStyle.Fill;
-            groupBoxScalingTime.Location = new Point(3, 74);
-            groupBoxScalingTime.Margin = new Padding(3, 2, 3, 2);
+            groupBoxScalingTime.Location = new Point(0, 70);
+            groupBoxScalingTime.Margin = new Padding(0, 0, 0, 8);
             groupBoxScalingTime.Name = "groupBoxScalingTime";
-            groupBoxScalingTime.Padding = new Padding(3, 2, 3, 2);
-            groupBoxScalingTime.Size = new Size(182, 126);
-            groupBoxScalingTime.TabIndex = 29;
+            groupBoxScalingTime.Padding = new Padding(0);
+            groupBoxScalingTime.ShowBorder = false;
+            groupBoxScalingTime.Size = new Size(354, 90);
+            groupBoxScalingTime.TabIndex = 1;
             groupBoxScalingTime.TabStop = false;
             groupBoxScalingTime.Text = "Scaling time (s)";
             // 
             // tableLayoutPanel4
             // 
             tableLayoutPanel4.ColumnCount = 2;
-            tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
-            tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel4.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanel4.Controls.Add(tableLayoutPanelSpeed, 0, 0);
             tableLayoutPanel4.Controls.Add(checkBoxFixedRate, 0, 1);
-            tableLayoutPanel4.Controls.Add(panel3, 0, 0);
-            tableLayoutPanel4.Controls.Add(checkBoxAutoAbort, 0, 2);
-            tableLayoutPanel4.Controls.Add(labelSec, 1, 0);
+            tableLayoutPanel4.Controls.Add(checkBoxAutoAbort, 1, 1);
             tableLayoutPanel4.Dock = DockStyle.Fill;
-            tableLayoutPanel4.Location = new Point(3, 28);
+            tableLayoutPanel4.Location = new Point(0, 26);
             tableLayoutPanel4.Margin = new Padding(0);
             tableLayoutPanel4.Name = "tableLayoutPanel4";
-            tableLayoutPanel4.RowCount = 3;
-            tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            tableLayoutPanel4.Size = new Size(176, 96);
+            tableLayoutPanel4.RowCount = 2;
+            tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
+            tableLayoutPanel4.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanel4.Size = new Size(354, 64);
             tableLayoutPanel4.TabIndex = 36;
+            // 
+            // tableLayoutPanelSpeed
+            // 
+            tableLayoutPanelSpeed.ColumnCount = 2;
+            tableLayoutPanel4.SetColumnSpan(tableLayoutPanelSpeed, 2);
+            tableLayoutPanelSpeed.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
+            tableLayoutPanelSpeed.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
+            tableLayoutPanelSpeed.Controls.Add(panel3, 0, 0);
+            tableLayoutPanelSpeed.Controls.Add(labelSec, 1, 0);
+            tableLayoutPanelSpeed.Dock = DockStyle.Fill;
+            tableLayoutPanelSpeed.Location = new Point(0, 0);
+            tableLayoutPanelSpeed.Margin = new Padding(0);
+            tableLayoutPanelSpeed.Name = "tableLayoutPanelSpeed";
+            tableLayoutPanelSpeed.RowCount = 1;
+            tableLayoutPanelSpeed.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanelSpeed.Size = new Size(354, 35);
+            tableLayoutPanelSpeed.TabIndex = 0;
             // 
             // checkBoxFixedRate
             // 
-            tableLayoutPanel4.SetColumnSpan(checkBoxFixedRate, 2);
             checkBoxFixedRate.Dock = DockStyle.Fill;
-            checkBoxFixedRate.Location = new Point(3, 34);
-            checkBoxFixedRate.Margin = new Padding(3, 2, 3, 2);
+            checkBoxFixedRate.Location = new Point(0, 35);
+            checkBoxFixedRate.Margin = new Padding(0);
             checkBoxFixedRate.Name = "checkBoxFixedRate";
-            checkBoxFixedRate.Size = new Size(170, 28);
+            checkBoxFixedRate.Size = new Size(177, 29);
             checkBoxFixedRate.TabIndex = 37;
             checkBoxFixedRate.Text = "Fixed rate";
             checkBoxFixedRate.UseVisualStyleBackColor = true;
@@ -458,16 +480,16 @@
             panel3.Location = new Point(0, 0);
             panel3.Margin = new Padding(0);
             panel3.Name = "panel3";
-            panel3.Size = new Size(105, 32);
+            panel3.Size = new Size(230, 35);
             panel3.TabIndex = 36;
             // 
             // panel4
             // 
             panel4.Controls.Add(buttonComboScalingTime);
             panel4.Dock = DockStyle.Right;
-            panel4.Location = new Point(75, 0);
+            panel4.Location = new Point(200, 0);
             panel4.Name = "panel4";
-            panel4.Size = new Size(30, 32);
+            panel4.Size = new Size(30, 35);
             panel4.TabIndex = 30;
             // 
             // buttonComboScalingTime
@@ -485,36 +507,33 @@
             // comboBoxScalingTime
             // 
             comboBoxScalingTime.Dock = DockStyle.Fill;
-            comboBoxScalingTime.FlatStyle = FlatStyle.Flat;
             comboBoxScalingTime.FormattingEnabled = true;
             comboBoxScalingTime.Items.AddRange(new object[] { "0", "1", "2", "3", "5", "10", "15", "30", "60", "120", "300", "600", "900", "1800", "3600", "7200", "10800", "14400", "18000", "21600", "25600", "28800" });
             comboBoxScalingTime.Location = new Point(0, 0);
             comboBoxScalingTime.Margin = new Padding(3, 2, 3, 2);
             comboBoxScalingTime.Name = "comboBoxScalingTime";
-            comboBoxScalingTime.Size = new Size(105, 32);
+            comboBoxScalingTime.Size = new Size(230, 32);
             comboBoxScalingTime.TabIndex = 28;
             // 
             // comboBoxScalingRate
             // 
             comboBoxScalingRate.Dock = DockStyle.Fill;
-            comboBoxScalingRate.FlatStyle = FlatStyle.Flat;
             comboBoxScalingRate.FormattingEnabled = true;
             comboBoxScalingRate.Location = new Point(0, 0);
             comboBoxScalingRate.Margin = new Padding(3, 2, 3, 2);
             comboBoxScalingRate.Name = "comboBoxScalingRate";
-            comboBoxScalingRate.Size = new Size(105, 32);
+            comboBoxScalingRate.Size = new Size(230, 32);
             comboBoxScalingRate.TabIndex = 37;
             // 
             // checkBoxAutoAbort
             // 
             checkBoxAutoAbort.Checked = true;
             checkBoxAutoAbort.CheckState = CheckState.Checked;
-            tableLayoutPanel4.SetColumnSpan(checkBoxAutoAbort, 2);
             checkBoxAutoAbort.Dock = DockStyle.Fill;
-            checkBoxAutoAbort.Location = new Point(3, 66);
-            checkBoxAutoAbort.Margin = new Padding(3, 2, 3, 2);
+            checkBoxAutoAbort.Location = new Point(177, 35);
+            checkBoxAutoAbort.Margin = new Padding(0);
             checkBoxAutoAbort.Name = "checkBoxAutoAbort";
-            checkBoxAutoAbort.Size = new Size(170, 28);
+            checkBoxAutoAbort.Size = new Size(177, 29);
             checkBoxAutoAbort.TabIndex = 31;
             checkBoxAutoAbort.Text = "Auto-abort";
             checkBoxAutoAbort.UseVisualStyleBackColor = true;
@@ -523,24 +542,26 @@
             // labelSec
             // 
             labelSec.Dock = DockStyle.Fill;
-            labelSec.Location = new Point(108, 0);
+            labelSec.Location = new Point(238, 0);
+            labelSec.Margin = new Padding(8, 0, 0, 3);
             labelSec.Name = "labelSec";
-            labelSec.Size = new Size(65, 32);
+            labelSec.Size = new Size(116, 35);
             labelSec.TabIndex = 31;
             labelSec.Text = "s";
-            labelSec.TextAlign = ContentAlignment.BottomLeft;
+            labelSec.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // groupBoxOSCConfig
             // 
+            groupBoxOSCConfig.BackColor = Color.White;
             groupBoxOSCConfig.Controls.Add(checkBoxOSCRandomReceiverPort);
             groupBoxOSCConfig.Controls.Add(tableLayoutPanel5);
             groupBoxOSCConfig.Dock = DockStyle.Fill;
-            groupBoxOSCConfig.Location = new Point(379, 74);
-            groupBoxOSCConfig.Margin = new Padding(3, 2, 3, 2);
+            groupBoxOSCConfig.Location = new Point(378, 136);
+            groupBoxOSCConfig.Margin = new Padding(4, 0, 0, 8);
             groupBoxOSCConfig.Name = "groupBoxOSCConfig";
-            groupBoxOSCConfig.Padding = new Padding(3, 2, 3, 2);
-            groupBoxOSCConfig.Size = new Size(370, 126);
-            groupBoxOSCConfig.TabIndex = 30;
+            groupBoxOSCConfig.Padding = new Padding(8, 6, 8, 6);
+            groupBoxOSCConfig.Size = new Size(370, 146);
+            groupBoxOSCConfig.TabIndex = 2;
             groupBoxOSCConfig.TabStop = false;
             groupBoxOSCConfig.Text = "OSC Config";
             // 
@@ -549,7 +570,7 @@
             checkBoxOSCRandomReceiverPort.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             checkBoxOSCRandomReceiverPort.AutoSize = true;
             checkBoxOSCRandomReceiverPort.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
-            checkBoxOSCRandomReceiverPort.Location = new Point(212, 5);
+            checkBoxOSCRandomReceiverPort.Location = new Point(210, 7);
             checkBoxOSCRandomReceiverPort.Name = "checkBoxOSCRandomReceiverPort";
             checkBoxOSCRandomReceiverPort.Size = new Size(152, 20);
             checkBoxOSCRandomReceiverPort.TabIndex = 37;
@@ -571,23 +592,21 @@
             tableLayoutPanel5.Controls.Add(labelOSCReceivePort, 0, 2);
             tableLayoutPanel5.Controls.Add(textBoxIP, 1, 0);
             tableLayoutPanel5.Dock = DockStyle.Fill;
-            tableLayoutPanel5.Location = new Point(3, 28);
+            tableLayoutPanel5.Location = new Point(8, 32);
             tableLayoutPanel5.Margin = new Padding(3, 2, 3, 2);
             tableLayoutPanel5.Name = "tableLayoutPanel5";
             tableLayoutPanel5.RowCount = 3;
             tableLayoutPanel5.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33333F));
             tableLayoutPanel5.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33333F));
             tableLayoutPanel5.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33333F));
-            tableLayoutPanel5.Size = new Size(364, 96);
+            tableLayoutPanel5.Size = new Size(354, 108);
             tableLayoutPanel5.TabIndex = 36;
             // 
             // buttonOSCStop
             // 
-            buttonOSCStop.AutoSize = true;
             buttonOSCStop.Dock = DockStyle.Top;
-            buttonOSCStop.ForeColor = Color.Red;
             buttonOSCStop.Location = new Point(254, 32);
-            buttonOSCStop.Margin = new Padding(0);
+            buttonOSCStop.Margin = new Padding(8, 1, 0, 2);
             buttonOSCStop.Name = "buttonOSCStop";
             buttonOSCStop.Size = new Size(110, 32);
             buttonOSCStop.TabIndex = 8;
@@ -598,11 +617,10 @@
             // buttonStop
             // 
             buttonStop.Dock = DockStyle.Fill;
-            buttonStop.ForeColor = Color.Red;
-            buttonStop.Location = new Point(3, 81);
-            buttonStop.Margin = new Padding(3, 4, 3, 4);
+            buttonStop.Location = new Point(234, 36);
+            buttonStop.Margin = new Padding(4, 0, 0, 4);
             buttonStop.Name = "buttonStop";
-            buttonStop.Size = new Size(182, 45);
+            buttonStop.Size = new Size(120, 87);
             buttonStop.TabIndex = 31;
             buttonStop.Text = "Stop";
             buttonStop.UseVisualStyleBackColor = true;
@@ -610,111 +628,139 @@
             // 
             // progressBarScaling
             // 
+            tableLayoutPanel2.SetColumnSpan(progressBarScaling, 2);
             progressBarScaling.Dock = DockStyle.Fill;
-            progressBarScaling.Location = new Point(3, 17);
-            progressBarScaling.Margin = new Padding(3, 2, 3, 2);
+            progressBarScaling.Location = new Point(0, 22);
+            progressBarScaling.Margin = new Padding(0, 0, 0, 8);
             progressBarScaling.Name = "progressBarScaling";
-            progressBarScaling.Size = new Size(182, 6);
-            progressBarScaling.Step = 1;
-            progressBarScaling.Style = ProgressBarStyle.Continuous;
+            progressBarScaling.Size = new Size(354, 6);
             progressBarScaling.TabIndex = 32;
-            progressBarScaling.Value = 50;
             // 
             // tableLayoutPanelStd
             // 
-            tableLayoutPanelStd.ColumnCount = 3;
-            tableLayoutPanelStd.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
-            tableLayoutPanelStd.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tableLayoutPanelStd.ColumnCount = 2;
             tableLayoutPanelStd.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tableLayoutPanelStd.Controls.Add(tableLayoutPanel2, 1, 1);
-            tableLayoutPanelStd.Controls.Add(groupBoxHeight, 0, 0);
-            tableLayoutPanelStd.Controls.Add(groupBoxScalingTime, 0, 1);
-            tableLayoutPanelStd.Controls.Add(groupBoxOSCConfig, 2, 1);
-            tableLayoutPanelStd.Controls.Add(groupBoxSetting, 2, 0);
-            tableLayoutPanelStd.Controls.Add(groupBoxCustom, 2, 2);
-            tableLayoutPanelStd.Controls.Add(groupBoxGesture, 0, 2);
+            tableLayoutPanelStd.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanelStd.Controls.Add(cardScaling, 0, 0);
+            tableLayoutPanelStd.Controls.Add(groupBoxGesture, 1, 0);
+            tableLayoutPanelStd.Controls.Add(groupBoxOSCConfig, 1, 1);
+            tableLayoutPanelStd.Controls.Add(groupBoxCustom, 1, 2);
             tableLayoutPanelStd.Dock = DockStyle.Fill;
             tableLayoutPanelStd.Location = new Point(0, 0);
-            tableLayoutPanelStd.Margin = new Padding(3, 2, 3, 2);
+            tableLayoutPanelStd.Margin = new Padding(0);
             tableLayoutPanelStd.Name = "tableLayoutPanelStd";
             tableLayoutPanelStd.RowCount = 3;
-            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Percent, 24F));
-            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Percent, 43F));
-            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Percent, 33F));
-            tableLayoutPanelStd.Size = new Size(752, 304);
+            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Absolute, 136F));
+            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Absolute, 154F));
+            tableLayoutPanelStd.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanelStd.Size = new Size(748, 370);
             tableLayoutPanelStd.TabIndex = 34;
+            // 
+            // cardScaling
+            // 
+            cardScaling.BackColor = Color.White;
+            cardScaling.Controls.Add(tableLayoutPanelScaling);
+            cardScaling.Dock = DockStyle.Fill;
+            cardScaling.Location = new Point(0, 0);
+            cardScaling.Margin = new Padding(0, 0, 4, 0);
+            cardScaling.Name = "cardScaling";
+            cardScaling.Padding = new Padding(8, 6, 8, 8);
+            tableLayoutPanelStd.SetRowSpan(cardScaling, 3);
+            cardScaling.Size = new Size(370, 370);
+            cardScaling.TabIndex = 0;
+            cardScaling.TabStop = false;
+            // 
+            // tableLayoutPanelScaling
+            // 
+            tableLayoutPanelScaling.ColumnCount = 1;
+            tableLayoutPanelScaling.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanelScaling.Controls.Add(groupBoxHeight, 0, 0);
+            tableLayoutPanelScaling.Controls.Add(groupBoxScalingTime, 0, 1);
+            tableLayoutPanelScaling.Controls.Add(tableLayoutPanel2, 0, 2);
+            tableLayoutPanelScaling.Dock = DockStyle.Fill;
+            tableLayoutPanelScaling.Location = new Point(8, 6);
+            tableLayoutPanelScaling.Margin = new Padding(0);
+            tableLayoutPanelScaling.Name = "tableLayoutPanelScaling";
+            tableLayoutPanelScaling.RowCount = 3;
+            tableLayoutPanelScaling.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tableLayoutPanelScaling.RowStyles.Add(new RowStyle(SizeType.Absolute, 98F));
+            tableLayoutPanelScaling.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanelScaling.Size = new Size(354, 356);
+            tableLayoutPanelScaling.TabIndex = 0;
             // 
             // tableLayoutPanel2
             // 
-            tableLayoutPanel2.ColumnCount = 1;
-            tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tableLayoutPanel2.Controls.Add(buttonStop, 0, 3);
-            tableLayoutPanel2.Controls.Add(buttonChangeScale, 0, 2);
-            tableLayoutPanel2.Controls.Add(progressBarScaling, 0, 1);
+            tableLayoutPanel2.ColumnCount = 2;
+            tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 65F));
+            tableLayoutPanel2.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 35F));
             tableLayoutPanel2.Controls.Add(labelSCS, 0, 0);
+            tableLayoutPanel2.Controls.Add(progressBarScaling, 0, 1);
+            tableLayoutPanel2.Controls.Add(buttonChangeScale, 0, 2);
+            tableLayoutPanel2.Controls.Add(buttonStop, 1, 2);
+            tableLayoutPanel2.Controls.Add(buttonResetHeight, 0, 3);
             tableLayoutPanel2.Dock = DockStyle.Fill;
-            tableLayoutPanel2.Location = new Point(188, 72);
+            tableLayoutPanel2.Location = new Point(0, 168);
             tableLayoutPanel2.Margin = new Padding(0);
             tableLayoutPanel2.Name = "tableLayoutPanel2";
             tableLayoutPanel2.RowCount = 4;
-            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 12F));
-            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 8F));
+            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Absolute, 14F));
+            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 60F));
             tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 40F));
-            tableLayoutPanel2.RowStyles.Add(new RowStyle(SizeType.Percent, 40F));
-            tableLayoutPanel2.Size = new Size(188, 130);
-            tableLayoutPanel2.TabIndex = 35;
+            tableLayoutPanel2.Size = new Size(354, 188);
+            tableLayoutPanel2.TabIndex = 2;
             // 
             // labelSCS
             // 
+            tableLayoutPanel2.SetColumnSpan(labelSCS, 2);
             labelSCS.Dock = DockStyle.Fill;
             labelSCS.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
             labelSCS.Location = new Point(0, 0);
             labelSCS.Margin = new Padding(0);
             labelSCS.Name = "labelSCS";
-            labelSCS.Size = new Size(188, 15);
+            labelSCS.Size = new Size(354, 22);
             labelSCS.TabIndex = 33;
-            labelSCS.TextAlign = ContentAlignment.TopCenter;
-            // 
-            // groupBoxSetting
-            // 
-            groupBoxSetting.Controls.Add(tableLayoutPanel6);
-            groupBoxSetting.Dock = DockStyle.Fill;
-            groupBoxSetting.Location = new Point(379, 2);
-            groupBoxSetting.Margin = new Padding(3, 2, 3, 2);
-            groupBoxSetting.Name = "groupBoxSetting";
-            groupBoxSetting.Padding = new Padding(3, 2, 3, 2);
-            groupBoxSetting.Size = new Size(370, 68);
-            groupBoxSetting.TabIndex = 36;
-            groupBoxSetting.TabStop = false;
-            groupBoxSetting.Text = "Form Settings";
+            labelSCS.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // tableLayoutPanel6
             // 
-            tableLayoutPanel6.ColumnCount = 3;
-            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
-            tableLayoutPanel6.Controls.Add(buttonLanguage, 0, 0);
-            tableLayoutPanel6.Controls.Add(buttonFormSize, 1, 0);
-            tableLayoutPanel6.Controls.Add(buttonLite, 2, 0);
+            tableLayoutPanel6.ColumnCount = 4;
+            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 36F));
+            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 36F));
+            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+            tableLayoutPanel6.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+            tableLayoutPanel6.Controls.Add(buttonTheme, 0, 0);
+            tableLayoutPanel6.Controls.Add(buttonLanguage, 1, 0);
+            tableLayoutPanel6.Controls.Add(buttonFormSize, 2, 0);
+            tableLayoutPanel6.Controls.Add(buttonLite, 3, 0);
             tableLayoutPanel6.Dock = DockStyle.Fill;
-            tableLayoutPanel6.Location = new Point(3, 28);
-            tableLayoutPanel6.Margin = new Padding(0);
+            tableLayoutPanel6.Location = new Point(378, 0);
+            tableLayoutPanel6.Margin = new Padding(4, 0, 0, 8);
             tableLayoutPanel6.Name = "tableLayoutPanel6";
             tableLayoutPanel6.RowCount = 1;
             tableLayoutPanel6.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableLayoutPanel6.Size = new Size(364, 38);
+            tableLayoutPanel6.Size = new Size(370, 32);
             tableLayoutPanel6.TabIndex = 0;
-            // 
+            //
+            // buttonTheme
+            //
+            buttonTheme.Dock = DockStyle.Fill;
+            buttonTheme.Location = new Point(0, 0);
+            buttonTheme.Margin = new Padding(0, 0, 4, 0);
+            buttonTheme.Name = "buttonTheme";
+            buttonTheme.Size = new Size(32, 32);
+            buttonTheme.TabIndex = 0;
+            buttonTheme.UseVisualStyleBackColor = true;
+            buttonTheme.Click += buttonTheme_Click;
+            //
             // buttonLanguage
-            // 
+            //
             buttonLanguage.Dock = DockStyle.Fill;
             buttonLanguage.Location = new Point(3, 2);
-            buttonLanguage.Margin = new Padding(3, 2, 3, 2);
+            buttonLanguage.Margin = new Padding(0, 0, 4, 0);
             buttonLanguage.Name = "buttonLanguage";
             buttonLanguage.Size = new Size(115, 34);
-            buttonLanguage.TabIndex = 0;
-            buttonLanguage.Text = "Lang.";
+            buttonLanguage.TabIndex = 1;
             buttonLanguage.UseVisualStyleBackColor = true;
             buttonLanguage.Click += buttonLanguage_Click;
             // 
@@ -722,11 +768,11 @@
             // 
             buttonFormSize.Dock = DockStyle.Fill;
             buttonFormSize.Location = new Point(124, 2);
-            buttonFormSize.Margin = new Padding(3, 2, 3, 2);
+            buttonFormSize.Margin = new Padding(2, 0, 2, 0);
             buttonFormSize.Name = "buttonFormSize";
             buttonFormSize.Size = new Size(115, 34);
-            buttonFormSize.TabIndex = 1;
-            buttonFormSize.Text = "Size";
+            buttonFormSize.TabIndex = 2;
+            buttonFormSize.Text = "Window size";
             buttonFormSize.UseVisualStyleBackColor = true;
             buttonFormSize.Click += buttonFormSize_Click;
             // 
@@ -734,22 +780,25 @@
             // 
             buttonLite.Dock = DockStyle.Fill;
             buttonLite.Location = new Point(245, 2);
-            buttonLite.Margin = new Padding(3, 2, 3, 2);
+            buttonLite.Margin = new Padding(4, 0, 0, 0);
             buttonLite.Name = "buttonLite";
             buttonLite.Size = new Size(116, 34);
-            buttonLite.TabIndex = 2;
+            buttonLite.TabIndex = 3;
             buttonLite.Text = "Lite mode";
             buttonLite.UseVisualStyleBackColor = true;
             buttonLite.Click += buttonLite_Click;
             // 
             // groupBoxCustom
             // 
+            groupBoxCustom.BackColor = Color.White;
             groupBoxCustom.Controls.Add(tableLayoutPanel7);
             groupBoxCustom.Dock = DockStyle.Fill;
-            groupBoxCustom.Location = new Point(379, 205);
+            groupBoxCustom.Location = new Point(378, 290);
+            groupBoxCustom.Margin = new Padding(4, 0, 0, 0);
             groupBoxCustom.Name = "groupBoxCustom";
-            groupBoxCustom.Size = new Size(370, 96);
-            groupBoxCustom.TabIndex = 38;
+            groupBoxCustom.Padding = new Padding(8, 6, 8, 8);
+            groupBoxCustom.Size = new Size(370, 80);
+            groupBoxCustom.TabIndex = 3;
             groupBoxCustom.TabStop = false;
             groupBoxCustom.Text = "Custom Settings";
             // 
@@ -758,23 +807,22 @@
             tableLayoutPanel7.ColumnCount = 2;
             tableLayoutPanel7.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
             tableLayoutPanel7.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
-            tableLayoutPanel7.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
             tableLayoutPanel7.Controls.Add(buttonCustomImport, 0, 0);
             tableLayoutPanel7.Controls.Add(buttonCustomExport, 1, 0);
             tableLayoutPanel7.Dock = DockStyle.Fill;
-            tableLayoutPanel7.Location = new Point(3, 29);
+            tableLayoutPanel7.Location = new Point(8, 32);
             tableLayoutPanel7.Margin = new Padding(0);
             tableLayoutPanel7.Name = "tableLayoutPanel7";
             tableLayoutPanel7.RowCount = 1;
             tableLayoutPanel7.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableLayoutPanel7.Size = new Size(364, 64);
+            tableLayoutPanel7.Size = new Size(354, 40);
             tableLayoutPanel7.TabIndex = 1;
             // 
             // buttonCustomImport
             // 
             buttonCustomImport.Dock = DockStyle.Fill;
             buttonCustomImport.Location = new Point(3, 2);
-            buttonCustomImport.Margin = new Padding(3, 2, 3, 2);
+            buttonCustomImport.Margin = new Padding(0, 0, 4, 0);
             buttonCustomImport.Name = "buttonCustomImport";
             buttonCustomImport.Size = new Size(176, 60);
             buttonCustomImport.TabIndex = 0;
@@ -786,7 +834,7 @@
             // 
             buttonCustomExport.Dock = DockStyle.Fill;
             buttonCustomExport.Location = new Point(185, 2);
-            buttonCustomExport.Margin = new Padding(3, 2, 3, 2);
+            buttonCustomExport.Margin = new Padding(4, 0, 0, 0);
             buttonCustomExport.Name = "buttonCustomExport";
             buttonCustomExport.Size = new Size(176, 60);
             buttonCustomExport.TabIndex = 1;
@@ -796,41 +844,43 @@
             // 
             // groupBoxGesture
             // 
-            tableLayoutPanelStd.SetColumnSpan(groupBoxGesture, 2);
+            groupBoxGesture.BackColor = Color.White;
             groupBoxGesture.Controls.Add(tableLayoutPanel1);
             groupBoxGesture.Dock = DockStyle.Fill;
-            groupBoxGesture.Location = new Point(3, 205);
+            groupBoxGesture.Location = new Point(378, 0);
+            groupBoxGesture.Margin = new Padding(4, 0, 0, 8);
             groupBoxGesture.Name = "groupBoxGesture";
-            groupBoxGesture.Size = new Size(370, 96);
-            groupBoxGesture.TabIndex = 39;
+            groupBoxGesture.Padding = new Padding(8, 6, 8, 4);
+            groupBoxGesture.Size = new Size(370, 128);
+            groupBoxGesture.TabIndex = 1;
             groupBoxGesture.TabStop = false;
             groupBoxGesture.Text = "Scaling Gesture";
             // 
             // tableLayoutPanel1
             // 
-            tableLayoutPanel1.ColumnCount = 2;
-            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52F));
-            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48F));
-            tableLayoutPanel1.Controls.Add(checkBoxWorldScaling, 1, 0);
+            tableLayoutPanel1.ColumnCount = 1;
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
             tableLayoutPanel1.Controls.Add(comboBoxGesture, 0, 0);
-            tableLayoutPanel1.Controls.Add(checkBoxGestureMuteDoubleClickMode, 0, 1);
+            tableLayoutPanel1.Controls.Add(checkBoxWorldScaling, 0, 1);
+            tableLayoutPanel1.Controls.Add(checkBoxGestureMuteDoubleClickMode, 0, 2);
             tableLayoutPanel1.Dock = DockStyle.Fill;
-            tableLayoutPanel1.Location = new Point(3, 29);
+            tableLayoutPanel1.Location = new Point(8, 32);
             tableLayoutPanel1.Margin = new Padding(0);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
-            tableLayoutPanel1.RowCount = 2;
+            tableLayoutPanel1.RowCount = 3;
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Absolute, 35F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel1.Size = new Size(364, 64);
+            tableLayoutPanel1.Size = new Size(354, 92);
             tableLayoutPanel1.TabIndex = 0;
             // 
             // checkBoxWorldScaling
             // 
             checkBoxWorldScaling.Dock = DockStyle.Fill;
-            checkBoxWorldScaling.Location = new Point(189, 3);
-            checkBoxWorldScaling.Margin = new Padding(0, 3, 0, 3);
+            checkBoxWorldScaling.Location = new Point(0, 35);
+            checkBoxWorldScaling.Margin = new Padding(0);
             checkBoxWorldScaling.Name = "checkBoxWorldScaling";
-            checkBoxWorldScaling.Size = new Size(175, 26);
+            checkBoxWorldScaling.Size = new Size(354, 28);
             checkBoxWorldScaling.TabIndex = 32;
             checkBoxWorldScaling.Text = "World-Scaling";
             checkBoxWorldScaling.UseVisualStyleBackColor = true;
@@ -842,19 +892,18 @@
             comboBoxGesture.DropDownStyle = ComboBoxStyle.DropDownList;
             comboBoxGesture.Items.AddRange(new object[] { "Disable", "LT + RT", "LG + RG", "LT + RG", "LG + RT", "LT+LG + RT+RG", "LT+LG + RT", "LT+LG + RG", "LT + RT+RG", "LG + RT+RG" });
             comboBoxGesture.Location = new Point(0, 0);
-            comboBoxGesture.Margin = new Padding(0, 0, 3, 0);
+            comboBoxGesture.Margin = new Padding(0);
             comboBoxGesture.Name = "comboBoxGesture";
-            comboBoxGesture.Size = new Size(186, 32);
+            comboBoxGesture.Size = new Size(354, 32);
             comboBoxGesture.TabIndex = 0;
             // 
             // checkBoxGestureMuteDoubleClickMode
             // 
-            checkBoxGestureMuteDoubleClickMode.AutoSize = true;
-            tableLayoutPanel1.SetColumnSpan(checkBoxGestureMuteDoubleClickMode, 2);
             checkBoxGestureMuteDoubleClickMode.Dock = DockStyle.Fill;
-            checkBoxGestureMuteDoubleClickMode.Location = new Point(3, 35);
+            checkBoxGestureMuteDoubleClickMode.Location = new Point(0, 63);
+            checkBoxGestureMuteDoubleClickMode.Margin = new Padding(0);
             checkBoxGestureMuteDoubleClickMode.Name = "checkBoxGestureMuteDoubleClickMode";
-            checkBoxGestureMuteDoubleClickMode.Size = new Size(358, 26);
+            checkBoxGestureMuteDoubleClickMode.Size = new Size(354, 29);
             checkBoxGestureMuteDoubleClickMode.TabIndex = 33;
             checkBoxGestureMuteDoubleClickMode.Text = "Double-tap Mute to set gestures";
             checkBoxGestureMuteDoubleClickMode.UseVisualStyleBackColor = true;
@@ -940,12 +989,12 @@
             // 
             tableLayoutPanelLite.ColumnCount = 7;
             tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 10.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.5F));
-            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.9F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.1F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.1F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.1F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 14.9F));
+            tableLayoutPanelLite.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 17.4F));
             tableLayoutPanelLite.Controls.Add(buttonSet23, 3, 0);
             tableLayoutPanelLite.Controls.Add(buttonSet22, 2, 0);
             tableLayoutPanelLite.Controls.Add(buttonSet21, 1, 0);
@@ -959,7 +1008,7 @@
             tableLayoutPanelLite.Controls.Add(buttonSet20, 5, 1);
             tableLayoutPanelLite.Controls.Add(buttonSet19, 4, 1);
             tableLayoutPanelLite.Controls.Add(buttonSet18, 3, 1);
-            tableLayoutPanelLite.Controls.Add(checkBoxInstant, 6, 1);
+            tableLayoutPanelLite.Controls.Add(buttonShrink, 6, 1);
             tableLayoutPanelLite.Controls.Add(buttonResetHeightLite, 6, 4);
             tableLayoutPanelLite.Controls.Add(buttonSet12, 2, 2);
             tableLayoutPanelLite.Controls.Add(buttonSet11, 1, 2);
@@ -971,11 +1020,11 @@
             tableLayoutPanelLite.Controls.Add(buttonSet6, 1, 3);
             tableLayoutPanelLite.Controls.Add(buttonSet5, 5, 4);
             tableLayoutPanelLite.Controls.Add(buttonSet4, 4, 4);
-            tableLayoutPanelLite.Controls.Add(buttonStd, 6, 0);
+            tableLayoutPanelLite.Controls.Add(buttonGrow, 6, 0);
             tableLayoutPanelLite.Controls.Add(buttonSet3, 3, 4);
             tableLayoutPanelLite.Controls.Add(buttonSet2, 2, 4);
             tableLayoutPanelLite.Controls.Add(buttonSet1, 1, 4);
-            tableLayoutPanelLite.Controls.Add(checkBoxIsMultiplier, 6, 2);
+            tableLayoutPanelLite.Controls.Add(tableLayoutPanelLiteOption, 6, 2);
             tableLayoutPanelLite.Controls.Add(tableLayoutPanelLitePercentage, 0, 0);
             tableLayoutPanelLite.Dock = DockStyle.Fill;
             tableLayoutPanelLite.Location = new Point(0, 0);
@@ -993,6 +1042,7 @@
             // 
             buttonSet23.Dock = DockStyle.Fill;
             buttonSet23.Location = new Point(299, 3);
+            buttonSet23.Margin = new Padding(3, 0, 3, 3);
             buttonSet23.Name = "buttonSet23";
             buttonSet23.Size = new Size(103, 54);
             buttonSet23.TabIndex = 45;
@@ -1004,6 +1054,7 @@
             // 
             buttonSet22.Dock = DockStyle.Fill;
             buttonSet22.Location = new Point(190, 3);
+            buttonSet22.Margin = new Padding(3, 0, 3, 3);
             buttonSet22.Name = "buttonSet22";
             buttonSet22.Size = new Size(103, 54);
             buttonSet22.TabIndex = 44;
@@ -1015,6 +1066,7 @@
             // 
             buttonSet21.Dock = DockStyle.Fill;
             buttonSet21.Location = new Point(81, 3);
+            buttonSet21.Margin = new Padding(9, 0, 3, 3);
             buttonSet21.Name = "buttonSet21";
             buttonSet21.Size = new Size(103, 54);
             buttonSet21.TabIndex = 43;
@@ -1026,6 +1078,7 @@
             // 
             buttonSet17.Dock = DockStyle.Fill;
             buttonSet17.Location = new Point(190, 63);
+            buttonSet17.Margin = new Padding(3, 3, 3, 3);
             buttonSet17.Name = "buttonSet17";
             buttonSet17.Size = new Size(103, 54);
             buttonSet17.TabIndex = 42;
@@ -1037,6 +1090,7 @@
             // 
             buttonSet16.Dock = DockStyle.Fill;
             buttonSet16.Location = new Point(81, 63);
+            buttonSet16.Margin = new Padding(9, 3, 3, 3);
             buttonSet16.Name = "buttonSet16";
             buttonSet16.Size = new Size(103, 54);
             buttonSet16.TabIndex = 41;
@@ -1048,6 +1102,7 @@
             // 
             buttonSet15.Dock = DockStyle.Fill;
             buttonSet15.Location = new Point(517, 123);
+            buttonSet15.Margin = new Padding(3, 3, 9, 3);
             buttonSet15.Name = "buttonSet15";
             buttonSet15.Size = new Size(103, 54);
             buttonSet15.TabIndex = 40;
@@ -1059,6 +1114,7 @@
             // 
             buttonSet14.Dock = DockStyle.Fill;
             buttonSet14.Location = new Point(408, 123);
+            buttonSet14.Margin = new Padding(3, 3, 3, 3);
             buttonSet14.Name = "buttonSet14";
             buttonSet14.Size = new Size(103, 54);
             buttonSet14.TabIndex = 39;
@@ -1070,6 +1126,7 @@
             // 
             buttonSet13.Dock = DockStyle.Fill;
             buttonSet13.Location = new Point(299, 123);
+            buttonSet13.Margin = new Padding(3, 3, 3, 3);
             buttonSet13.Name = "buttonSet13";
             buttonSet13.Size = new Size(103, 54);
             buttonSet13.TabIndex = 38;
@@ -1081,6 +1138,7 @@
             // 
             buttonSet25.Dock = DockStyle.Fill;
             buttonSet25.Location = new Point(517, 3);
+            buttonSet25.Margin = new Padding(3, 0, 9, 3);
             buttonSet25.Name = "buttonSet25";
             buttonSet25.Size = new Size(103, 54);
             buttonSet25.TabIndex = 37;
@@ -1092,6 +1150,7 @@
             // 
             buttonSet24.Dock = DockStyle.Fill;
             buttonSet24.Location = new Point(408, 3);
+            buttonSet24.Margin = new Padding(3, 0, 3, 3);
             buttonSet24.Name = "buttonSet24";
             buttonSet24.Size = new Size(103, 54);
             buttonSet24.TabIndex = 36;
@@ -1103,6 +1162,7 @@
             // 
             buttonSet20.Dock = DockStyle.Fill;
             buttonSet20.Location = new Point(517, 63);
+            buttonSet20.Margin = new Padding(3, 3, 9, 3);
             buttonSet20.Name = "buttonSet20";
             buttonSet20.Size = new Size(103, 54);
             buttonSet20.TabIndex = 35;
@@ -1114,6 +1174,7 @@
             // 
             buttonSet19.Dock = DockStyle.Fill;
             buttonSet19.Location = new Point(408, 63);
+            buttonSet19.Margin = new Padding(3, 3, 3, 3);
             buttonSet19.Name = "buttonSet19";
             buttonSet19.Size = new Size(103, 54);
             buttonSet19.TabIndex = 34;
@@ -1125,6 +1186,7 @@
             // 
             buttonSet18.Dock = DockStyle.Fill;
             buttonSet18.Location = new Point(299, 63);
+            buttonSet18.Margin = new Padding(3, 3, 3, 3);
             buttonSet18.Name = "buttonSet18";
             buttonSet18.Size = new Size(103, 54);
             buttonSet18.TabIndex = 33;
@@ -1135,12 +1197,11 @@
             // checkBoxInstant
             // 
             checkBoxInstant.Dock = DockStyle.Fill;
-            checkBoxInstant.ForeColor = Color.Blue;
-            checkBoxInstant.Location = new Point(626, 62);
-            checkBoxInstant.Margin = new Padding(3, 2, 3, 2);
+            checkBoxInstant.Location = new Point(0, 0);
+            checkBoxInstant.Margin = new Padding(0);
             checkBoxInstant.Name = "checkBoxInstant";
-            checkBoxInstant.Size = new Size(123, 56);
-            checkBoxInstant.TabIndex = 32;
+            checkBoxInstant.Size = new Size(126, 27);
+            checkBoxInstant.TabIndex = 0;
             checkBoxInstant.Text = "Real-time";
             checkBoxInstant.UseVisualStyleBackColor = true;
             // 
@@ -1148,6 +1209,7 @@
             // 
             buttonResetHeightLite.Dock = DockStyle.Fill;
             buttonResetHeightLite.Location = new Point(626, 243);
+            buttonResetHeightLite.Margin = new Padding(3, 3, 0, 0);
             buttonResetHeightLite.Name = "buttonResetHeightLite";
             buttonResetHeightLite.Size = new Size(123, 58);
             buttonResetHeightLite.TabIndex = 15;
@@ -1159,6 +1221,7 @@
             // 
             buttonSet12.Dock = DockStyle.Fill;
             buttonSet12.Location = new Point(190, 123);
+            buttonSet12.Margin = new Padding(3, 3, 3, 3);
             buttonSet12.Name = "buttonSet12";
             buttonSet12.Size = new Size(103, 54);
             buttonSet12.TabIndex = 14;
@@ -1170,6 +1233,7 @@
             // 
             buttonSet11.Dock = DockStyle.Fill;
             buttonSet11.Location = new Point(81, 123);
+            buttonSet11.Margin = new Padding(9, 3, 3, 3);
             buttonSet11.Name = "buttonSet11";
             buttonSet11.Size = new Size(103, 54);
             buttonSet11.TabIndex = 13;
@@ -1181,6 +1245,7 @@
             // 
             buttonSet10.Dock = DockStyle.Fill;
             buttonSet10.Location = new Point(517, 183);
+            buttonSet10.Margin = new Padding(3, 3, 9, 3);
             buttonSet10.Name = "buttonSet10";
             buttonSet10.Size = new Size(103, 54);
             buttonSet10.TabIndex = 12;
@@ -1191,8 +1256,8 @@
             // buttonStop2
             // 
             buttonStop2.Dock = DockStyle.Fill;
-            buttonStop2.ForeColor = Color.Red;
             buttonStop2.Location = new Point(626, 183);
+            buttonStop2.Margin = new Padding(3, 3, 0, 3);
             buttonStop2.Name = "buttonStop2";
             buttonStop2.Size = new Size(123, 54);
             buttonStop2.TabIndex = 11;
@@ -1204,6 +1269,7 @@
             // 
             buttonSet9.Dock = DockStyle.Fill;
             buttonSet9.Location = new Point(408, 183);
+            buttonSet9.Margin = new Padding(3, 3, 3, 3);
             buttonSet9.Name = "buttonSet9";
             buttonSet9.Size = new Size(103, 54);
             buttonSet9.TabIndex = 10;
@@ -1215,6 +1281,7 @@
             // 
             buttonSet8.Dock = DockStyle.Fill;
             buttonSet8.Location = new Point(299, 183);
+            buttonSet8.Margin = new Padding(3, 3, 3, 3);
             buttonSet8.Name = "buttonSet8";
             buttonSet8.Size = new Size(103, 54);
             buttonSet8.TabIndex = 9;
@@ -1226,6 +1293,7 @@
             // 
             buttonSet7.Dock = DockStyle.Fill;
             buttonSet7.Location = new Point(190, 183);
+            buttonSet7.Margin = new Padding(3, 3, 3, 3);
             buttonSet7.Name = "buttonSet7";
             buttonSet7.Size = new Size(103, 54);
             buttonSet7.TabIndex = 8;
@@ -1237,6 +1305,7 @@
             // 
             buttonSet6.Dock = DockStyle.Fill;
             buttonSet6.Location = new Point(81, 183);
+            buttonSet6.Margin = new Padding(9, 3, 3, 3);
             buttonSet6.Name = "buttonSet6";
             buttonSet6.Size = new Size(103, 54);
             buttonSet6.TabIndex = 6;
@@ -1248,6 +1317,7 @@
             // 
             buttonSet5.Dock = DockStyle.Fill;
             buttonSet5.Location = new Point(517, 243);
+            buttonSet5.Margin = new Padding(3, 3, 9, 0);
             buttonSet5.Name = "buttonSet5";
             buttonSet5.Size = new Size(103, 58);
             buttonSet5.TabIndex = 5;
@@ -1259,28 +1329,61 @@
             // 
             buttonSet4.Dock = DockStyle.Fill;
             buttonSet4.Location = new Point(408, 243);
+            buttonSet4.Margin = new Padding(3, 3, 3, 0);
             buttonSet4.Name = "buttonSet4";
             buttonSet4.Size = new Size(103, 58);
             buttonSet4.TabIndex = 4;
             buttonSet4.Text = "0.5";
             buttonSet4.UseVisualStyleBackColor = true;
             buttonSet4.Click += buttonLiteScaler_Click;
-            // 
-            // buttonStd
-            // 
-            buttonStd.Dock = DockStyle.Fill;
-            buttonStd.Location = new Point(626, 3);
-            buttonStd.Name = "buttonStd";
-            buttonStd.Size = new Size(123, 54);
-            buttonStd.TabIndex = 3;
-            buttonStd.Text = "back";
-            buttonStd.UseVisualStyleBackColor = true;
-            buttonStd.Click += buttonStandard_Click;
+            //
+            // tableLayoutPanelLiteOption
+            //
+            tableLayoutPanelLiteOption.ColumnCount = 1;
+            tableLayoutPanelLiteOption.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tableLayoutPanelLiteOption.Controls.Add(checkBoxInstant, 0, 0);
+            tableLayoutPanelLiteOption.Controls.Add(checkBoxIsMultiplier, 0, 1);
+            tableLayoutPanelLiteOption.Dock = DockStyle.Fill;
+            tableLayoutPanelLiteOption.Location = new Point(626, 122);
+            tableLayoutPanelLiteOption.Margin = new Padding(3, 3, 0, 3);
+            tableLayoutPanelLiteOption.Name = "tableLayoutPanelLiteOption";
+            tableLayoutPanelLiteOption.RowCount = 2;
+            tableLayoutPanelLiteOption.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanelLiteOption.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tableLayoutPanelLiteOption.Size = new Size(126, 54);
+            tableLayoutPanelLiteOption.TabIndex = 5;
+            //
+            // buttonShrink
+            //
+            buttonShrink.Dock = DockStyle.Fill;
+            buttonShrink.Location = new Point(626, 63);
+            buttonShrink.Margin = new Padding(3, 3, 0, 3);
+            buttonShrink.Name = "buttonShrink";
+            buttonShrink.Size = new Size(126, 54);
+            buttonShrink.TabIndex = 4;
+            buttonShrink.Text = "▼ Shrink";
+            buttonShrink.UseVisualStyleBackColor = true;
+            buttonShrink.MouseCaptureChanged += buttonHold_MouseCaptureChanged;
+            buttonShrink.MouseDown += buttonHold_MouseDown;
+            //
+            // buttonGrow
+            //
+            buttonGrow.Dock = DockStyle.Fill;
+            buttonGrow.Location = new Point(626, 0);
+            buttonGrow.Margin = new Padding(3, 0, 0, 3);
+            buttonGrow.Name = "buttonGrow";
+            buttonGrow.Size = new Size(126, 57);
+            buttonGrow.TabIndex = 3;
+            buttonGrow.Text = "▲ Grow";
+            buttonGrow.UseVisualStyleBackColor = true;
+            buttonGrow.MouseCaptureChanged += buttonHold_MouseCaptureChanged;
+            buttonGrow.MouseDown += buttonHold_MouseDown;
             // 
             // buttonSet3
             // 
             buttonSet3.Dock = DockStyle.Fill;
             buttonSet3.Location = new Point(299, 243);
+            buttonSet3.Margin = new Padding(3, 3, 3, 0);
             buttonSet3.Name = "buttonSet3";
             buttonSet3.Size = new Size(103, 58);
             buttonSet3.TabIndex = 2;
@@ -1292,6 +1395,7 @@
             // 
             buttonSet2.Dock = DockStyle.Fill;
             buttonSet2.Location = new Point(190, 243);
+            buttonSet2.Margin = new Padding(3, 3, 3, 0);
             buttonSet2.Name = "buttonSet2";
             buttonSet2.Size = new Size(103, 58);
             buttonSet2.TabIndex = 1;
@@ -1303,6 +1407,7 @@
             // 
             buttonSet1.Dock = DockStyle.Fill;
             buttonSet1.Location = new Point(81, 243);
+            buttonSet1.Margin = new Padding(9, 3, 3, 0);
             buttonSet1.Name = "buttonSet1";
             buttonSet1.Size = new Size(103, 58);
             buttonSet1.TabIndex = 0;
@@ -1313,11 +1418,11 @@
             // checkBoxIsMultiplier
             // 
             checkBoxIsMultiplier.Dock = DockStyle.Fill;
-            checkBoxIsMultiplier.Location = new Point(626, 122);
-            checkBoxIsMultiplier.Margin = new Padding(3, 2, 3, 2);
+            checkBoxIsMultiplier.Location = new Point(0, 27);
+            checkBoxIsMultiplier.Margin = new Padding(0);
             checkBoxIsMultiplier.Name = "checkBoxIsMultiplier";
-            checkBoxIsMultiplier.Size = new Size(123, 56);
-            checkBoxIsMultiplier.TabIndex = 46;
+            checkBoxIsMultiplier.Size = new Size(126, 27);
+            checkBoxIsMultiplier.TabIndex = 1;
             checkBoxIsMultiplier.Text = "Multiplier";
             checkBoxIsMultiplier.UseVisualStyleBackColor = true;
             checkBoxIsMultiplier.CheckedChanged += checkBoxIsMultiplier_CheckedChanged;
@@ -1356,7 +1461,7 @@
             // 
             buttonSet26.Dock = DockStyle.Fill;
             buttonSet26.Location = new Point(2, 2);
-            buttonSet26.Margin = new Padding(2);
+            buttonSet26.Margin = new Padding(0, 0, 3, 3);
             buttonSet26.Name = "buttonSet26";
             buttonSet26.Size = new Size(74, 34);
             buttonSet26.TabIndex = 0;
@@ -1368,7 +1473,7 @@
             // 
             buttonSet27.Dock = DockStyle.Fill;
             buttonSet27.Location = new Point(2, 40);
-            buttonSet27.Margin = new Padding(2);
+            buttonSet27.Margin = new Padding(0, 3, 3, 3);
             buttonSet27.Name = "buttonSet27";
             buttonSet27.Size = new Size(74, 34);
             buttonSet27.TabIndex = 1;
@@ -1380,7 +1485,7 @@
             // 
             buttonSet28.Dock = DockStyle.Fill;
             buttonSet28.Location = new Point(2, 78);
-            buttonSet28.Margin = new Padding(2);
+            buttonSet28.Margin = new Padding(0, 3, 3, 3);
             buttonSet28.Name = "buttonSet28";
             buttonSet28.Size = new Size(74, 34);
             buttonSet28.TabIndex = 2;
@@ -1392,7 +1497,7 @@
             // 
             buttonSet29.Dock = DockStyle.Fill;
             buttonSet29.Location = new Point(2, 116);
-            buttonSet29.Margin = new Padding(2);
+            buttonSet29.Margin = new Padding(0, 3, 3, 3);
             buttonSet29.Name = "buttonSet29";
             buttonSet29.Size = new Size(74, 34);
             buttonSet29.TabIndex = 3;
@@ -1404,7 +1509,7 @@
             // 
             buttonSet30.Dock = DockStyle.Fill;
             buttonSet30.Location = new Point(2, 154);
-            buttonSet30.Margin = new Padding(2);
+            buttonSet30.Margin = new Padding(0, 3, 3, 3);
             buttonSet30.Name = "buttonSet30";
             buttonSet30.Size = new Size(74, 34);
             buttonSet30.TabIndex = 4;
@@ -1416,7 +1521,7 @@
             // 
             buttonSet31.Dock = DockStyle.Fill;
             buttonSet31.Location = new Point(2, 192);
-            buttonSet31.Margin = new Padding(2);
+            buttonSet31.Margin = new Padding(0, 3, 3, 3);
             buttonSet31.Name = "buttonSet31";
             buttonSet31.Size = new Size(74, 34);
             buttonSet31.TabIndex = 5;
@@ -1428,7 +1533,7 @@
             // 
             buttonSet32.Dock = DockStyle.Fill;
             buttonSet32.Location = new Point(2, 230);
-            buttonSet32.Margin = new Padding(2);
+            buttonSet32.Margin = new Padding(0, 3, 3, 3);
             buttonSet32.Name = "buttonSet32";
             buttonSet32.Size = new Size(74, 34);
             buttonSet32.TabIndex = 6;
@@ -1440,7 +1545,7 @@
             // 
             buttonSet33.Dock = DockStyle.Fill;
             buttonSet33.Location = new Point(2, 268);
-            buttonSet33.Margin = new Padding(2);
+            buttonSet33.Margin = new Padding(0, 3, 3, 0);
             buttonSet33.Name = "buttonSet33";
             buttonSet33.Size = new Size(74, 34);
             buttonSet33.TabIndex = 7;
@@ -1448,100 +1553,158 @@
             buttonSet33.UseVisualStyleBackColor = true;
             buttonSet33.Click += buttonLiteScaler_Click;
             // 
-            // splitContainer1
+            // flowLayoutPanelWarning
             // 
-            splitContainer1.Dock = DockStyle.Fill;
-            splitContainer1.FixedPanel = FixedPanel.Panel2;
-            splitContainer1.IsSplitterFixed = true;
-            splitContainer1.Location = new Point(6, 6);
-            splitContainer1.Margin = new Padding(0);
-            splitContainer1.Name = "splitContainer1";
-            splitContainer1.Orientation = Orientation.Horizontal;
+            flowLayoutPanelWarning.Controls.Add(labelGetWristInfoFailed);
+            flowLayoutPanelWarning.Controls.Add(labelAvatarScalingDisabled);
+            flowLayoutPanelWarning.Controls.Add(labelCheckVRChatOSC);
+            flowLayoutPanelWarning.Dock = DockStyle.Fill;
+            flowLayoutPanelWarning.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            flowLayoutPanelWarning.Location = new Point(0, 0);
+            flowLayoutPanelWarning.Margin = new Padding(0);
+            flowLayoutPanelWarning.Name = "flowLayoutPanelWarning";
+            flowLayoutPanelWarning.Size = new Size(374, 40);
+            flowLayoutPanelWarning.TabIndex = 1;
             // 
-            // splitContainer1.Panel1
+            // tableLayoutPanelRoot
             // 
-            splitContainer1.Panel1.Controls.Add(tableLayoutPanelStd);
-            splitContainer1.Panel1.Controls.Add(tableLayoutPanelLite);
+            tableLayoutPanelRoot.ColumnCount = 2;
+            tableLayoutPanelRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanelRoot.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+            tableLayoutPanelRoot.Controls.Add(flowLayoutPanelWarning, 0, 0);
+            tableLayoutPanelRoot.Controls.Add(tableLayoutPanel6, 1, 0);
+            tableLayoutPanelRoot.Controls.Add(cardStatus, 0, 1);
+            tableLayoutPanelRoot.Controls.Add(panelContent, 0, 2);
+            tableLayoutPanelRoot.Dock = DockStyle.Fill;
+            tableLayoutPanelRoot.Location = new Point(8, 8);
+            tableLayoutPanelRoot.Margin = new Padding(0);
+            tableLayoutPanelRoot.Name = "tableLayoutPanelRoot";
+            tableLayoutPanelRoot.RowCount = 3;
+            tableLayoutPanelRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+            tableLayoutPanelRoot.RowStyles.Add(new RowStyle(SizeType.Absolute, 70F));
+            tableLayoutPanelRoot.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanelRoot.Size = new Size(748, 480);
+            tableLayoutPanelRoot.TabIndex = 36;
             // 
-            // splitContainer1.Panel2
+            // cardStatus
             // 
-            splitContainer1.Panel2.Controls.Add(flowLayoutPanelAvatarHeight);
-            splitContainer1.Panel2MinSize = 20;
-            splitContainer1.Size = new Size(752, 333);
-            splitContainer1.SplitterDistance = 304;
-            splitContainer1.TabIndex = 36;
+            tableLayoutPanelRoot.SetColumnSpan(cardStatus, 2);
+            cardStatus.BackColor = Color.White;
+            cardStatus.Controls.Add(tableLayoutPanelStatus);
+            cardStatus.Dock = DockStyle.Fill;
+            cardStatus.Location = new Point(0, 40);
+            cardStatus.Margin = new Padding(0, 0, 0, 8);
+            cardStatus.Name = "cardStatus";
+            cardStatus.Padding = new Padding(8, 4, 8, 4);
+            cardStatus.Size = new Size(748, 62);
+            cardStatus.TabIndex = 2;
+            cardStatus.TabStop = false;
             // 
-            // flowLayoutPanelAvatarHeight
+            // tableLayoutPanelStatus
             // 
-            flowLayoutPanelAvatarHeight.Controls.Add(labelCEH);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelCEHV);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelDEH);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelDEHV);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelSF);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelSFV);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelGetWristInfoFailed);
-            flowLayoutPanelAvatarHeight.Controls.Add(labelAvatarScalingDisabled);
-            flowLayoutPanelAvatarHeight.Dock = DockStyle.Fill;
-            flowLayoutPanelAvatarHeight.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
-            flowLayoutPanelAvatarHeight.Location = new Point(0, 0);
-            flowLayoutPanelAvatarHeight.Margin = new Padding(0);
-            flowLayoutPanelAvatarHeight.Name = "flowLayoutPanelAvatarHeight";
-            flowLayoutPanelAvatarHeight.Size = new Size(752, 25);
-            flowLayoutPanelAvatarHeight.TabIndex = 38;
+            tableLayoutPanelStatus.ColumnCount = 3;
+            tableLayoutPanelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+            tableLayoutPanelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+            tableLayoutPanelStatus.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33333F));
+            tableLayoutPanelStatus.Controls.Add(labelCEH, 0, 0);
+            tableLayoutPanelStatus.Controls.Add(labelDEH, 1, 0);
+            tableLayoutPanelStatus.Controls.Add(labelSF, 2, 0);
+            tableLayoutPanelStatus.Controls.Add(labelCEHV, 0, 1);
+            tableLayoutPanelStatus.Controls.Add(labelDEHV, 1, 1);
+            tableLayoutPanelStatus.Controls.Add(labelSFV, 2, 1);
+            tableLayoutPanelStatus.Dock = DockStyle.Fill;
+            tableLayoutPanelStatus.Location = new Point(8, 4);
+            tableLayoutPanelStatus.Margin = new Padding(0);
+            tableLayoutPanelStatus.Name = "tableLayoutPanelStatus";
+            tableLayoutPanelStatus.RowCount = 2;
+            tableLayoutPanelStatus.RowStyles.Add(new RowStyle(SizeType.Absolute, 18F));
+            tableLayoutPanelStatus.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanelStatus.Size = new Size(732, 54);
+            tableLayoutPanelStatus.TabIndex = 0;
+            // 
+            // panelContent
+            // 
+            tableLayoutPanelRoot.SetColumnSpan(panelContent, 2);
+            panelContent.Controls.Add(tableLayoutPanelStd);
+            panelContent.Controls.Add(tableLayoutPanelLite);
+            panelContent.Dock = DockStyle.Fill;
+            panelContent.Location = new Point(0, 110);
+            panelContent.Margin = new Padding(0);
+            panelContent.Name = "panelContent";
+            panelContent.Size = new Size(748, 370);
+            panelContent.TabIndex = 3;
             // 
             // labelCEH
             // 
-            labelCEH.AutoSize = true;
-            labelCEH.Location = new Point(3, 0);
+            labelCEH.Dock = DockStyle.Fill;
+            labelCEH.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelCEH.Location = new Point(0, 0);
+            labelCEH.Margin = new Padding(0);
             labelCEH.Name = "labelCEH";
-            labelCEH.Size = new Size(112, 16);
+            labelCEH.Size = new Size(244, 18);
             labelCEH.TabIndex = 0;
             labelCEH.Text = "Current EyeHeight:";
             // 
             // labelCEHV
             // 
-            labelCEHV.AutoSize = true;
-            labelCEHV.Location = new Point(121, 0);
+            labelCEHV.AutoEllipsis = true;
+            labelCEHV.Dock = DockStyle.Fill;
+            labelCEHV.Font = new Font("Microsoft JhengHei", 18F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelCEHV.Location = new Point(0, 18);
+            labelCEHV.Margin = new Padding(0);
             labelCEHV.Name = "labelCEHV";
-            labelCEHV.Size = new Size(85, 16);
+            labelCEHV.Size = new Size(244, 36);
             labelCEHV.TabIndex = 1;
             labelCEHV.Text = "(wait loading)";
+            labelCEHV.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // labelDEH
             // 
-            labelDEH.AutoSize = true;
-            labelDEH.Location = new Point(212, 0);
+            labelDEH.Dock = DockStyle.Fill;
+            labelDEH.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelDEH.Location = new Point(244, 0);
+            labelDEH.Margin = new Padding(0);
             labelDEH.Name = "labelDEH";
-            labelDEH.Size = new Size(112, 16);
+            labelDEH.Size = new Size(244, 18);
             labelDEH.TabIndex = 2;
             labelDEH.Text = "Default EyeHeight:";
             // 
             // labelDEHV
             // 
-            labelDEHV.AutoSize = true;
-            labelDEHV.Location = new Point(330, 0);
+            labelDEHV.AutoEllipsis = true;
+            labelDEHV.Dock = DockStyle.Fill;
+            labelDEHV.Font = new Font("Microsoft JhengHei", 18F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelDEHV.Location = new Point(244, 18);
+            labelDEHV.Margin = new Padding(0);
             labelDEHV.Name = "labelDEHV";
-            labelDEHV.Size = new Size(85, 16);
+            labelDEHV.Size = new Size(244, 36);
             labelDEHV.TabIndex = 3;
             labelDEHV.Text = "(wait loading)";
+            labelDEHV.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // labelSF
             // 
-            labelSF.AutoSize = true;
-            labelSF.Location = new Point(421, 0);
+            labelSF.Dock = DockStyle.Fill;
+            labelSF.Font = new Font("Microsoft JhengHei", 9F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelSF.Location = new Point(488, 0);
+            labelSF.Margin = new Padding(0);
             labelSF.Name = "labelSF";
-            labelSF.Size = new Size(75, 16);
+            labelSF.Size = new Size(244, 18);
             labelSF.TabIndex = 4;
             labelSF.Text = "ScaleFactor:";
             // 
             // labelSFV
             // 
-            labelSFV.AutoSize = true;
-            labelSFV.Location = new Point(502, 0);
+            labelSFV.AutoEllipsis = true;
+            labelSFV.Dock = DockStyle.Fill;
+            labelSFV.Font = new Font("Microsoft JhengHei", 18F, FontStyle.Regular, GraphicsUnit.Point, 136);
+            labelSFV.Location = new Point(488, 18);
+            labelSFV.Margin = new Padding(0);
             labelSFV.Name = "labelSFV";
-            labelSFV.Size = new Size(85, 16);
+            labelSFV.Size = new Size(244, 36);
             labelSFV.TabIndex = 5;
             labelSFV.Text = "(wait loading)";
+            labelSFV.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // labelGetWristInfoFailed
             // 
@@ -1562,6 +1725,16 @@
             labelAvatarScalingDisabled.Size = new Size(140, 16);
             labelAvatarScalingDisabled.TabIndex = 7;
             labelAvatarScalingDisabled.Text = "Avatar Scaling Disabled";
+            // 
+            // labelCheckVRChatOSC
+            // 
+            labelCheckVRChatOSC.AutoSize = true;
+            labelCheckVRChatOSC.ForeColor = Color.Red;
+            labelCheckVRChatOSC.Location = new Point(3, 32);
+            labelCheckVRChatOSC.Name = "labelCheckVRChatOSC";
+            labelCheckVRChatOSC.Size = new Size(214, 16);
+            labelCheckVRChatOSC.TabIndex = 8;
+            labelCheckVRChatOSC.Text = "Check that OSC is enabled in VRChat.";
             // 
             // openFileDialog1
             // 
@@ -1635,15 +1808,15 @@
             // 
             AutoScaleDimensions = new SizeF(11F, 24F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(764, 341);
-            Controls.Add(splitContainer1);
+            ClientSize = new Size(764, 496);
+            Controls.Add(tableLayoutPanelRoot);
             Font = new Font("Microsoft JhengHei", 14.25F, FontStyle.Regular, GraphicsUnit.Point, 136);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             Margin = new Padding(4);
             MaximizeBox = false;
-            MinimumSize = new Size(780, 380);
+            MinimumSize = new Size(780, 535);
             Name = "ScalerForm";
-            Padding = new Padding(6, 6, 6, 2);
+            Padding = new Padding(8);
             Text = "VRC Scaler OSC";
             Load += FormMain_Load;
             groupBoxHeight.ResumeLayout(false);
@@ -1653,6 +1826,7 @@
             panel2.ResumeLayout(false);
             groupBoxScalingTime.ResumeLayout(false);
             tableLayoutPanel4.ResumeLayout(false);
+            tableLayoutPanelSpeed.ResumeLayout(false);
             panel3.ResumeLayout(false);
             panel4.ResumeLayout(false);
             groupBoxOSCConfig.ResumeLayout(false);
@@ -1661,7 +1835,6 @@
             tableLayoutPanel5.PerformLayout();
             tableLayoutPanelStd.ResumeLayout(false);
             tableLayoutPanel2.ResumeLayout(false);
-            groupBoxSetting.ResumeLayout(false);
             tableLayoutPanel6.ResumeLayout(false);
             groupBoxCustom.ResumeLayout(false);
             tableLayoutPanel7.ResumeLayout(false);
@@ -1671,13 +1844,16 @@
             contextMenuStripFormSize.ResumeLayout(false);
             contextMenuStripLanguage.ResumeLayout(false);
             tableLayoutPanelLite.ResumeLayout(false);
+            tableLayoutPanelLiteOption.ResumeLayout(false);
             tableLayoutPanelLitePercentage.ResumeLayout(false);
-            splitContainer1.Panel1.ResumeLayout(false);
-            splitContainer1.Panel2.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)splitContainer1).EndInit();
-            splitContainer1.ResumeLayout(false);
-            flowLayoutPanelAvatarHeight.ResumeLayout(false);
-            flowLayoutPanelAvatarHeight.PerformLayout();
+            tableLayoutPanelRoot.ResumeLayout(false);
+            cardStatus.ResumeLayout(false);
+            tableLayoutPanelStatus.ResumeLayout(false);
+            panelContent.ResumeLayout(false);
+            cardScaling.ResumeLayout(false);
+            tableLayoutPanelScaling.ResumeLayout(false);
+            flowLayoutPanelWarning.ResumeLayout(false);
+            flowLayoutPanelWarning.PerformLayout();
             contextMenuStripHetightRange.ResumeLayout(false);
             ResumeLayout(false);
         }
@@ -1692,12 +1868,12 @@
         private System.Windows.Forms.Button buttonOSCSetup;
         private System.Windows.Forms.Button buttonChangeScale;
         private System.Windows.Forms.Button buttonResetHeight;
-        private System.Windows.Forms.GroupBox groupBoxHeight;
-        private System.Windows.Forms.GroupBox groupBoxScalingTime;
-        private System.Windows.Forms.GroupBox groupBoxOSCConfig;
+        private CardBox groupBoxHeight;
+        private CardBox groupBoxScalingTime;
+        private CardBox groupBoxOSCConfig;
         private System.Windows.Forms.Button buttonStop;
         private System.Windows.Forms.ComboBox comboBoxTargetEyeHeight;
-        private System.Windows.Forms.ProgressBar progressBarScaling;
+        private FlatProgressBar progressBarScaling;
         private System.Windows.Forms.Button buttonOSCStop;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanelStd;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
@@ -1705,9 +1881,9 @@
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel3;
         private System.Windows.Forms.CheckBox checkBoxAutoAbort;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel5;
-        private System.Windows.Forms.GroupBox groupBoxSetting;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel6;
-        private System.Windows.Forms.Button buttonLanguage;
+        private ThemeButton buttonTheme;
+        private LanguageButton buttonLanguage;
         private System.Windows.Forms.Button buttonFormSize;
         private System.Windows.Forms.ContextMenuStrip contextMenuStripFormSize;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemFormSize1x;
@@ -1739,7 +1915,9 @@
         private System.Windows.Forms.Button buttonSet6;
         private System.Windows.Forms.Button buttonSet5;
         private System.Windows.Forms.Button buttonSet4;
-        private System.Windows.Forms.Button buttonStd;
+        private System.Windows.Forms.TableLayoutPanel tableLayoutPanelLiteOption;
+        private System.Windows.Forms.Button buttonShrink;
+        private System.Windows.Forms.Button buttonGrow;
         private System.Windows.Forms.Button buttonSet3;
         private System.Windows.Forms.Button buttonSet2;
         private System.Windows.Forms.Button buttonSet1;
@@ -1748,16 +1926,22 @@
         private System.Windows.Forms.ComboBox comboBoxScalingRate;
         private Panel panel2;
         private Button buttonComboEyeHeight;
-        private GroupBox groupBoxCustom;
-        private GroupBox groupBoxGesture;
+        private CardBox groupBoxCustom;
+        private CardBox groupBoxGesture;
         private TableLayoutPanel tableLayoutPanel1;
         private ComboBox comboBoxGesture;
         private TableLayoutPanel tableLayoutPanel7;
         private Button buttonCustomImport;
         private Button buttonCustomExport;
         private CheckBox checkBoxWorldScaling;
-        private SplitContainer splitContainer1;
-        private FlowLayoutPanel flowLayoutPanelAvatarHeight;
+        private TableLayoutPanel tableLayoutPanelRoot;
+        private TableLayoutPanel tableLayoutPanelSpeed;
+        private CardBox cardStatus;
+        private TableLayoutPanel tableLayoutPanelStatus;
+        private Panel panelContent;
+        private CardBox cardScaling;
+        private TableLayoutPanel tableLayoutPanelScaling;
+        private FlowLayoutPanel flowLayoutPanelWarning;
         private Label labelCEH;
         private Label labelCEHV;
         private Label labelDEH;
@@ -1785,6 +1969,7 @@
         private Label labelGetWristInfoFailed;
         private CheckBox checkBoxOSCRandomReceiverPort;
         private Label labelAvatarScalingDisabled;
+        private Label labelCheckVRChatOSC;
         private Label labelHeightRange;
         private Button buttonHeightRange;
         private ContextMenuStrip contextMenuStripHetightRange;

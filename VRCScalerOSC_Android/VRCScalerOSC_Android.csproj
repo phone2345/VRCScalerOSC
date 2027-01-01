@@ -10,7 +10,7 @@
     <ApplicationId>com.phone2345.vrcscalerosc</ApplicationId>
     <ApplicationTitle>VRC Scaler OSC</ApplicationTitle>
     <ApplicationDisplayVersion>1.5.0</ApplicationDisplayVersion>
-    <ApplicationVersion>10500</ApplicationVersion>
+    <ApplicationVersion>10502</ApplicationVersion>
     <Authors>phone2345</Authors>
     <Copyright>Copyright © 2026 phone2345. All Rights Reserved.</Copyright>
 
@@ -24,12 +24,11 @@
     <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
     <!-- AOT needs trimming. -->
     <RunAOTCompilation>false</RunAOTCompilation>
-    <!-- The lower targetSdkVersion is intended, see AndroidManifest.xml. -->
+    <!-- The targetSdkVersion below the newest one is intended, see AndroidManifest.xml. -->
     <NoWarn>$(NoWarn);XA4211;XA1006</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
-    <AndroidResource Include="..\VRCScalerOSC_Avalonia\VRCScalerOSC.png" Link="Resources\drawable\icon.png" />
     <!-- Older systems call Norwegian "no" instead of "nb". -->
     <AndroidResource Include="Resources\values-nb\strings.xml" Link="Resources\values-no\strings.xml" />
   </ItemGroup>

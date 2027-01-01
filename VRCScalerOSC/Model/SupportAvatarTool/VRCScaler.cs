@@ -781,43 +781,43 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
             else if (viewModel.DefaultHeightValueList != null && GetScalerDefaultValueIndex(initialData, out int index))
             {
-                if (initialData.Addr.EndsWith("/SetValue"))
+                if (initialData.Addr.EndsWith("/SetValue", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_SetValue;
                 }
-                if (initialData.Addr.EndsWith("/Scaling"))
+                if (initialData.Addr.EndsWith("/Scaling", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_Scaling;
                 }
-                if (initialData.Addr.EndsWith("/Smooth"))
+                if (initialData.Addr.EndsWith("/Smooth", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_Smooth;
                 }
-                if (initialData.Addr.EndsWith("/PercentageScaling"))
+                if (initialData.Addr.EndsWith("/PercentageScaling", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_PercentageScaling;
                 }
-                if (initialData.Addr.EndsWith("/DiffPercentageScaling"))
+                if (initialData.Addr.EndsWith("/DiffPercentageScaling", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_DiffPercentageScaling;
                 }
-                if (initialData.Addr.EndsWith("/PercentageSmooth"))
+                if (initialData.Addr.EndsWith("/PercentageSmooth", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_PercentageSmooth;
                 }
-                if (initialData.Addr.EndsWith("/DiffPercentageSmooth"))
+                if (initialData.Addr.EndsWith("/DiffPercentageSmooth", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_DiffPercentageSmooth;
                 }
-                if (initialData.Addr.EndsWith("/Save"))
+                if (initialData.Addr.EndsWith("/Save", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_Save;
                 }
-                if (initialData.Addr.EndsWith("/Delete"))
+                if (initialData.Addr.EndsWith("/Delete", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_Delete;
                 }
-                if (initialData.Addr.EndsWith("/InputValue"))
+                if (initialData.Addr.EndsWith("/InputValue", StringComparison.Ordinal))
                 {
                     return GetScalerDefaultValue_InputValue;
                 }
@@ -829,7 +829,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         private bool GetScalerDefaultValueIndex(OSCData data, out int index)
         {
             index = -1;
-            if (!data.Addr.StartsWith($"{controller.ScalerOSCPathPrefix}/DefaultValue"))
+            if (!data.Addr.StartsWith($"{controller.ScalerOSCPathPrefix}/DefaultValue", StringComparison.Ordinal))
             {
                 return false;
             }
@@ -1069,12 +1069,12 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     {
                         if (_waitMtueDoubleClick)
                         {
-                            if (data.Addr.EndsWith("MuteSelf") && _muteState != data.ValueB.Value)
+                            if (data.Addr.EndsWith("MuteSelf", StringComparison.Ordinal) && _muteState != data.ValueB.Value)
                             {
                                 _waitMtueDoubleClick = false;
                                 controller.SetGestureScaling(GetGestureAutoMode());
                             }
-                            else if (data.Addr.EndsWith("Earmuffs") && _earmuffsState != data.ValueB.Value)
+                            else if (data.Addr.EndsWith("Earmuffs", StringComparison.Ordinal) && _earmuffsState != data.ValueB.Value)
                             {
                                 _waitMtueDoubleClick = false;
                                 _setScaleGestureDelay ??= new((state) => { controller.SetGestureScaling(GetGestureAutoMode()); });
@@ -1088,23 +1088,23 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                             _waitMtueDoubleClickTimer.Change(1000, Timeout.Infinite);
                         }
                     }
-                    if (data.Addr.EndsWith("MuteSelf"))
+                    if (data.Addr.EndsWith("MuteSelf", StringComparison.Ordinal))
                     {
                         _muteState = data.ValueB.Value;
                     }
-                    else if (data.Addr.EndsWith("Earmuffs"))
+                    else if (data.Addr.EndsWith("Earmuffs", StringComparison.Ordinal))
                     {
                         _earmuffsState = data.ValueB.Value;
                     }
                 }
-                else if (data.Addr.EndsWith("MuteSelf"))
+                else if (data.Addr.EndsWith("MuteSelf", StringComparison.Ordinal))
                 {
                     if (_muteState != data.ValueB.Value)
                     {
                         _muteState = data.ValueB.Value;
                     }
                 }
-                else if (data.Addr.EndsWith("Earmuffs"))
+                else if (data.Addr.EndsWith("Earmuffs", StringComparison.Ordinal))
                 {
                     if (_earmuffsState != data.ValueB.Value)
                     {

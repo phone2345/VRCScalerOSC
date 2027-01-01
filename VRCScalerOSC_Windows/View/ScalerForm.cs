@@ -16,7 +16,12 @@ namespace VRCScalerOSC_Windows
         private Localization loc = new();
         public ScalerForm(Controller_Scaler controller)
         {
+            Theme.SetDark(_isSystemDark);
             InitializeComponent();
+            ApplyTheme();
+            MatchFieldHeights();
+            checkBoxGestureMuteDoubleClickMode.SizeChanged += (_, _) => FitGestureText();
+            checkBoxGestureMuteDoubleClickMode.TextChanged += (_, _) => FitGestureText();
             comboBoxGesture.SelectedIndex = 0;
             comboBoxIsMultiplier.SelectedIndex = 0;
             _customSetting = controller.CustomSetting;
@@ -31,7 +36,7 @@ namespace VRCScalerOSC_Windows
             _controllerScaler.SetAutoAbort(_customSetting.FormAutoAbort);
             _viewModelScaler.PropertyChanged += ViewModel_PropertyChanged;
             Text += $" v{ViewModel_Scaler.AppVersion.Major}.{ViewModel_Scaler.AppVersion.Minor}.{ViewModel_Scaler.AppVersion.Build}";
-            buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
+            UpdateOSCButton();
             saveFileDialog1.InitialDirectory = AppContext.BaseDirectory;
             openFileDialog1.InitialDirectory = AppContext.BaseDirectory;
             InitScaleButtonSetText(_customSetting.MenuScaleValueList);
@@ -42,6 +47,95 @@ namespace VRCScalerOSC_Windows
             checkBoxFixedRate.CheckedChanged += checkBoxFixedRate_CheckedChanged;
 
             comboBoxTargetEyeHeight.Text = _customSetting.FormTargetEyeHeight.ToString("0.##");
+        }
+
+        private Image? _iconLight, _iconDark;
+        private void ApplyTheme()
+        {
+            _iconLight ??= buttonHeightRange.BackgroundImage!;
+            _iconDark ??= Theme.Invert(_iconLight);
+            buttonHeightRange.BackgroundImage = Theme.IsDark ? _iconDark : _iconLight;
+            BackColor = Theme.Window;
+            foreach (Control card in new Control[] { cardStatus, cardScaling, groupBoxGesture, groupBoxOSCConfig, groupBoxCustom })
+            {
+                card.BackColor = Theme.Card;
+            }
+            foreach (Label label in new[] { labelCEH, labelDEH, labelSF, labelSCS, labelHeightRange })
+            {
+                label.ForeColor = Theme.SecondaryText;
+            }
+            foreach (TextBox textBox in new[] { textBoxIP, textBoxSendPort, textBoxReceivePort })
+            {
+                textBox.BackColor = Theme.Field;
+            }
+            labelGetWristInfoFailed.ForeColor = Theme.Danger;
+            labelAvatarScalingDisabled.ForeColor = Theme.Danger;
+            labelCheckVRChatOSC.ForeColor = Theme.Danger;
+
+            Theme.StyleButtons(tableLayoutPanel6);
+            Theme.StyleButtons(tableLayoutPanelStd);
+            Theme.StyleButtons(tableLayoutPanelLite);
+            Theme.StylePrimary(buttonChangeScale);
+            buttonStop.ForeColor = Theme.Danger;
+            buttonStop2.ForeColor = Theme.Danger;
+        }
+
+        // The colours follow the system until the button is used, and again after the next change of the system.
+        private bool _isSystemDark = Theme.IsSystemDark;
+        private void buttonTheme_Click(object sender, EventArgs e)
+        {
+            ChangeTheme(!Theme.IsDark);
+        }
+
+        private void ChangeTheme(bool dark)
+        {
+            if (dark == Theme.IsDark)
+            {
+                return;
+            }
+            Theme.SetDark(dark);
+            ApplyTheme();
+            UpdateOSCButton();
+            Theme.UpdateWindow(this);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            const int WM_SETTINGCHANGE = 0x001A;
+            base.WndProc(ref m);
+            if (m.Msg == WM_SETTINGCHANGE && Theme.IsSystemDark != _isSystemDark)
+            {
+                _isSystemDark = Theme.IsSystemDark;
+                BeginInvoke(() => ChangeTheme(_isSystemDark));
+            }
+        }
+
+        private void MatchFieldHeights()
+        {
+            // The input fields set their own height from the font; the buttons beside them follow.
+            MatchHeight(comboBoxTargetEyeHeight, buttonComboEyeHeight);
+            MatchHeight(comboBoxScalingRate, buttonComboScalingTime);
+            MatchHeight(textBoxSendPort, buttonOSCStop);
+            MatchHeight(textBoxReceivePort, buttonOSCSetup);
+
+            // Keeps the buttons with an icon square.
+            tableLayoutPanel6.Layout += (sender, e) =>
+            {
+                tableLayoutPanel6.ColumnStyles[0].Width = tableLayoutPanel6.Height + buttonTheme.Margin.Horizontal;
+                tableLayoutPanel6.ColumnStyles[1].Width = tableLayoutPanel6.Height + buttonLanguage.Margin.Horizontal;
+            };
+        }
+
+        private static void MatchHeight(Control field, Button button)
+        {
+            button.Height = field.Height;
+            field.SizeChanged += (sender, e) => button.Height = field.Height;
+        }
+
+        private void UpdateOSCButton()
+        {
+            buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
+            buttonOSCStop.ForeColor = _viewModelScaler.IsOSCRunning ? Theme.Danger : ForeColor;
         }
 
         private void LoadUserData()
@@ -89,7 +183,7 @@ namespace VRCScalerOSC_Windows
                 {
                     if (n < 25)
                     {
-                        ScaleSetList[n].Text = value.ToString("0.##", CultureInfo.CurrentCulture);
+                        ScaleSetList[n].Text = value.ToString("0.##", CultureInfo.CurrentCulture) + ScaleButtonUnit;
                     }
                     else
                     {
@@ -97,6 +191,20 @@ namespace VRCScalerOSC_Windows
                     }
                 }
                 n++;
+            }
+        }
+
+        private string ScaleButtonUnit => checkBoxIsMultiplier.Checked ? "x" : "m";
+
+        private void UpdateScaleButtonUnit()
+        {
+            // The percentage buttons are in a panel of their own.
+            foreach (Control control in tableLayoutPanelLite.Controls)
+            {
+                if (control.Name.StartsWith("buttonSet"))
+                {
+                    control.Text = control.Text.TrimEnd('m', 'x') + ScaleButtonUnit;
+                }
             }
         }
 
@@ -135,6 +243,7 @@ namespace VRCScalerOSC_Windows
 
             labelGetWristInfoFailed.DataBindings.Add("Visible", _bindingSource, nameof(_viewModelScaler.ShowGetWristInfoFailedLabel), true, DataSourceUpdateMode.Never);
             labelAvatarScalingDisabled.DataBindings.Add("Visible", _bindingSource, nameof(_viewModelScaler.ScalerUnUsable), true, DataSourceUpdateMode.Never);
+            labelCheckVRChatOSC.DataBindings.Add("Visible", _bindingSource, nameof(_viewModelScaler.ShowCheckVRChatOSCLabel), true, DataSourceUpdateMode.Never);
 
             labelCEHV.DataBindings.Add("Text", _bindingSource, nameof(_viewModelScaler.CurrentEyeHeight), true, DataSourceUpdateMode.Never, loc.WaitLoading).Format += EyeHeight_Format;
             labelDEHV.DataBindings.Add("Text", _bindingSource, nameof(_viewModelScaler.AvatarDefaultEyeHeight), true, DataSourceUpdateMode.Never, loc.WaitLoading).Format += EyeHeight_Format;
@@ -160,15 +269,15 @@ namespace VRCScalerOSC_Windows
             {
                 if (valueF >= 100f)
                 {
-                    e.Value = valueF.ToString("0");
+                    e.Value = valueF.ToString("0m");
                 }
                 else if (valueF >= 10f)
                 {
-                    e.Value = valueF.ToString("0.0");
+                    e.Value = valueF.ToString("0.0m");
                 }
                 else
                 {
-                    e.Value = valueF.ToString("0.00");
+                    e.Value = valueF.ToString("0.00m");
                 }
             }
             else
@@ -222,6 +331,7 @@ namespace VRCScalerOSC_Windows
             {
                 _viewModelScaler.SetContext(SynchronizationContext.Current);
             }
+            Theme.UpdateWindow(this);
             AutoSelectLanguage(sender, e);
             RunOSC(_controllerScaler.OSCSetup);
         }
@@ -250,9 +360,9 @@ namespace VRCScalerOSC_Windows
             bool ipValid = IPAddress.TryParse(_viewModelScaler.IP, out IPAddress? ip);
             bool sendPortValid = ushort.TryParse(_viewModelScaler.SendPort, out ushort sendPort) && sendPort > 0;
             bool receivePortValid = (ushort.TryParse(_viewModelScaler.ReceivePort, out ushort receivePort) && receivePort > 0) || randomReceivePort;
-            textBoxIP.BackColor = ipValid ? SystemColors.Window : Color.LightPink;
-            textBoxSendPort.BackColor = sendPortValid ? SystemColors.Window : Color.LightPink;
-            textBoxReceivePort.BackColor = receivePortValid ? SystemColors.Window : Color.LightPink;
+            textBoxIP.BackColor = ipValid ? Theme.Field : Theme.InvalidField;
+            textBoxSendPort.BackColor = sendPortValid ? Theme.Field : Theme.InvalidField;
+            textBoxReceivePort.BackColor = receivePortValid ? Theme.Field : Theme.InvalidField;
             if (ipValid && ip != null && sendPortValid && receivePortValid)
             {
                 _customSetting.ServerOSC_IP = ip;
@@ -277,7 +387,7 @@ namespace VRCScalerOSC_Windows
             {
                 MessageBox.Show($"{loc.OscPortOccupiedError}\n({ex.Message})", this.Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
+            UpdateOSCButton();
         }
 
         private void buttonOSCStop_Click(object sender, EventArgs e)
@@ -339,8 +449,28 @@ namespace VRCScalerOSC_Windows
             comboBoxTargetEyeHeight.Font = new Font(this.Font.FontFamily, normalFontSize);
             contextMenuStripLanguage.Font = new Font(this.Font.FontFamily, normalFontSize);
             labelHeightRange.Font = new Font(labelHeightRange.Font.FontFamily, smallFontSize);
-            flowLayoutPanelAvatarHeight.Font = new Font(flowLayoutPanelAvatarHeight.Font.FontFamily, smallFontSize);
+            foreach (Control control in new Control[] { flowLayoutPanelWarning, labelCEH, labelDEH, labelSF, labelSCS, checkBoxOSCRandomReceiverPort })
+            {
+                control.Font = new Font(control.Font.FontFamily, smallFontSize);
+            }
+            foreach (Label label in new[] { labelCEHV, labelDEHV, labelSFV })
+            {
+                label.Font = new Font(label.Font.FontFamily, normalFontSize * 18f / 14.25f);
+            }
+            FitGestureText();
             //labelSec.Font = new Font(labelSec.Font.FontFamily, checkBoxFixedRate.Checked ? smallFontSize : normalFontSize);
+        }
+        // The Japanese text is slightly wider than the card, shrink it instead of cutting it off.
+        private void FitGestureText()
+        {
+            CheckBox box = checkBoxGestureMuteDoubleClickMode;
+            float size = this.Font.Size;
+            box.Font = this.Font;
+            while (box.GetPreferredSize(Size.Empty).Width > box.Width && size > this.Font.Size * 0.8f)
+            {
+                size -= 0.25f;
+                box.Font = new Font(this.Font.FontFamily, size);
+            }
         }
         private void buttonHeightRange_Click(object sender, EventArgs e)
         {
@@ -445,8 +575,7 @@ namespace VRCScalerOSC_Windows
             comboBoxIsMultiplier.Items[0] = loc.LabelMeters;
             comboBoxIsMultiplier.Items[1] = loc.LabelMultiplier;
             checkBoxAutoAbort.Text = loc.CheckBoxAutoAbort;
-            groupBoxSetting.Text = loc.GroupBoxSetting;
-            buttonLanguage.Text = loc.ButtonLanguage;
+            buttonLanguage.AccessibleName = loc.ButtonLanguage;
             buttonFormSize.Text = loc.ButtonFormSize;
             groupBoxOSCConfig.Text = loc.GroupBoxOSCConfig;
             labelOSCIP.Text = loc.LabelOSCIP;
@@ -459,9 +588,11 @@ namespace VRCScalerOSC_Windows
             labelSF.Text = loc.LabelSF;
             labelGetWristInfoFailed.Text = loc.LabelGetWristInfoFailed;
             labelAvatarScalingDisabled.Text = loc.LabelAvatarScalingDisabled;
-            buttonOSCStop.Text = _viewModelScaler.IsOSCRunning ? loc.OSCStop : loc.OSCStart;
-            buttonLite.Text = loc.ButtonLite;
-            buttonStd.Text = loc.ButtonStd;
+            labelCheckVRChatOSC.Text = loc.LabelCheckVRChatOSC;
+            UpdateOSCButton();
+            UpdateModeButton();
+            buttonGrow.Text = "▲ " + loc.ButtonGrow;
+            buttonShrink.Text = "▼ " + loc.ButtonShrink;
             buttonStop2.Text = loc.ButtonStop;
             buttonResetHeightLite.Text = loc.ButtonResetHeightLite;
             checkBoxInstant.Text = loc.CheckBoxInstant;
@@ -491,16 +622,53 @@ namespace VRCScalerOSC_Windows
             }
         }
 
+        private bool _isLiteMode = false;
         private void buttonLite_Click(object sender, EventArgs e)
         {
-            tableLayoutPanelLite.Visible = true;
-            tableLayoutPanelStd.Visible = false;
+            _isLiteMode = !_isLiteMode;
+            tableLayoutPanelLite.Visible = _isLiteMode;
+            tableLayoutPanelStd.Visible = !_isLiteMode;
+            UpdateModeButton();
         }
 
-        private void buttonStandard_Click(object sender, EventArgs e)
+        private void UpdateModeButton()
         {
-            tableLayoutPanelLite.Visible = false;
-            tableLayoutPanelStd.Visible = true;
+            buttonLite.Text = _isLiteMode ? loc.ButtonStd : loc.ButtonLite;
+        }
+
+        private bool _isHoldScaling = false;
+        private void buttonHold_MouseDown(object sender, MouseEventArgs e)
+        {
+            if (e.Button != MouseButtons.Left || _isHoldScaling)
+            {
+                return;
+            }
+            bool grow = sender == buttonGrow;
+            // Beyond the height range the limit is on the other side, and scaling would go the wrong way.
+            if (grow ? _viewModelScaler.CurrentEyeHeight >= _viewModelScaler.MaxEyeHeight : _viewModelScaler.CurrentEyeHeight <= _viewModelScaler.MinEyeHeight)
+            {
+                return;
+            }
+            _isHoldScaling = true;
+            _controllerScaler.StopScaling();
+            if (grow)
+            {
+                _controllerScaler.ScaleGrowUp(1f);
+            }
+            else
+            {
+                _controllerScaler.ScaleShrinkDown(1f);
+            }
+        }
+
+        // The capture ends when the button is released, and also when the window loses the mouse in another way.
+        private void buttonHold_MouseCaptureChanged(object? sender, EventArgs e)
+        {
+            if (_isHoldScaling && sender is Control { Capture: false })
+            {
+                _isHoldScaling = false;
+                _controllerScaler.ScaleGrowUp(0f);
+            }
         }
 
         private void buttonLiteScaler_Click(object sender, EventArgs e)
@@ -654,6 +822,7 @@ namespace VRCScalerOSC_Windows
             {
                 comboBoxIsMultiplier.SelectedIndex = 0;
             }
+            UpdateScaleButtonUnit();
         }
 
         private void toolStripMenuItemHeightRange_Click(object sender, EventArgs e)

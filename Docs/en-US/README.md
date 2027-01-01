@@ -24,7 +24,7 @@ VRC Scaler OSC is a utility application for changing avatar height in VRChat by 
 
 PC Mode:
 1. Run VRCScalerOSC_Windows.exe.
-2. Confirm that the current height appears after the height display at the bottom of the window.
+2. Confirm that the avatar's current height appears under Current Height at the top of the window.
 3. Select or input the desired Avatar height to scale.
 4. Click the [Scaling Now] button.
 
@@ -68,43 +68,45 @@ Most of this section focuses on the desktop (Windows) version. For the command-l
 
 ### **2.1 Window Settings**
 
-The interface language will automatically follow the computer's operating system language. If the system is not set to Chinese, Japanese, or Korean, English will be the default. To manually switch, click the [Lang.] button and select a language.
+The interface language will automatically follow the computer's operating system language. If the system is not set to Chinese, Japanese, or Korean, English will be the default. To manually switch, click the button with the "文A" icon in the upper right of the window and select a language.
 
 ![](image/img2.1.1.png)
 
-If your desktop resolution is high and the display scale is 100%, causing the window to appear too small, click the [Size] button to resize it, up to 4 times magnification (2 times length and width).
+If your desktop resolution is high and the display scale is 100%, causing the window to appear too small, click the [Window size] button to resize it, up to 4 times magnification (2 times length and width).
 
 ![](image/img2.1.2.png)
 
-Clicking [Compact Mode] replaces the original window with a fixed height value control panel, allowing users to change height more directly through buttons for different height values. See section 2.8 for details.
+The window colors automatically follow the light or dark mode of the operating system. To switch manually, click the button to the left of the "文A" icon. Its icon shows the mode it will switch to: the moon for dark, the sun for light. A manual choice is not saved; the window follows the system again after the application restarts or when the system color mode changes.
+
+Clicking [Lite mode] replaces the original window with a fixed height value control panel, allowing users to change height more directly through buttons for different height values. See section 2.8 for details.
 
 ### **2.2 Height Adjustment**
 
-Enter the height directly in [Avatar Height] in the upper left, then press [Scaling Now] to change the height. Click [▼] to open the default height menu and quickly select a height. To scale by multiplier instead, click [m] and switch to [x]. Click [Reset Height] to immediately restore the avatar's default height from upload.
+Enter the height directly in [Avatar EyeHeight] in the upper left, then press [Scaling Now] to change the height. Click [▼] to open the default height menu and quickly select a height. To scale by multiplier instead, click [m] and switch to [x]. Click [Reset Height] to immediately restore the avatar's default height from upload.
 
 ![](image/img2.2.1.png)
 
-The unit in [Avatar Height] can be selected as [m] or [x]. Selecting [x] means the input value is a multiple of the avatar's default height. If you want to calculate based on the current height, input a percentage number and add the % symbol at the end, then press [Enter]. The input will automatically convert based on the current height percentage. If the input begins with + or - symbols, the conversion result will be added to the current height.
+The unit in [Avatar EyeHeight] can be selected as [m] or [x]. Selecting [x] means the input value is a multiple of the avatar's default height. If you want to calculate based on the current height, input a percentage number and add the % symbol at the end, then press [Enter]. The input will automatically convert based on the current height percentage. If the input begins with + or - symbols, the conversion result will be added to the current height.
 
-The [Avatar Height] field also has automatic feet and inches conversion, convenient for users accustomed to imperial units. When the input value contains a string with " or ' symbols, such as 5'3", it will be treated as imperial unit input and automatically convert to the corresponding meter value, with the unit automatically switching to [m].
+The [Avatar EyeHeight] field also has automatic feet and inches conversion, convenient for users accustomed to imperial units. When the input value contains a string with " or ' symbols, such as 5'3", it will be treated as imperial unit input and automatically convert to the corresponding meter value, with the unit automatically switching to [m].
 
 ### **2.3 Scaling Range**
 
-The scaling range is used to limit the maximum and minimum values of height changes made by VRC Scaler OSC. This function does not affect VRChat's built-in character scaling, world scaling, or other height adjustment tools. Click the gear icon in the upper right corner of the character height block to open the scaling range settings menu. There are several options:
+The scaling range is used to limit the maximum and minimum values of height changes made by VRC Scaler OSC. This function does not affect VRChat's built-in character scaling, world scaling, or other height adjustment tools. Click the gear icon in the upper right corner of the [Avatar EyeHeight] block to open the scaling range settings menu. There are several options:
 
-* Avatar Default (0.2 ~ 5 meters): Same as the scaling range in VRChat
-* World Default (0.1 ~ 100 meters): Past height range allowed for worlds in VRChat
-* Safe Default (0.05 ~ 3000 meters): Recommended range for VR players to see the circular menu in hand
-* VRChat Limit (0.01 ~ 10000 meters): Current maximum range allowed for height changes in VRChat
-* User Profile: Values set in the user profile; defaults to maximum range if not specifically set
-* Set Upper Limit to Selected Value: Set the input character height as the upper limit, value must be 1 meter or more
-* Set Lower Limit to Selected Value: Set the input character height as the lower limit, value must be 1 meter or less
+* Avatar default (0.2 ~ 5m): Same as the scaling range in VRChat
+* World default (0.1 ~ 100m): Past height range allowed for worlds in VRChat
+* Safe default (0.05 ~ 3000m): Recommended range for VR players to see the circular menu in hand
+* VRChat limit (0.01 ~ 10000m): Current maximum range allowed for height changes in VRChat
+* Custom settings file: Values set in the user profile; defaults to maximum range if not specifically set
+* Set max to selected value: Set the height entered in [Avatar EyeHeight] as the upper limit, value must be 1 meter or more
+* Set min to selected value: Set the height entered in [Avatar EyeHeight] as the lower limit, value must be 1 meter or less
 
 ![](image/img2.3.1.png)
 
-### **2.4 Scaling Speed and Time**
+### **2.4 Scaling Rate and Time**
 
-Modifying scaling speed or time provides different smooth scaling effects. When [Fixed rate] is checked, the multiple changed per second remains constant, and the required scaling time increases with the difference between target and current height. Unchecking [Fixed rate] switches to fixed scaling time mode, where scaling speed increases with the difference between target and current height.
+Modifying scaling rate or time provides different smooth scaling effects. When [Fixed rate] is checked, the multiple changed per second remains constant, and the required scaling time increases with the difference between target and current height. Unchecking [Fixed rate] switches to fixed scaling time mode, where scaling rate increases with the difference between target and current height.
 
 If you don't want smooth scaling and want the height to change immediately when pressing [Scaling Now], you can set the scaling rate to 10000 or the scaling time to 0.
 
@@ -122,7 +124,7 @@ In [World-Scaling], bringing both hands closer shrinks the world making you larg
 ![](image/img2.5.1.png)
 ![](image/img2.5.2.png)
 
-If you check [Double-tap Mute Button to set gesture], you can toggle the gesture scaling button combination by first pressing the scaling button on both hand controllers, then double-clicking the mute button. To disable gesture scaling, you can double-click the mute button without pressing any other buttons.
+If you check [Double-tap Mute to set gestures], you can toggle the gesture scaling button combination by first pressing the scaling button on both hand controllers, then double-clicking the mute button. To disable gesture scaling, you can double-click the mute button without pressing any other buttons.
 
 ![](image/img2.5.3.png)
 
@@ -176,6 +178,8 @@ VRC Scaler OSC application can adjust default values and list values through use
 
 ![](image/img2.7.1.png)
 
+Numbers in the settings file always use a period (`.`) as the decimal separator, for example `0.01`, regardless of the language or region of the operating system. Do not use a comma (`,`).
+
 Configurable items are explained below:
 
 | Item | Default Value | Description |
@@ -190,19 +194,19 @@ Configurable items are explained below:
 | OSC_IP | 127.0.0.1 | OSC sending target IP |
 | OSC_SendPort | 9000 | OSC sending port |
 | OSC_ReceivePort | 0 | OSC receiving port; 0 means randomly select from 9010 to 9100 |
-| DefaultTargetEyeHeight | 10 | Default value for character height input field |
+| DefaultTargetEyeHeight | 10 | Default value for the Avatar EyeHeight input field |
 | DefaultScalingTime | 3 | Default scaling time (seconds) |
 | DefaultScalingRate | 2 | Default scaling rate (multiples/second) |
 | UseFixedRate | Y | Enable fixed rate scaling (Y/N) |
 | UseAutoAbort | Y | Enable auto-abort (Y/N) |
-| TargetEyeHeightSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000 | List values in character height dropdown menu separated by \| symbol |
+| TargetEyeHeightSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000 | List values in Avatar EyeHeight dropdown menu separated by \| symbol |
 | ScalingTimeSelectItems | 0\|1\|2\|3\|5\|<br>10\|15\|30\|60\|120\|<br>300\|600\|900\|1800\|3600\|<br>7200\|10800\|14400\|18000\|21600\|<br>25600\|28800 | List values in scaling time dropdown menu separated by \| symbol |
 | ScalingRateSelectItems | 1.1\|1.2\|1.3\|1.5\|2\|<br>5\|10\|20\|50\|100\|<br>200\|500\|1000\|2000\|<br>5000\|10000 | List values in scaling rate dropdown menu separated by \| symbol |
-| ScalerMenuSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000\|<br>0.5\|0.25\|0.1\|0.05\|<br>-0.05\|-0.1\|-0.25\|-0.5 | Height button values in compact mode separated by \| symbol. The size menu in RSSAdj v2 also shares these list values |
+| ScalerMenuSelectItems | 0.01\|0.05\|0.1\|0.5\|1\|<br>1.5\|2\|3\|5\|10\|<br>15\|20\|30\|50\|100\|<br>150\|200\|300\|500\|1000\|<br>1500\|2000\|3000\|5000\|10000\|<br>0.5\|0.25\|0.1\|0.05\|<br>-0.05\|-0.1\|-0.25\|-0.5 | Height button values in Lite mode separated by \| symbol. The size menu in RSSAdj v2 also shares these list values |
 
-### **2.8 Compact Mode**
+### **2.8 Lite Mode**
 
-This is a simplified version of the control screen where clicking 33 size buttons on screen can change avatar height. Default smooth scaling rate is 2 multiples per second. Check [Instant] to disable smooth scaling. Button values default to meters; check [Meters→Multiplier] to convert units from meters to multiples of the avatar's default height. Buttons ending with % function to increase or decrease the current height by a fixed percentage. Click [Stop] to immediately interrupt smooth scaling. Click [Reset] to return directly to the avatar's default height from upload. Click [Back] to go back to the normal version control screen.
+This is a simplified version of the control screen where clicking 33 size buttons on screen can change avatar height. Default smooth scaling rate is 2 multiples per second. Check [Instant] to disable smooth scaling. Button values default to meters; check [Multiplier] to convert units from meters to multiples of the avatar's default height. The m after a button value means meters, and x means multiples. Buttons ending with % function to increase or decrease the current height by a fixed percentage. Hold down [▲ Grow] or [▼ Shrink] with the left mouse button to keep growing or shrinking, and release it to stop; [Instant] does not affect these buttons. Click [Stop] to immediately interrupt smooth scaling. Click [Reset] to return directly to the avatar's default height from upload. Click [Back] to go back to the normal version control screen.
 
 ![](image/img2.8.1.png)
 
@@ -230,12 +234,12 @@ The command-line version includes most of the desktop version's features, with t
 * **h[number][unit]:** Immediately scale to specified [number] height. [unit] can input [m], [x], [p], representing meters, multiples, percentage increase/decrease based on current avatar height respectively.
 * **s[number][unit]:** Smooth scale to specified [number] height. [unit] is same as above.
 * **g[number]:** Gesture scaling control. [number] can input 0 to 9, corresponding to: 0: disable gesture scaling, 1: LT+RT, 2: LG+RG, 3: LT+RG, 4: LG+RT, 5: LT+LG+RT+RG, 6: LT+LG+RT, 7: LT+LG+RG, 8: LT+RT+RG, 9: LG+RT+RG
-* **ws:** Toggle [World Scaling Mode] on or off
-* **dm:** Toggle [Double-click Mute Button to Switch Scaling Gesture] on or off
+* **ws:** Toggle [World-Scaling] on or off
+* **dm:** Toggle [Double-tap Mute to set gestures] on or off
 
 ![](image/img2.9.1.png)
 
-**Compact Mode Scaling Commands**:
+**Lite Mode Scaling Commands**:
 
 * **q[number]:** Immediately scale to height value represented by specified number
 * **w[number]:** Smooth scale to height value represented by specified number
@@ -251,8 +255,8 @@ The command-line version includes most of the desktop version's features, with t
 * **port r [number]:** Configure OSC receiving packet port, default random value between 9010 and 9100. Enter 0 to return to a random port
 * **t[number]:** Configure scaling time in seconds and disable fixed rate scaling
 * **r[number]:** Configure scaling rate in multiples/second and enable fixed rate scaling
-* **f:** Toggle [Fixed Rate Scaling] on or off
-* **a:** Toggle [Auto-Abort] on or off
+* **f:** Toggle [Fixed rate] on or off
+* **a:** Toggle [Auto-abort] on or off
 * **m[number]:** Configure maximum scaling height
 * **n[number]:** Configure minimum scaling height
 
@@ -342,8 +346,8 @@ Parameter names in the table omit the path prefix (/avatar/parameters/VRCScaleOS
 | /ShrinkDown | f | W | Gradually shrink at input rate to height lower limit |
 |  |  |  | Rate of gradual enlargement/shrinkage. Input value must be greater than 0.2 to activate scaling. Actual rate value is between 1.5 to 2 multiples/second |
 | /Gesture/Mode | i | RW | Get or set gesture scaling mode |
-| /Gesture/WorldScaling | T/F | RW | Get or set whether world scaling mode is enabled |
-| /Gesture/DoubleMuteSetGesture | T/F | RW | Get or set whether double-click mute button to switch scaling gesture is enabled |
+| /Gesture/WorldScaling | T/F | RW | Get or set whether [World-Scaling] is enabled |
+| /Gesture/DoubleMuteSetGesture | T/F | RW | Get or set whether [Double-tap Mute to set gestures] is enabled |
 | /DefaultValue{n}/Value | f | R | Get value at preset menu position {n} |
 | /DefaultValue{n}/SetValue | T/F | RW | Get set status of value at preset menu position {n}. Set to T to copy current height as temporary height, set to F to delete temporary height (see section 3.2) |
 | /DefaultValue{n}/Scaling | T | W | Immediately scale using value at preset menu position {n} |
@@ -368,7 +372,7 @@ For example, using gesture scaling mode '/Gesture/Mode' can create a toggle swit
 
 ## **3.2 Size Menu Sync Feature**
 
-One of VRC Scaler OSC's features is allowing users to customize the scaling menu values in compact mode. The /DefaultValue{n} series parameters mentioned in the previous section implement this feature by syncing to the size list in avatar plugins. Besides menu sync, users can also store height values through menus in VRChat for later use when needed.
+One of VRC Scaler OSC's features is allowing users to customize the scaling menu values in Lite mode. The /DefaultValue{n} series parameters mentioned in the previous section implement this feature by syncing to the size list in avatar plugins. Besides menu sync, users can also store height values through menus in VRChat for later use when needed.
 
 Current position allocation is as follows:
 
@@ -416,6 +420,8 @@ Currently supported camera parameters are as follows:
 This software uses the MIT License. You may freely obtain unrestricted usage rights to the software, including use, copying, modification, merging, publication, distribution, sublicensing, and/or selling the software and copies thereof, and granting equivalent rights to recipients. However, you must retain the above copyright notice and credit the original author in all copies.
 
 ### **4.2 Disclaimer and Warranty Limitation**
+
+This is an unofficial tool. It is not affiliated with, sponsored by or endorsed by VRChat Inc. VRChat is a trademark of VRChat Inc.
 
 This software is provided "as-is." The author will make best efforts to fix issues but does not guarantee the tool will work permanently with VRChat. You must understand and agree that the height scaling and other functions of this software may become invalid due to future VRChat updates.
 

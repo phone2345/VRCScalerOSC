@@ -5,11 +5,19 @@
   <string name="waiting">Čekání na VRChat (port pro příjem %1$s)</string>
   <string name="ready">Připojeno k VRChatu</string>
   <string name="ready_tracking">Připojeno k VRChatu, přijímají se pozice ovladačů</string>
+  <string name="no_data">VRChat neposílá žádná data. Úplně ho ukončete a znovu spusťte.</string>
+  <string name="hint_osc">Pokud je OSC ve VRChatu vypnuté, zapněte ho v Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Pro změnu velikosti gesty zapněte v nastavení VRChatu „Allow Sending Head and Wrist VR Tracking OSC Data“</string>
   <string name="failed">OSC se nepodařilo spustit: %1$s</string>
-  <string name="stop">Zastavit</string>
   <string name="connection">IP: %1$s\nPort pro odesílání: %2$s\nPort pro příjem: %3$s</string>
   <string name="auto_close">Automaticky ukončit po ukončení VRChatu</string>
   <string name="sound">Přehrát zvuk při připojení a automatickém ukončení</string>
+  <string name="height_min">Dolní limit výšky (m)</string>
+  <string name="height_max">Horní limit výšky (m)</string>
+  <string name="height_apply">Použít</string>
+  <string name="height_applied">Limity výšky byly použity</string>
+  <string name="height_invalid">Zadejte číslo od %1$s do %2$s</string>
+  <string name="height_reset">Obnovit výchozí výšku</string>
   <string name="close">Ukončit</string>
   <string name="keep_running">Spustit na pozadí</string>
 </resources>

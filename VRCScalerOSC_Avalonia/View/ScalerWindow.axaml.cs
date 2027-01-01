@@ -1,12 +1,15 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Net;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using VRCScalerOSC.Controller;
 using VRCScalerOSC.Localization;
@@ -31,6 +34,9 @@ namespace VRCScalerOSC_Avalonia.View
         private double _sizeFactor = 1;
         // True while controls are being updated from the view model, so that they do not write back.
         private bool _syncing;
+        private bool _isLiteMode;
+        private bool _isHoldScaling;
+        private PlatformThemeVariant _systemTheme;
 
         private enum HeightRange { None, Avatar, World, Advanced, Limit, UserSettings }
 
@@ -49,6 +55,7 @@ namespace VRCScalerOSC_Avalonia.View
             CreateValueButtons();
             SetLanguage(AppEnvironment.DetectLanguage());
             AttachHandlers();
+            AttachTheme();
             Opened += OnOpened;
             Closed += (_, _) => _controller.OSCStop();
         }
@@ -111,8 +118,7 @@ namespace VRCScalerOSC_Avalonia.View
             ]);
             ButtonSize.Click += (_, _) => ShowMenu(ButtonSize,
                 [.. SizeFactors.Select((factor, i) => MenuEntry($"{i + 1}x", () => SetWindowSize(factor)))]);
-            ButtonLite.Click += (_, _) => SetLiteMode(true);
-            ButtonStd.Click += (_, _) => SetLiteMode(false);
+            ButtonLite.Click += (_, _) => SetLiteMode(!_isLiteMode);
 
             // OSC
             TextIP.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty && !_syncing) _viewModel.IP = TextIP.Text ?? ""; };
@@ -128,6 +134,14 @@ namespace VRCScalerOSC_Avalonia.View
 
             // Lite mode
             OnToggle(CheckMultiplier, _controller.SetIsMultiplier);
+            foreach (Button button in new[] { ButtonGrow, ButtonShrink })
+            {
+                // Buttons mark the press as handled, so take it before them.
+                button.AddHandler(PointerPressedEvent, OnHoldPressed, RoutingStrategies.Tunnel);
+                button.AddHandler(PointerReleasedEvent, (_, _) => EndHoldScaling(), RoutingStrategies.Tunnel);
+                button.PointerCaptureLost += (_, _) => EndHoldScaling();
+            }
+            Deactivated += (_, _) => EndHoldScaling();
             ButtonStopLite.Click += OnStopScaling;
             ButtonResetLite.Click += OnResetHeight;
         }
@@ -149,7 +163,11 @@ namespace VRCScalerOSC_Avalonia.View
                 if (Is(nameof(_viewModel.SendPort))) TextSendPort.Text = _viewModel.SendPort;
                 if (Is(nameof(_viewModel.ReceivePort))) TextReceivePort.Text = _viewModel.ReceivePort;
                 if (Is(nameof(_viewModel.RandomReceiverPort))) CheckRandomPort.IsChecked = _viewModel.RandomReceiverPort;
-                if (Is(nameof(_viewModel.IsOSCRunning))) ButtonOscToggle.Content = _viewModel.IsOSCRunning ? _loc.OSCStop : _loc.OSCStart;
+                if (Is(nameof(_viewModel.IsOSCRunning)))
+                {
+                    ButtonOscToggle.Content = _viewModel.IsOSCRunning ? _loc.OSCStop : _loc.OSCStart;
+                    ButtonOscToggle.Classes.Set("danger", _viewModel.IsOSCRunning);
+                }
 
                 // Do not overwrite what the user is typing.
                 if (Is(nameof(_viewModel.TargetEyeHeight)) && !TextHeight.IsFocused) TextHeight.Text = _viewModel.TargetEyeHeight.ToString("0.##");
@@ -162,13 +180,14 @@ namespace VRCScalerOSC_Avalonia.View
                     CheckFixedRate.IsChecked = _viewModel.FixedRate;
                     TextRate.IsVisible = _viewModel.FixedRate;
                     TextTime.IsVisible = !_viewModel.FixedRate;
-                    GroupSpeed.Header = _viewModel.FixedRate ? _loc.GroupBoxScalingRate : _loc.GroupBoxScalingTime;
+                    TitleSpeed.Text = _viewModel.FixedRate ? _loc.GroupBoxScalingRate : _loc.GroupBoxScalingTime;
                     LabelSpeedUnit.Text = _viewModel.FixedRate ? _loc.LabelRate : _loc.LabelSec;
                 }
                 if (Is(nameof(_viewModel.IsMultiplier)))
                 {
                     ComboUnit.SelectedIndex = _viewModel.IsMultiplier ? 1 : 0;
                     CheckMultiplier.IsChecked = _viewModel.IsMultiplier;
+                    UpdateValueButtons();
                 }
 
                 if (Is(nameof(_viewModel.GestureMode))) ComboGesture.SelectedIndex = _viewModel.GestureMode;
@@ -196,6 +215,7 @@ namespace VRCScalerOSC_Avalonia.View
                 }
                 if (Is(nameof(_viewModel.ShowGetWristInfoFailedLabel))) LabelWristFailed.IsVisible = _viewModel.ShowGetWristInfoFailedLabel;
                 if (Is(nameof(_viewModel.ScalerUnUsable))) LabelScalingDisabled.IsVisible = _viewModel.ScalerUnUsable;
+                if (Is(nameof(_viewModel.ShowCheckVRChatOSCLabel))) LabelCheckOSC.IsVisible = _viewModel.ShowCheckVRChatOSCLabel;
             }
             finally
             {
@@ -206,7 +226,7 @@ namespace VRCScalerOSC_Avalonia.View
         private string FormatHeight(float value)
         {
             if (!_viewModel.IsInitialized) return _loc.WaitLoading;
-            return value.ToString(value >= 100f ? "0" : value >= 10f ? "0.0" : "0.00");
+            return value.ToString(value >= 100f ? "0m" : value >= 10f ? "0.0m" : "0.00m");
         }
 
         private string FormatProgress()
@@ -228,29 +248,29 @@ namespace VRCScalerOSC_Avalonia.View
         {
             _loc = AppEnvironment.CreateLocalization(id);
 
-            GroupHeight.Header = _loc.GroupBoxHeight;
+            TitleHeight.Text = _loc.GroupBoxHeight;
             ButtonResetHeight.Content = _loc.ButtonResetHeight;
             CheckFixedRate.Content = _loc.CheckBoxFixedRate;
             CheckAutoAbort.Content = _loc.CheckBoxAutoAbort;
             ButtonScale.Content = _loc.ButtonChangeScale;
             ButtonStop.Content = _loc.ButtonStop;
-            GroupGesture.Header = _loc.GroupBoxGesture;
+            TitleGesture.Text = _loc.GroupBoxGesture;
             CheckWorldScaling.Content = _loc.CheckBoxWorldScaling;
             CheckDoubleMute.Content = _loc.CheckBoxGestureMuteDoubleClickMode;
-            GroupForm.Header = _loc.GroupBoxSetting;
-            ButtonLanguage.Content = _loc.ButtonLanguage;
+            Avalonia.Automation.AutomationProperties.SetName(ButtonLanguage, _loc.ButtonLanguage);
             ButtonSize.Content = _loc.ButtonFormSize;
-            ButtonLite.Content = _loc.ButtonLite;
-            GroupOsc.Header = _loc.GroupBoxOSCConfig;
+            UpdateModeButton();
+            TitleOsc.Text = _loc.GroupBoxOSCConfig;
             LabelIP.Text = _loc.LabelOSCIP;
             LabelSendPort.Text = _loc.LabelOSCSendPort;
             LabelReceivePort.Text = _loc.LabelOSCReceivePort;
             CheckRandomPort.Content = _loc.CheckBoxOSCRandomReceiverPort;
             ButtonOscSetup.Content = _loc.ButtonOSCSetup;
-            GroupCustom.Header = _loc.GroupBoxCustom;
+            TitleCustom.Text = _loc.GroupBoxCustom;
             ButtonImport.Content = _loc.ButtonCustomImport;
             ButtonExport.Content = _loc.ButtonCustomExport;
-            ButtonStd.Content = _loc.ButtonStd;
+            ButtonGrow.Content = "▲ " + _loc.ButtonGrow;
+            ButtonShrink.Content = "▼ " + _loc.ButtonShrink;
             CheckInstant.Content = _loc.CheckBoxInstant;
             CheckMultiplier.Content = _loc.CheckBoxIsMultiplier;
             ButtonStopLite.Content = _loc.ButtonStop;
@@ -260,6 +280,7 @@ namespace VRCScalerOSC_Avalonia.View
             LabelFactor.Text = _loc.LabelSF;
             LabelWristFailed.Text = _loc.LabelGetWristInfoFailed;
             LabelScalingDisabled.Text = _loc.LabelAvatarScalingDisabled;
+            LabelCheckOSC.Text = _loc.LabelCheckVRChatOSC;
 
             _syncing = true;
             ComboUnit.ItemsSource = new[] { _loc.LabelMeters, _loc.LabelMultiplier };
@@ -387,6 +408,26 @@ namespace VRCScalerOSC_Avalonia.View
 
         private void OnResetHeight(object? sender, RoutedEventArgs e) => _controller.StartScalingByTime();
 
+        private void OnHoldPressed(object? sender, PointerPressedEventArgs e)
+        {
+            if (_isHoldScaling || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+            bool grow = sender == ButtonGrow;
+            // Beyond the height range the limit is on the other side, and scaling would go the wrong way.
+            if (grow ? _viewModel.CurrentEyeHeight >= _viewModel.MaxEyeHeight : _viewModel.CurrentEyeHeight <= _viewModel.MinEyeHeight) return;
+
+            _isHoldScaling = true;
+            _controller.StopScaling();
+            if (grow) _controller.ScaleGrowUp(1f);
+            else _controller.ScaleShrinkDown(1f);
+        }
+
+        private void EndHoldScaling()
+        {
+            if (!_isHoldScaling) return;
+            _isHoldScaling = false;
+            _controller.ScaleGrowUp(0f);
+        }
+
         private void CreateValueButtons()
         {
             for (int i = 0; i < AbsoluteButtonCount + PercentButtonCount; i++)
@@ -398,11 +439,12 @@ namespace VRCScalerOSC_Avalonia.View
                 {
                     // Smallest values in the bottom row, as on Windows.
                     Grid.SetRow(button, 4 - i / 5);
-                    Grid.SetColumn(button, 1 + i % 5);
-                    PanelLite.Children.Add(button);
+                    Grid.SetColumn(button, i % 5);
+                    PanelValues.Children.Add(button);
                 }
                 else
                 {
+                    Grid.SetRow(button, i - AbsoluteButtonCount);
                     PanelPercent.Children.Add(button);
                 }
                 _valueButtons.Add(button);
@@ -416,7 +458,7 @@ namespace VRCScalerOSC_Avalonia.View
             {
                 float value = _setting.MenuScaleValueList[i];
                 _valueButtons[i].Content = i < AbsoluteButtonCount
-                    ? value.ToString("0.##")
+                    ? value.ToString("0.##") + (_viewModel.IsMultiplier ? "x" : "m")
                     : (value * 100).ToString("+0.##;-0.##;0") + "%";
             }
         }
@@ -442,8 +484,45 @@ namespace VRCScalerOSC_Avalonia.View
 
         private void SetLiteMode(bool lite)
         {
+            _isLiteMode = lite;
+            UpdateModeButton();
             PanelLite.IsVisible = lite;
             PanelStd.IsVisible = !lite;
+        }
+
+        private void UpdateModeButton() => ButtonLite.Content = _isLiteMode ? _loc.ButtonStd : _loc.ButtonLite;
+
+        private void AttachTheme()
+        {
+            ButtonTheme.Click += (_, _) => SetTheme(ActualThemeVariant == ThemeVariant.Dark ? ThemeVariant.Light : ThemeVariant.Dark);
+            ActualThemeVariantChanged += (_, _) => UpdateThemeIcon();
+            UpdateThemeIcon();
+
+            if (Application.Current?.PlatformSettings is IPlatformSettings settings)
+            {
+                _systemTheme = settings.GetColorValues().ThemeVariant;
+                settings.ColorValuesChanged += OnSystemColorsChanged;
+                Closed += (_, _) => settings.ColorValuesChanged -= OnSystemColorsChanged;
+            }
+        }
+
+        // The colours follow the system until the button is used, and again after the next change of the system.
+        private void OnSystemColorsChanged(object? sender, PlatformColorValues colors)
+        {
+            if (colors.ThemeVariant == _systemTheme) return;
+            _systemTheme = colors.ThemeVariant;
+            SetTheme(ThemeVariant.Default);
+        }
+
+        private static void SetTheme(ThemeVariant theme)
+        {
+            if (Application.Current is Application app) app.RequestedThemeVariant = theme;
+        }
+
+        private void UpdateThemeIcon()
+        {
+            IconSun.IsVisible = ActualThemeVariant == ThemeVariant.Dark;
+            IconMoon.IsVisible = !IconSun.IsVisible;
         }
 
         private void SetWindowSize(double factor)
@@ -509,7 +588,7 @@ namespace VRCScalerOSC_Avalonia.View
             LabelError.Text = message;
             LabelError.IsVisible = message != null;
             ToolTip.SetTip(LabelError, message);
-            PanelStatus.IsVisible = message == null;
+            PanelWarning.IsVisible = message == null;
             if (message != null)
             {
                 DispatcherTimer.RunOnce(() => { if (LabelError.Text == message) ShowError(null); }, TimeSpan.FromSeconds(15));

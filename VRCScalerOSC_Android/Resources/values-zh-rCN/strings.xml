@@ -5,11 +5,19 @@
   <string name="waiting">等待 VRChat（接收 port %1$s）</string>
   <string name="ready">已连接 VRChat</string>
   <string name="ready_tracking">已连接 VRChat，已收到控制器坐标</string>
+  <string name="no_data">收不到 VRChat 的数据，请完全关闭 VRChat 后重新打开</string>
+  <string name="hint_osc">若 VRChat 尚未开启 OSC，请在 Action Menu 中开启：Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">要使用手势缩放，请在 VRChat 设置中开启“通过OSC共享头显和手柄信息”（Allow Sending Head and Wrist VR Tracking OSC Data）</string>
   <string name="failed">OSC 无法启动：%1$s</string>
-  <string name="stop">停止</string>
   <string name="connection">IP：%1$s\n发送 port：%2$s\n接收 port：%3$s</string>
   <string name="auto_close">VRChat 关闭时自动关闭</string>
   <string name="sound">连接与自动关闭时播放提示音</string>
+  <string name="height_min">身高下限（米）</string>
+  <string name="height_max">身高上限（米）</string>
+  <string name="height_apply">应用</string>
+  <string name="height_applied">已应用身高上限与下限</string>
+  <string name="height_invalid">请输入 %1$s 到 %2$s 之间的数字</string>
+  <string name="height_reset">回到预设身高</string>
   <string name="close">关闭程序</string>
   <string name="keep_running">在后台运行</string>
 </resources>

@@ -5,11 +5,19 @@
   <string name="waiting">Wachten op VRChat (ontvangstpoort %1$s)</string>
   <string name="ready">Verbonden met VRChat</string>
   <string name="ready_tracking">Verbonden met VRChat, controllerposities worden ontvangen</string>
+  <string name="no_data">VRChat verzendt geen gegevens. Sluit VRChat volledig af en start het opnieuw.</string>
+  <string name="hint_osc">Staat OSC uit in VRChat, zet het dan aan in het Action Menu: Options &gt; OSC &gt; Enabled</string>
+  <string name="hint_tracking">Zet voor schalen met gebaren \"Allow Sending Head and Wrist VR Tracking OSC Data\" aan in de instellingen van VRChat</string>
   <string name="failed">OSC kan niet worden gestart: %1$s</string>
-  <string name="stop">Stoppen</string>
   <string name="connection">IP: %1$s\nVerzendpoort: %2$s\nOntvangstpoort: %3$s</string>
   <string name="auto_close">Automatisch sluiten wanneer VRChat wordt gesloten</string>
   <string name="sound">Geluid afspelen bij verbinden en automatisch sluiten</string>
+  <string name="height_min">Ondergrens lengte (m)</string>
+  <string name="height_max">Bovengrens lengte (m)</string>
+  <string name="height_apply">Toepassen</string>
+  <string name="height_applied">Lengtegrenzen toegepast</string>
+  <string name="height_invalid">Voer een getal in van %1$s tot %2$s</string>
+  <string name="height_reset">Standaardlengte herstellen</string>
   <string name="close">Sluiten</string>
   <string name="keep_running">Op de achtergrond uitvoeren</string>
 </resources>
