@@ -107,7 +107,7 @@ dotnet build VRCScalerOSC_Android/VRCScalerOSC_Android.csproj -c Release
 
 ## リリース
 
-`v*.*.*` タグをプッシュすると、GitHub Actions が APK をビルドして署名し、Releases に追加します。タグはプロジェクト ファイルの
+`v*.*.*` タグをプッシュすると、GitHub Actions が APK をビルドして署名し、Releases の下書きに追加します。確認後に手動で公開します。タグはプロジェクト ファイルの
 `ApplicationDisplayVersion` と一致している必要があります。また、ヘッドセットに更新として認識させるため、リリースのたびに `ApplicationVersion` も上げてください。
 
 署名には repository secrets（Settings → Secrets and variables → Actions）を使用します。設定されていない場合、リリースは停止します：

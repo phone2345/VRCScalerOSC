@@ -107,7 +107,7 @@ dotnet build VRCScalerOSC_Android/VRCScalerOSC_Android.csproj -c Release
 
 ## 發佈
 
-推送 `v*.*.*` 標籤後，GitHub Actions 會建置、簽署 APK 並放到 Releases。標籤必須與專案檔的
+推送 `v*.*.*` 標籤後，GitHub Actions 會建置、簽署 APK 並放到 Releases 的草稿，確認後再手動發佈。標籤必須與專案檔的
 `ApplicationDisplayVersion` 相同，每次發佈也要提高 `ApplicationVersion`，頭盔才會視為更新。
 
 簽署使用 repository secrets（Settings → Secrets and variables → Actions），缺少時會停止發佈：

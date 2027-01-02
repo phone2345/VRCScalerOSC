@@ -107,7 +107,7 @@ dotnet build VRCScalerOSC_Android/VRCScalerOSC_Android.csproj -c Release
 
 ## 배포
 
-`v*.*.*` 태그를 푸시하면 GitHub Actions가 APK를 빌드하고 서명하여 Releases에 추가합니다. 태그는 프로젝트 파일의
+`v*.*.*` 태그를 푸시하면 GitHub Actions가 APK를 빌드하고 서명하여 Releases 초안에 추가합니다. 확인한 뒤 직접 게시합니다. 태그는 프로젝트 파일의
 `ApplicationDisplayVersion`과 같아야 하며, 헤드셋이 업데이트로 인식하도록 배포할 때마다 `ApplicationVersion`도 올려야 합니다.
 
 서명에는 repository secrets(Settings → Secrets and variables → Actions)를 사용하며, 설정되어 있지 않으면 배포가 중지됩니다:

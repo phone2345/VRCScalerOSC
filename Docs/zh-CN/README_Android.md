@@ -107,7 +107,7 @@ dotnet build VRCScalerOSC_Android/VRCScalerOSC_Android.csproj -c Release
 
 ## 发布
 
-推送 `v*.*.*` 标签后，GitHub Actions 会构建、签名 APK 并放到 Releases。标签必须与项目文件的
+推送 `v*.*.*` 标签后，GitHub Actions 会构建、签名 APK 并放到 Releases 的草稿，确认后再手动发布。标签必须与项目文件的
 `ApplicationDisplayVersion` 相同，每次发布也要提高 `ApplicationVersion`，头显才会视为更新。
 
 签名使用 repository secrets（Settings → Secrets and variables → Actions），缺少时会停止发布：

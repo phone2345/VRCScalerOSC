@@ -343,7 +343,8 @@ jobs:
             release-packages/VRCScalerOSC-linux-console-x64.tar.gz
             release-packages/VRCScalerOSC-linux-console-x64
             release-packages/VRCScalerOSC-android-arm64.apk
-          draft: false
+          # Check the files and add the release notes (Docs/ReleaseNotes) on GitHub, then publish it there
+          draft: true
           prerelease: false
           generate_release_notes: true
           body: |

@@ -107,7 +107,7 @@ Your own builds are signed with the debug key of your computer and do not need t
 
 ## Releasing
 
-After a `v*.*.*` tag is pushed, GitHub Actions builds and signs the APK and adds it to Releases. The tag must match
+After a `v*.*.*` tag is pushed, GitHub Actions builds and signs the APK and adds it to a draft in Releases, which is then published by hand. The tag must match
 `ApplicationDisplayVersion` in the project file. `ApplicationVersion` must also be raised for every release, otherwise the headset does not treat it as an update.
 
 Signing uses repository secrets (Settings → Secrets and variables → Actions). The release stops if they are missing:
