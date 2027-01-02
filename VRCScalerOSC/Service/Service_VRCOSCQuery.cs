@@ -4,7 +4,6 @@ using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Text.Json.Nodes;
-using VRC.OSCQuery;
 using VRCScalerOSC.Model;
 
 namespace VRCScalerOSC.Service
@@ -16,7 +15,7 @@ namespace VRCScalerOSC.Service
     /// </summary>
     public class Service_VRCOSCQuery : IDisposable
     {
-        private OSCQueryService? _service;
+        private Service_OSCQueryServer? _service;
         private Service_OSCDiscovery? _discovery;
         private readonly System.Threading.Timer _networkChangedTimer;
         private readonly bool _receiveAvatarParameters;
@@ -77,21 +76,14 @@ namespace VRCScalerOSC.Service
             _discovery = discovery;
             try
             {
-                _service = new OSCQueryServiceBuilder()
-                    .WithServiceName(serviceName)
-                    .WithUdpPort(UdpPort <= 0 ? FindPortInRange(9010, 9100) : UdpPort)
-                    .WithTcpPort(GetAvailablePort())
-                    .WithHostIP(LocalIp)
-                    .WithOscIP(LocalIp)
-                    .AddListenerForServiceType(Service_OnOscQueryServiceAdded, OSCQueryServiceProfile.ServiceType.OSCQuery)
-                    .WithDiscovery(discovery)
-                    .StartHttpServer()
-                    .Build();
-                AddEndPoint();
-                _service.AdvertiseOSCQueryService(serviceName, _service.TcpPort);
-                _service.AdvertiseOSCService(serviceName, _service.OscPort);
+                discovery.OnOscQueryServiceAdded += Service_OnOscQueryServiceAdded;
+                _service = new Service_OSCQueryServer(serviceName, LocalIp, LocalIp, UdpPort <= 0 ? FindPortInRange(9010, 9100) : UdpPort);
+                AddEndPoint(_service);
+                _service.Start();
+                discovery.Advertise(new OSCQueryServiceProfile(serviceName, LocalIp, _service.TcpPort, OSCQueryServiceProfile.ServiceType.OSCQuery));
+                discovery.Advertise(new OSCQueryServiceProfile(serviceName, LocalIp, _service.OscPort, OSCQueryServiceProfile.ServiceType.OSC));
                 discovery.Start();
-                // The library follows network changes on Windows, the Android app reports them itself.
+                // MeaMod.DNS follows network changes on Windows, the Android app reports them itself.
                 if (!OperatingSystem.IsWindows() && !OperatingSystem.IsAndroid())
                 {
                     NetworkChange.NetworkAddressChanged += NetworkChange_NetworkAddressChanged;
@@ -207,8 +199,8 @@ namespace VRCScalerOSC.Service
         }
 
         /// <summary>
-        /// The OSCQuery libraries search text with the rules of the system language. Thai ignores the "/" of a path,
-        /// which ends in an endless recursion and closes the application. The threads and timers started meanwhile keep this culture.
+        /// A precaution against text searches with the rules of the system language. Thai ignores the "/" of a path, which closed
+        /// the application with the VRChat.OSCQuery library used before. The threads and timers started meanwhile keep this culture.
         /// </summary>
         private sealed class InvariantCulture : IDisposable
         {
@@ -219,46 +211,34 @@ namespace VRCScalerOSC.Service
             public void Dispose() => CultureInfo.CurrentCulture = _culture;
         }
 
-        /// <summary>The addresses VRChat should send. The library keeps only the first type added for an address.</summary>
-        private void AddEndPoint()
+        /// <summary>The addresses VRChat should send. An address has one type only, but VRChat sends the values below "*" with every type.</summary>
+        private void AddEndPoint(Service_OSCQueryServer service)
         {
             // VRChat sends all parameters as soon as any address below /avatar is announced, so these belong together.
             if (_receiveAvatarParameters)
             {
-                _service?.AddEndpoint<string>("/avatar/change", Attributes.AccessValues.WriteOnly);
-                _service?.AddEndpoint<int>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-                _service?.AddEndpoint<bool>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-                _service?.AddEndpoint<float>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-                _service?.AddEndpoint<bool>("/avatar/eyeheightscalingallowed", Attributes.AccessValues.WriteOnly);
+                service.AddEndpoint("/avatar/change", "s", Service_OSCQueryServer.Access.WriteOnly);
+                service.AddEndpoint("/avatar/parameters/*", "i", Service_OSCQueryServer.Access.ReadWrite);
+                service.AddEndpoint("/avatar/eyeheightscalingallowed", "T", Service_OSCQueryServer.Access.WriteOnly);
             }
             if (_receiveTracking)
             {
-                _service?.AddEndpoint("/tracking/vrsystem/head/pose", "ffffff", Attributes.AccessValues.WriteOnly);
-                _service?.AddEndpoint("/tracking/vrsystem/leftwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
-                _service?.AddEndpoint("/tracking/vrsystem/rightwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+                service.AddEndpoint("/tracking/vrsystem/head/pose", "ffffff", Service_OSCQueryServer.Access.WriteOnly);
+                service.AddEndpoint("/tracking/vrsystem/leftwrist/pose", "ffffff", Service_OSCQueryServer.Access.WriteOnly);
+                service.AddEndpoint("/tracking/vrsystem/rightwrist/pose", "ffffff", Service_OSCQueryServer.Access.WriteOnly);
             }
-            _service?.AddEndpoint<bool>("/CtrlInput/LeftTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
-            _service?.AddEndpoint<bool>("/CtrlInput/LeftGripClick", Attributes.AccessValues.ReadWrite, [false]);
-            _service?.AddEndpoint<bool>("/CtrlInput/RightTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
-            _service?.AddEndpoint<bool>("/CtrlInput/RightGripClick", Attributes.AccessValues.ReadWrite, [false]);
+            service.AddEndpoint("/CtrlInput/LeftTriggerClick", "T", Service_OSCQueryServer.Access.ReadWrite, false);
+            service.AddEndpoint("/CtrlInput/LeftGripClick", "T", Service_OSCQueryServer.Access.ReadWrite, false);
+            service.AddEndpoint("/CtrlInput/RightTriggerClick", "T", Service_OSCQueryServer.Access.ReadWrite, false);
+            service.AddEndpoint("/CtrlInput/RightGripClick", "T", Service_OSCQueryServer.Access.ReadWrite, false);
             if (_receiveUserCamera)
             {
-                _service?.AddEndpoint<int>("/usercamera/*", Attributes.AccessValues.ReadWrite);
-                _service?.AddEndpoint<bool>("/usercamera/*", Attributes.AccessValues.ReadWrite);
-                _service?.AddEndpoint<float>("/usercamera/*", Attributes.AccessValues.ReadWrite);
+                service.AddEndpoint("/usercamera/*", "i", Service_OSCQueryServer.Access.ReadWrite);
             }
             if (_receiveUserCameraPose)
             {
-                _service?.AddEndpoint("/usercamera/Pose", "ffffff", Attributes.AccessValues.WriteOnly);
+                service.AddEndpoint("/usercamera/Pose", "ffffff", Service_OSCQueryServer.Access.WriteOnly);
             }
-        }
-        static int GetAvailablePort()
-        {
-            TcpListener l = new(IPAddress.Loopback, 0);
-            l.Start();
-            int port = ((IPEndPoint)l.LocalEndpoint).Port;
-            l.Stop();
-            return port;
         }
         /// <summary>Returns a random free UDP port in the range.</summary>
         public static int FindPortInRange(int startPort, int endPort)
@@ -288,7 +268,8 @@ namespace VRCScalerOSC.Service
                     continue;
                 }
             }
-            return Extensions.GetAvailableUdpPort();
+            using UdpClient anyPort = new(new IPEndPoint(IPAddress.Any, 0));
+            return ((IPEndPoint)anyPort.Client.LocalEndPoint!).Port;
         }
 
         /// <summary>Reads all current values of a VRChat over HTTP. Waits for the answer, so do not call it on the UI thread.</summary>

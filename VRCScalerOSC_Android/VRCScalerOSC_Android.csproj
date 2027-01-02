@@ -17,7 +17,7 @@
     <!-- PICO 4 and Quest are arm64 only. The APK is installed directly, so no app bundle is needed. -->
     <RuntimeIdentifier>android-arm64</RuntimeIdentifier>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
-    <!-- Not trimmed: VRChat.OSCQuery reads and writes its JSON through reflection. -->
+    <!-- Not trimmed: the app was tested on the headsets this way only. -->
     <PublishTrimmed>false</PublishTrimmed>
     <AndroidLinkMode>None</AndroidLinkMode>
     <!-- With marshal methods the untrimmed release build does not register OnCreate and closes at start. -->

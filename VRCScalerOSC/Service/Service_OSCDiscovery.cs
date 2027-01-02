@@ -2,16 +2,16 @@
 using System.Net;
 using MeaMod.DNS.Model;
 using MeaMod.DNS.Multicast;
-using VRC.OSCQuery;
 
 namespace VRCScalerOSC.Service
 {
     /// <summary>
-    /// mDNS discovery for OSCQuery. Replaces the library's MeaModDiscovery, which does not tell other
-    /// applications that a service has gone and never releases its MulticastService.
+    /// mDNS discovery for OSCQuery: announces this application and finds others, for example VRChat.
     /// </summary>
-    public sealed class Service_OSCDiscovery : IDiscovery
+    public sealed class Service_OSCDiscovery : IDisposable
     {
+        private const string OscServiceName = "_osc._udp.local";
+        private const string OscQueryServiceName = "_oscjson._tcp.local";
         private readonly MulticastService _mdns = new() { UseIpv6 = false, IgnoreDuplicateMessages = true };
         private readonly ServiceDiscovery _discovery;
         private readonly Dictionary<OSCQueryServiceProfile, ServiceProfile> _advertised = [];
@@ -56,8 +56,8 @@ namespace VRCScalerOSC.Service
         /// <summary>Asks the network for OSC and OSCQuery services. The answers arrive as events.</summary>
         public void RefreshServices()
         {
-            _mdns.SendQuery(OSCQueryService._localOscUdpServiceName);
-            _mdns.SendQuery(OSCQueryService._localOscJsonServiceName);
+            _mdns.SendQuery(OscServiceName);
+            _mdns.SendQuery(OscQueryServiceName);
         }
 
         /// <summary>Announces a service of this application.</summary>
@@ -129,7 +129,7 @@ namespace VRCScalerOSC.Service
             try
             {
                 Message message = e.Message;
-                if (!message.Answers.Any(record => record.TTL > TimeSpan.Zero && OSCQueryService.MatchedNames.Contains(record.CanonicalName)))
+                if (!message.Answers.Any(record => record.TTL > TimeSpan.Zero && record.CanonicalName is OscServiceName or OscQueryServiceName))
                 {
                     return;
                 }
@@ -153,7 +153,7 @@ namespace VRCScalerOSC.Service
         {
             string name = record.Name.Labels[0];
             string type = string.Join(".", record.Name.Labels.Skip(1));
-            if (type == OSCQueryService._localOscUdpServiceName)
+            if (type == OscServiceName)
             {
                 OSCQueryServiceProfile profile = new(name, address, record.Port, OSCQueryServiceProfile.ServiceType.OSC);
                 bool isNew;
@@ -166,7 +166,7 @@ namespace VRCScalerOSC.Service
                     OnOscServiceAdded?.Invoke(profile);
                 }
             }
-            else if (type == OSCQueryService._localOscJsonServiceName)
+            else if (type == OscQueryServiceName)
             {
                 OSCQueryServiceProfile profile = new(name, address, record.Port, OSCQueryServiceProfile.ServiceType.OSCQuery);
                 lock (_lock)
@@ -177,7 +177,7 @@ namespace VRCScalerOSC.Service
                     }
                     _oscQueryServices.Add(profile);
                 }
-                // Raised for every answer, as in the library: the controller uses it to read the avatar data again.
+                // Raised for every answer: the controller uses it to read the avatar data again.
                 OnOscQueryServiceAdded?.Invoke(profile);
             }
         }

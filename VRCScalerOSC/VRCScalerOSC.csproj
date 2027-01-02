@@ -12,7 +12,7 @@
 
   <ItemGroup>
     <PackageReference Include="System.IO.Hashing" Version="10.0.8" />
-    <PackageReference Include="VRChat.OSCQuery" Version="0.0.7" />
+    <PackageReference Include="MeaMod.DNS" Version="1.0.70" />
   </ItemGroup>
 
 </Project>

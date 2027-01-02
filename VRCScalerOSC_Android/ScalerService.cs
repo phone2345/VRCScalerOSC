@@ -66,7 +66,7 @@ namespace VRCScalerOSC_Android
         public override void OnCreate()
         {
             base.OnCreate();
-            // VRChat.OSCQuery searches its paths with the rules of the system language, and with Thai that crashes the app.
+            // A precaution against text searches with the rules of the system language: with Thai they crashed the OSCQuery library used before.
             // The texts of the window are not affected, Android chooses them.
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             NotificationManager?.CreateNotificationChannel(new NotificationChannel(ChannelId, GetString(Resource.String.app_name), NotificationImportance.Low));

@@ -2,7 +2,6 @@
 using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
-using VRC.OSCQuery;
 using VRCScalerOSC.Model;
 using VRCScalerOSC.Model.SupportAvatarTool;
 using VRCScalerOSC.Service;
