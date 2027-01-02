@@ -42,7 +42,7 @@
 | LabelGetWristInfoFailed | 控制器座標取得失敗 | 控制器座标取得失败 | Controller coords failed. | コントローラー座標取得失敗 | 컨트롤러 좌표 획득 실패. |
 | LabelAvatarScalingDisabled | 角色縮放已禁用 | 模型縮放已禁用 | Avatar Scaling Disabled. | アバタースケール無効 | 아바타 크기 변경 비활성화. |
 | LabelCheckVRChatOSC | 請確認VRChat的OSC功能是否開啟 | 请确认VRChat的OSC功能是否开启 | Check that OSC is enabled in VRChat. | VRChatのOSCが有効か確認してください | VRChat의 OSC 기능이 켜져 있는지 확인하세요. |
-| ButtonLite | 精簡模式 | 精简模式 | Lite mode | ライト | 간편 모드 |
+| ButtonLite | 精簡模式 | 精简模式 | Lite mode | 簡易モード | 간편 모드 |
 | ButtonStd | 返回 | 返回 | Back | 戻る | 뒤로가기 |
 | ButtonGrow | 放大 | 放大 | Grow | 拡大 | 확대 |
 | ButtonShrink | 縮小 | 缩小 | Shrink | 縮小 | 축소 |

@@ -44,7 +44,7 @@
                 Key.LabelGetWristInfoFailed => "コントローラー座標取得失敗",
                 Key.LabelAvatarScalingDisabled => "アバタースケール無効",
                 Key.LabelCheckVRChatOSC => "VRChatのOSCが有効か確認してください",
-                Key.ButtonLite => "ライト",
+                Key.ButtonLite => "簡易モード",
                 Key.ButtonStd => "戻る",
                 Key.ButtonGrow => "拡大",
                 Key.ButtonShrink => "縮小",
