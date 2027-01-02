@@ -35,6 +35,9 @@ namespace VRCScalerOSC_Android
         {
             base.OnCreate(savedInstanceState);
             SetContentView(Resource.Layout.main);
+            // Shows which build is installed, for example v1.5.0 (10503).
+            PackageInfo? package = PackageManager?.GetPackageInfo(PackageName!, 0);
+            Title = $"{GetString(Resource.String.app_name)} v{package?.VersionName} ({package?.LongVersionCode})";
             SetFinishOnTouchOutside(false);
             _status = FindViewById<TextView>(Resource.Id.status);
             _hint = FindViewById<TextView>(Resource.Id.hint);
