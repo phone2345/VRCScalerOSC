@@ -2,6 +2,7 @@
 
 namespace VRCScalerOSC.Model
 {
+    /// <summary>The values of the setting file with their defaults, see <see cref="Controller.Controller_ScalerSetting"/>.</summary>
     public class ScalerSetting
     {
         public string OSCPathPrefix = "/avatar/parameters/VRCScaleOSC";
@@ -9,6 +10,7 @@ namespace VRCScalerOSC.Model
         public bool UsingOSCQuery = true;
         public IPAddress ServerOSC_IP = IPAddress.Loopback;
         public int ServerOSC_SendPort = 9000;
+        // 0 lets OSCSetup choose a port and write it here. ServerOSC_RandomReceiverPort remembers that it was 0.
         public int ServerOSC_ReceivePort = 0;
         public bool ServerOSC_RandomReceiverPort = true;
         public int SendTaskDelay = 5;

@@ -3,6 +3,10 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.Model.SupportAvatarTool
 {
+    /// <summary>
+    /// Lets an avatar menu control the camera of VRChat. The values of the menu (oscPathPrefix) are converted and sent to /usercamera,
+    /// and the switches of the camera are sent back to the menu while the avatar loads.
+    /// </summary>
     public class MenuControlCamera(string oscPathPrefix, ViewModel_MCC viewModel) : SupportAvatarTool
     {
         private Timer _timer1 = new((state) => { }, null, Timeout.Infinite, Timeout.Infinite);
@@ -11,8 +15,8 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         private bool _timer2Runing = false;
         private float _lookAtMeXOffsetPuppet = 0f;
         private float _lookAtMeYOffsetPuppet = 0f;
-        private readonly PoseData _modifyPoseData = new(0f, 0f, 0f, 0f, 0f, 0f);
 
+        /// <summary>Registers the parameters of the camera (/usercamera) and those of the menu (oscPathPrefix).</summary>
         public override void InitOSCFunctions(OscEventCollection functions)
         {
             functions.AddEvent("/usercamera/Mode", (_, service, data) =>
@@ -22,6 +26,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     viewModel.Mode = data.ValueI.Value;
                     if (viewModel.Mode != 0)
                     {
+                        // The values were ignored while the camera was closed.
                         service?.IgnoreAddrListRemoveByKeyWord("/usercamera/");
                     }
                 }
@@ -61,7 +66,6 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             functions.AddEvent("/usercamera/Duration", SetOSCDataToMenuControlCameraViewModel);
             functions.AddEvent("/usercamera/LookAtMeXOffset", SetOSCDataToMenuControlCameraViewModel);
             functions.AddEvent("/usercamera/LookAtMeYOffset", SetOSCDataToMenuControlCameraViewModel);
-            functions.AddEvent("/usercamera/Pose", SetOSCDataToMenuControlCameraViewModel);
 
             functions.AddEvent($"{oscPathPrefix}/Mode", (IsInitialized, service, data) =>
             {
@@ -128,6 +132,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
 
                             _timer1Runing = true;
                             _timer1.Change(Timeout.Infinite, Timeout.Infinite);
+                            // The puppet sends its position only when it moves, so keep going while it is held.
                             _timer1 = new Timer((seate) =>
                             {
                                 service?.SendOscMessage(new OSCData("/usercamera/LookAtMeXOffset", "f", LCO(viewModel.LookAtMeXOffset - _lookAtMeXOffsetPuppet * -0.5f, "LookAtMeXOffset")));
@@ -166,6 +171,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             });
         }
+        /// <summary>Keeps the values of the camera. While it is closed (Mode 0) they are ignored, and the buttons always are.</summary>
         private void SetOSCDataToMenuControlCameraViewModel(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if ((isInitialized && viewModel.Mode == 0))
@@ -188,6 +194,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>A button is pressed and released at once.</summary>
         private void TransferButtonData(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized)
@@ -199,6 +206,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>Passes a switch of the menu on to the camera.</summary>
         private void TransferToggleData(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized)
@@ -213,6 +221,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>0.5 in the menu is the default. Each half goes linearly to the minimum or the maximum.</summary>
         private void TransferValueDataCamera(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized && data.ValueF.HasValue)
@@ -234,6 +243,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
             }
         }
+        /// <summary>0 to 1 in the menu goes linearly from the minimum to the maximum.</summary>
         private void TransferValueDataHSV(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized && data.ValueF.HasValue)
@@ -244,6 +254,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
             }
         }
+        /// <summary>0.5 in the menu is the default. Each half is exponential, so that the same movement always zooms by the same factor.</summary>
         private void TransferValueDataZoom(bool IsInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (IsInitialized && data.ValueF.HasValue)
@@ -265,10 +276,12 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 service?.SendOscMessage(new OSCData("/usercamera/" + param, "f", LCO(valueF, param)));
             }
         }
+        /// <summary>All addresses are known in advance, so there is nothing to add.</summary>
         public override Action<bool, Service_VRCOSCProtocols?, OSCData>? TryAddNewFunction(OSCData initialData)
         {
             return null;
         }
+        /// <summary>Stores a value of the camera in the view model. Returns false for the buttons and for unknown addresses.</summary>
         public bool SetOSCDataToViewModel(OSCData data)
         {
             switch (data.Addr)
@@ -358,12 +371,6 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 case "/usercamera/LookAtMeYOffset":
                     if (data.ValueF.HasValue) viewModel.LookAtMeYOffset = data.ValueF.Value;
                     return true;
-                case "/usercamera/Pose":
-                    if (data.IsVectorPoseData && data.ValuePose != null)
-                    {
-                        viewModel.Pose = data.ValuePose;
-                    }
-                    return true;
             }
             return false;
         }
@@ -387,6 +394,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             {"Duration",          new float[]{2f,0.1f,60f} },
         };
 
+        /// <summary>Limits the value to the range of the parameter.</summary>
         private float LCO(float value, string param)
         {
             if (value <= ParamLimit[param][1])
@@ -398,67 +406,6 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 return ParamLimit[param][2];
             }
             return value;
-        }
-
-        private void ModifyPose(Service_VRCOSCProtocols? service)
-        {
-
-            _modifyPoseData.PX = viewModel.Pose.PX + ((Cos(viewModel.Pose.RY) * Cos(viewModel.Pose.RZ) + Sin(viewModel.Pose.RY) * Sin(viewModel.Pose.RX) * Sin(viewModel.Pose.RZ)) * viewModel.CtrlPose.PX * viewModel.ModifyRate)
-                                                             + ((-Cos(viewModel.Pose.RY) * Sin(viewModel.Pose.RZ) + Sin(viewModel.Pose.RY) * Sin(viewModel.Pose.RX) * Cos(viewModel.Pose.RZ)) * viewModel.CtrlPose.PY * viewModel.ModifyRate)
-                                                             + ((Sin(viewModel.Pose.RY) * Cos(viewModel.Pose.RX)) * viewModel.CtrlPose.PZ * viewModel.ModifyRate);
-            _modifyPoseData.PY = viewModel.Pose.PY + ((Cos(viewModel.Pose.RX) * Sin(viewModel.Pose.RZ)) * viewModel.CtrlPose.PX * viewModel.ModifyRate)
-                                                         + ((Cos(viewModel.Pose.RX) * Cos(viewModel.Pose.RZ)) * viewModel.CtrlPose.PY * viewModel.ModifyRate)
-                                                         + ((-Sin(viewModel.Pose.RX)) * viewModel.CtrlPose.PZ * viewModel.ModifyRate);
-            _modifyPoseData.PZ = viewModel.Pose.PZ + ((-Sin(viewModel.Pose.RY) * Cos(viewModel.Pose.RZ) + Cos(viewModel.Pose.RY) * Sin(viewModel.Pose.RX) * Sin(viewModel.Pose.RZ)) * viewModel.CtrlPose.PX * viewModel.ModifyRate)
-                                                         + ((Sin(viewModel.Pose.RY) * Sin(viewModel.Pose.RZ) + Cos(viewModel.Pose.RY) * Sin(viewModel.Pose.RX) * Cos(viewModel.Pose.RZ​)) * viewModel.CtrlPose.PY * viewModel.ModifyRate)
-                                                         + ((Cos(viewModel.Pose.RY) * Cos(viewModel.Pose.RX​)) * viewModel.CtrlPose.PZ * viewModel.ModifyRate);
-            _modifyPoseData.RX = FixRotation(viewModel.Pose.RY + Math.Sign(viewModel.CtrlPose.RX));
-            _modifyPoseData.RY = FixRotation180(viewModel.Pose.RX - Math.Sign(viewModel.CtrlPose.RY));
-            _modifyPoseData.RZ = FixRotation(viewModel.Pose.RZ - Math.Sign(viewModel.CtrlPose.RZ));
-            Span<byte> span = "/usercamera/Pose\0\0\0\0,ffffff\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0"u8.ToArray();
-            int offset = 28;
-            OSCData.FloatToBytes(ref span, ref offset, [_modifyPoseData.PX, _modifyPoseData.PY, _modifyPoseData.PZ, _modifyPoseData.RX, _modifyPoseData.RY, _modifyPoseData.RZ]);
-            service?.SendOscMessage(new OSCData(span.ToArray()));
-        }
-        private static float Cos(float d)
-        {
-            return MathF.Cos(d * MathF.PI / 180f);
-        }
-        private static float Sin(float d)
-        {
-            return MathF.Sin(d * MathF.PI / 180f);
-        }
-        private static float FixRotation(float d)
-        {
-            if (d > 360f)
-            {
-                return d - 360f;
-            }
-            if (d < 0f)
-            {
-                return d + 360f;
-            }
-            return d;
-        }
-        private static float FixRotation180(float d)
-        {
-            if (d > 360f)
-            {
-                d -= 360f;
-            }
-            if (d < 0f)
-            {
-                d += 360f;
-            }
-            if (d > 180f && d < 270f)
-            {
-                return 269.9f;
-            }
-            if (d < 180f && d > 90f)
-            {
-                return 89.9f;
-            }
-            return d;
         }
     }
 }

@@ -14,7 +14,8 @@ using VRCScalerOSC.ViewModel;
 namespace VRCScalerOSC_Android
 {
     /// <summary>
-    /// Runs the scaler while VRChat is in front. It is controlled only by the avatar menu parameters.
+    /// Runs the scaler while VRChat is in front. It is controlled by the avatar menu parameters.
+    /// The window only sets the height limits and scales back to the default height.
     /// </summary>
     [Service(Exported = false, ForegroundServiceType = Android.Content.PM.ForegroundService.TypeConnectedDevice)]
     public class ScalerService : Service
@@ -31,6 +32,7 @@ namespace VRCScalerOSC_Android
         /// <summary>How long a VRChat that runs may send nothing at all before the player is told to restart it. Loading takes a while.</summary>
         private static readonly TimeSpan NoDataDelay = TimeSpan.FromSeconds(30);
 
+        // Held while the controller is started, stopped or used: the window, the network callback and the system call from different threads.
         private readonly Lock _lock = new();
         private Controller_Scaler? _controller;
         private PowerManager.WakeLock? _wakeLock;
@@ -105,6 +107,7 @@ namespace VRCScalerOSC_Android
                 lock (_lock)
                 {
                     _destroyed = true;
+                    // VRChat goes on sending, see PortKeeper. That does not matter when it was closed.
                     if (!_closedWithVRChat && _controller?.ViewModelScaler.IsOSCRunning == true)
                     {
                         PortKeeper.Keep(_controller.CustomSetting.ServerOSC_ReceivePort);

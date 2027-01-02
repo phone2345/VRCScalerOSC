@@ -9,6 +9,7 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.View
 {
+    /// <summary>The text window of the console version. It is drawn again about 20 times per second.</summary>
     public class ScalerCosole
     {
         private readonly Controller_Scaler _controller_Scaler;
@@ -237,13 +238,14 @@ namespace VRCScalerOSC.View
 
             Console.CursorVisible = true;
         }
+        /// <summary>Runs a command. Returns false for exit.</summary>
         private bool DoCommend(string command)
         {
             // An input error is shown until the next command; an OSC error (_errorMessage) until OSC is running again.
             _inputErrorMessage = string.Empty;
             if (string.IsNullOrEmpty(command?.Trim())) return true;
 
-            //pathc space
+            //Add the space that may be left out: h10m => h 10m
             if (command != "dm" && command.Length > 1 && command[1] != ' ' && float.TryParse(command[1..].Trim('m').Trim('x').Trim('p').Trim(), out _))
             {
                 command = command.Insert(1, " ");

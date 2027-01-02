@@ -7,6 +7,7 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC_Windows
 {
+    /// <summary>The window of the Windows version. ScalerWindow of the Linux version follows it, see Docs/UI_SPEC.md.</summary>
     public partial class ScalerForm : Form
     {
         private readonly Controller_Scaler _controllerScaler;
@@ -60,6 +61,7 @@ namespace VRCScalerOSC_Windows
             comboBoxTargetEyeHeight.Text = _customSetting.FormTargetEyeHeight.ToString("0.##");
         }
 
+        // The designer file has the light picture, the dark one is made from it.
         private Image? _iconLight, _iconDark;
         private void ApplyTheme()
         {
@@ -169,6 +171,7 @@ namespace VRCScalerOSC_Windows
             buttonOSCStop.ForeColor = _viewModelScaler.IsOSCRunning ? Theme.Danger : ForeColor;
         }
 
+        /// <summary>Shows an imported setting file. The handlers are detached, otherwise each value would change the next one.</summary>
         private void LoadUserData()
         {
             comboBoxScalingRate.TextChanged -= comboBoxScalingRate_TextChanged;
@@ -408,6 +411,7 @@ namespace VRCScalerOSC_Windows
             }
         }
 
+        /// <summary>Starts or stops OSC and shows the error when the port cannot be opened.</summary>
         private void RunOSC(Action action)
         {
             try
@@ -774,6 +778,7 @@ namespace VRCScalerOSC_Windows
                 comboBoxEyeHeight_TextChanged(sender, e);
             }
         }
+        /// <summary>Accepts a height, feet and inches (5'7"), a percentage of the current height (50%) or a change of it (+10%).</summary>
         private void comboBoxEyeHeight_TextChanged(object sender, EventArgs e)
         {
             string text = comboBoxTargetEyeHeight.Text.Trim();

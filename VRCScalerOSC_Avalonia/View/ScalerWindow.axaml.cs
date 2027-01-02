@@ -18,6 +18,7 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC_Avalonia.View
 {
+    /// <summary>The window of the Linux version. Layout and functions follow ScalerForm of the Windows version, see Docs/UI_SPEC.md.</summary>
     public partial class ScalerWindow : Window
     {
         private const int AbsoluteButtonCount = 25;
@@ -151,6 +152,7 @@ namespace VRCScalerOSC_Avalonia.View
 
         #region View model -> controls
 
+        /// <summary>Shows one property of the view model, or all of them without a name.</summary>
         private void SyncFromViewModel(string? property = null)
         {
             bool Is(params string[] names) => property == null || names.Contains(property);
@@ -297,6 +299,7 @@ namespace VRCScalerOSC_Avalonia.View
 
         #region Height and speed input
 
+        /// <summary>Accepts a height, feet and inches (5'7"), a percentage of the current height (50%) or a change of it (+10%).</summary>
         private void ApplyHeightText()
         {
             string text = (TextHeight.Text ?? "").Trim();
@@ -568,6 +571,7 @@ namespace VRCScalerOSC_Avalonia.View
             RunOsc(_controller.OSCSetup);
         }
 
+        /// <summary>Starts or stops OSC and shows the error when the port cannot be opened.</summary>
         private void RunOsc(Action action)
         {
             ShowError(null);

@@ -23,6 +23,7 @@ namespace VRCScalerOSC.Service
         public event Action<OSCQueryServiceProfile>? OnOscServiceAdded;
         public event Action<OSCQueryServiceProfile>? OnOscQueryServiceAdded;
 
+        /// <summary>Prepares the discovery. Nothing is sent before <see cref="Start"/>.</summary>
         public Service_OSCDiscovery()
         {
             _discovery = new ServiceDiscovery(_mdns);
@@ -46,16 +47,20 @@ namespace VRCScalerOSC.Service
             }
         }
 
+        /// <summary>Returns a copy of the OSCQuery services found so far.</summary>
         public HashSet<OSCQueryServiceProfile> GetOSCQueryServices() { lock (_lock) { return [.. _oscQueryServices]; } }
 
+        /// <summary>Returns a copy of the OSC services found so far.</summary>
         public HashSet<OSCQueryServiceProfile> GetOSCServices() { lock (_lock) { return [.. _oscServices]; } }
 
+        /// <summary>Asks the network for OSC and OSCQuery services. The answers arrive as events.</summary>
         public void RefreshServices()
         {
             _mdns.SendQuery(OSCQueryService._localOscUdpServiceName);
             _mdns.SendQuery(OSCQueryService._localOscJsonServiceName);
         }
 
+        /// <summary>Announces a service of this application.</summary>
         public void Advertise(OSCQueryServiceProfile profile)
         {
             ServiceProfile service = new(profile.name, profile.GetServiceTypeString(), (ushort)profile.port, [profile.address]);
@@ -66,6 +71,7 @@ namespace VRCScalerOSC.Service
             _discovery.Advertise(service);
         }
 
+        /// <summary>Tells the other applications that a service of this application has gone.</summary>
         public void Unadvertise(OSCQueryServiceProfile profile)
         {
             ServiceProfile? service;
@@ -88,6 +94,7 @@ namespace VRCScalerOSC.Service
             _mdns.SendAnswer(goodbye, checkDuplicate: false);
         }
 
+        /// <summary>Says goodbye for all announced services and closes the sockets.</summary>
         public void Dispose()
         {
             OSCQueryServiceProfile[] profiles;
@@ -116,6 +123,7 @@ namespace VRCScalerOSC.Service
             _mdns.Dispose();
         }
 
+        /// <summary>Takes the address and the port from the answer. An answer without them, or a goodbye, is skipped.</summary>
         private void Mdns_AnswerReceived(object? sender, MessageEventArgs e)
         {
             try

@@ -3,6 +3,11 @@ using System.Text;
 
 namespace VRCScalerOSC.Model
 {
+    /// <summary>
+    /// One OSC message. It keeps the bytes and reads the values when they are needed.
+    /// The bundle with the head and both wrists counts as one message: its address is <see cref="TrackingVRsysHandDistance"/>
+    /// and its value the distance between the wrists in meters.
+    /// </summary>
     public class OSCData
     {
         public byte[] Message = [];
@@ -12,6 +17,7 @@ namespace VRCScalerOSC.Model
         private static readonly byte[] _trackingVRSystemRightWrist = "/tracking/vrsystem/rightwrist/pose"u8.ToArray();
         public static readonly string TrackingVRsysHandDistance = "/tracking/vrsystem/HandDistance";
 
+        // Type tags. OSC fills every part of a message with zeros up to a multiple of 4 bytes.
         private static readonly byte[] _tF = [ // ,F
             0x2C, 0x46, 0x00, 0x00];
         private static readonly byte[] _tT = [ // ,T
@@ -219,6 +225,7 @@ namespace VRCScalerOSC.Model
                 return null;
             }
         }
+        /// <summary>The Value properties also convert: an avatar may declare the same parameter as bool, int or float.</summary>
         public bool? ValueB
         {
             get
@@ -465,10 +472,12 @@ namespace VRCScalerOSC.Model
         {
             get { return Message.Length >= 228 && Message.AsSpan().IndexOf(_trackingVRsystemHead) >= 0 && Message.AsSpan().IndexOf(_trackingVRSystemLeftWrist) >= 0 && Message.AsSpan().IndexOf(_trackingVRSystemRightWrist) >= 0; }
         }
+        /// <summary>True when the message has no value that can be read.</summary>
         public bool VOID
         {
             get { return Message.Length == 0 || Message.AsSpan().IndexOf((byte)',') < 0 || Value == null; }
         }
+        /// <summary>True or 1 in the given type. Pass the type of a received message to answer in the type the avatar uses.</summary>
         public static OSCData GetTrueOSCData(ReadOnlySpan<char> Addr, ReadOnlySpan<char> TypeString)
         {
             return TypeString switch
@@ -479,6 +488,7 @@ namespace VRCScalerOSC.Model
                 _ => new OSCData([]),
             };
         }
+        /// <summary>False, 0 or an empty text in the given type.</summary>
         public static OSCData GetFalseOSCData(ReadOnlySpan<char> Addr, ReadOnlySpan<char> TypeString)
         {
             return TypeString switch
@@ -490,6 +500,7 @@ namespace VRCScalerOSC.Model
                 _ => new OSCData([]),
             };
         }
+        /// <summary>The finished message /avatar/eyeheight ,f. It is sent in every step of a scaling.</summary>
         public static byte[] GetEyeHeightByteArray(float eyeHeight)
         {
             byte[] data = [

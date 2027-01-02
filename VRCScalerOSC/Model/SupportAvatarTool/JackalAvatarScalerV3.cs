@@ -4,8 +4,13 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.Model.SupportAvatarTool
 {
+    /// <summary>
+    /// The older Jackal Scaling System without OSC: the menu sends the index of a multiple of the default height.
+    /// The version with OSC is handled by <see cref="JackalAvatarScalerOSC"/>.
+    /// </summary>
     internal class JackalAvatarScalerV3(Controller_Scaler controller, ViewModel_Scaler viewModel) : SupportAvatarTool
     {
+        /// <summary>Keeps the current and the default height of the avatar.</summary>
         public override void InitOSCFunctions(OscEventCollection supportAbatarToolOSCFuns)
         {
             supportAbatarToolOSCFuns.AddEvent("/avatar/parameters/ScaleFactorInverse", (isInitialized, service, data) =>
@@ -25,6 +30,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             });
         }
+        /// <summary>Handles the size menu (LocalJackalScale) and sets its parameters back to 0.</summary>
         public override Action<bool, Service_VRCOSCProtocols?, OSCData>? TryAddNewFunction(OSCData initialData)
         {
             if (initialData.Addr.StartsWith("/avatar/parameters/", StringComparison.Ordinal))

@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using VRCScalerOSC.Model;
 
 namespace VRCScalerOSC.ViewModel
 {
@@ -123,50 +122,5 @@ namespace VRCScalerOSC.ViewModel
 
         private float _lookAtMeYOffset = 0f;
         public float LookAtMeYOffset { get => _lookAtMeYOffset; set => SetProperty(ref _lookAtMeYOffset, value); }
-        private PoseData _pose = new(0f, 0f, 0f, 0f, 0f, 0f);
-        public PoseData Pose { get => _pose; set { SetProperty(ref _pose, value); SetProperty(ref _posePX, _pose.PX); SetProperty(ref _posePX, _pose.PY); SetProperty(ref _posePX, _pose.PZ); SetProperty(ref _posePX, _pose.RX); SetProperty(ref _posePX, _pose.RY); SetProperty(ref _posePX, _pose.RZ); } }
-
-        private float _posePX = 0f;
-        public float PosePX { get => _pose.PX; set { _pose.PX = value; _posePX = value; SetProperty(ref _pose, _pose); SetProperty(ref _posePX, value); } }
-
-        private float _posePY = 0f;
-        public float PosePY { get => _pose.PY; set { _pose.PY = value; _posePY = value; SetProperty(ref _pose, _pose); SetProperty(ref _posePY, value); } }
-
-        private float _posePZ = 0f;
-        public float PosePZ { get => _pose.PZ; set { _pose.PZ = value; _posePZ = value; SetProperty(ref _pose, _pose); SetProperty(ref _posePZ, value); } }
-
-        private float _poseRX = 0f;
-        public float PoseRX { get => _pose.RX; set { _pose.RX = value; _poseRX = value; SetProperty(ref _pose, _pose); SetProperty(ref _poseRX, value); } }
-
-        private float _poseRY = 0f;
-        public float PoseRY { get => _pose.RY; set { _pose.RY = value; _poseRY = value; SetProperty(ref _pose, _pose); SetProperty(ref _poseRY, value); } }
-
-        private float _poseRZ = 0f;
-        public float PoseRZ { get => _pose.RZ; set { _pose.RZ = value; _poseRZ = value; SetProperty(ref _pose, _pose); SetProperty(ref _poseRZ, value); } }
-
-        private PoseData _ctrlPose = new(0f, 0f, 0f, 0f, 0f, 0f);
-        public PoseData CtrlPose { get => _ctrlPose; set => SetProperty(ref _ctrlPose, value); }
-
-        private float _ctrlPosePX = 0f;
-        public float CtrlPosePX { get => _ctrlPose.PX; set { _ctrlPose.PX = value; _ctrlPosePX = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPosePX, value); } }
-
-        private float _ctrlPosePY = 0f;
-        public float CtrlPosePY { get => _ctrlPose.PY; set { _ctrlPose.PY = value; _ctrlPosePY = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPosePY, value); } }
-
-        private float _ctrlPosePZ = 0f;
-        public float CtrlPosePZ { get => _ctrlPose.PZ; set { _ctrlPose.PZ = value; _ctrlPosePZ = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPosePZ, value); } }
-
-        private float _ctrlPoseRX = 0f;
-        public float CtrlPoseRX { get => _ctrlPose.RX; set { _ctrlPose.RX = value; _ctrlPoseRX = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPoseRX, value); } }
-
-        private float _ctrlPoseRY = 0f;
-        public float CtrlPoseRY { get => _ctrlPose.RY; set { _ctrlPose.RY = value; _ctrlPoseRY = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPoseRY, value); } }
-
-        private float _ctrlPoseRZ = 0f;
-        public float CtrlPoseRZ { get => _ctrlPose.RZ; set { _ctrlPose.RZ = value; _ctrlPoseRZ = value; SetProperty(ref _ctrlPose, _ctrlPose); SetProperty(ref _ctrlPoseRZ, value); } }
-
-        private float _modifyRate = 1f;
-
-        public float ModifyRate { get => _modifyRate; set => SetProperty(ref _modifyRate, value); }
     }
 }

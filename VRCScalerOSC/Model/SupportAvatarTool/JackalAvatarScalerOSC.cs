@@ -43,13 +43,17 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         private int _durationIndex;
         private int _pulseCount = 1;
         private int _remoteIndex = RemoteDefaultIndex;
+        // The index sent by this application, to tell its echo from a command.
         private int _lastSentScaleIndex = -1;
+        // What the avatar was told last: 1 growing, -1 shrinking, 0 neither.
         private int _direction;
         private volatile bool _allowExternal;
         private volatile bool _isExternalRunning;
+        // The sequence that is running. It is also its identity: only the one stored here may report its end.
         private CancellationTokenSource? _sequence;
         private CancellationTokenSource? _constantSequence;
 
+        /// <summary>Registers the settings and the commands of the menu.</summary>
         public override void InitOSCFunctions(OscEventCollection functions)
         {
             #region Settings, also read while the avatar is loading
@@ -215,6 +219,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         }
 
         #region Scaling
+        /// <summary>Changes the current height by an entry of the fine tune menu: double, half or some meters more or less.</summary>
         private void FineTune(Service_VRCOSCProtocols? service, int index, int durationIndex)
         {
             if (index <= 0 || index >= _fineTuneOffsets.Length)
@@ -230,6 +235,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             StartSequence(service, height, durationIndex, _pulseCount, true);
         }
 
+        /// <summary>Goes to the height in pulses with a rest between them. A new sequence replaces the previous one.</summary>
         private void StartSequence(Service_VRCOSCProtocols? service, float height, int durationIndex, int pulseCount, bool syncScaleIndex, bool isExternal = false)
         {
             CancellationTokenSource sequence = ReplaceSequence(isExternal);
@@ -237,6 +243,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             _ = RunSequenceAsync(service, sequence, height, _durations[durationIndex], pulseCount, syncScaleIndex);
         }
 
+        /// <summary>Starts to scale at a fixed rate. A rate of 1 does nothing.</summary>
         private void StartConstantScaling(Service_VRCOSCProtocols? service, float rate)
         {
             if (MathF.Abs(rate - 1f) < 0.001f)
@@ -248,6 +255,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             _ = RunConstantAsync(service, sequence, rate);
         }
 
+        /// <summary>Stops the scaling at a fixed rate, but not another sequence that has replaced it.</summary>
         private void StopConstantScaling(Service_VRCOSCProtocols? service)
         {
             CancellationTokenSource? constantSequence = Interlocked.Exchange(ref _constantSequence, null);
@@ -259,6 +267,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
         }
 
+        /// <summary>Cancels the running sequence and makes a new one the current one.</summary>
         private CancellationTokenSource ReplaceSequence(bool isExternal)
         {
             CancellationTokenSource sequence = new();
@@ -267,6 +276,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             return sequence;
         }
 
+        /// <summary>Cancels the running sequence. Returns false when there was none.</summary>
         private bool CancelSequence(Service_VRCOSCProtocols? service)
         {
             CancellationTokenSource? sequence = Interlocked.Exchange(ref _sequence, null);
@@ -276,6 +286,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             return sequence != null;
         }
 
+        /// <summary>Runs the pulses of a sequence one after the other, see <see cref="StartSequence"/>.</summary>
         private async Task RunSequenceAsync(Service_VRCOSCProtocols? service, CancellationTokenSource sequence, float height, float duration, int pulseCount, bool syncScaleIndex)
         {
             CancellationToken ct = sequence.Token;
@@ -324,6 +335,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
         }
 
+        /// <summary>Scales at a fixed rate up to the limit, until the contact is released.</summary>
         private async Task RunConstantAsync(Service_VRCOSCProtocols? service, CancellationTokenSource sequence, float rate)
         {
             float height = rate > 1f ? viewModel.MaxEyeHeight : viewModel.MinEyeHeight;
@@ -361,6 +373,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             return viewModel.CurrentTargetEyeHeight == height && viewModel.ScalingPercentage == 100;
         }
 
+        /// <summary>Tells the avatar that the sequence has ended. With a final height the size menu is updated too.</summary>
         private void EndSequence(Service_VRCOSCProtocols? service, CancellationTokenSource sequence, float? finalHeight)
         {
             if (Interlocked.CompareExchange(ref _sequence, null, sequence) != sequence)
@@ -375,6 +388,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
         }
 
+        /// <summary>Limits the height to the range set in the window.</summary>
         private float ClampHeight(float height)
         {
             return Math.Clamp(height, viewModel.MinEyeHeight, viewModel.MaxEyeHeight);
@@ -382,6 +396,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         #endregion
 
         #region Send to avatar
+        /// <summary>Tells the avatar whether it is growing, shrinking or neither. Only a change is sent.</summary>
         private void SendDirection(Service_VRCOSCProtocols? service, int direction)
         {
             direction = Math.Sign(direction);
@@ -417,11 +432,13 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         #endregion
 
         #region Parse
+        /// <summary>Reads a number with a period, whatever the system uses.</summary>
         private static bool TryParseFloat(string text, out float value)
         {
             return float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && float.IsFinite(value);
         }
 
+        /// <summary>Reads the value, the duration index and the pulses of an external command. Returns false when one is invalid.</summary>
         private static bool TryParseExternal(string[] parts, out float value, out int durationIndex, out int pulseCount)
         {
             durationIndex = 0;

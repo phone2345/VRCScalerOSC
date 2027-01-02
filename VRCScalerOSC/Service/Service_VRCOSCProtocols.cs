@@ -9,6 +9,11 @@ using VRCScalerOSC.Model;
 
 namespace VRCScalerOSC.Service
 {
+    /// <summary>
+    /// Sends and receives OSC messages over UDP. Sending and handling run in tasks of their own, connected by queues.
+    /// VRChat sends far more than is needed. Ignored addresses, and values that are the same as the last one of their address,
+    /// are dropped by their hash before the message is read.
+    /// </summary>
     public class Service_VRCOSCProtocols : IDisposable
     {
         private UdpClient? _udpReceive;
@@ -20,9 +25,9 @@ namespace VRCScalerOSC.Service
         private readonly Channel<OSCDataEventArgs> _channelReceiveTask;
         private readonly Channel<OSCDataEventArgs> _channelSendTask;
         private readonly int _sendTaskDelay = 5;
+        // The hashes of the addresses in _ignoreAddrListTemp.
         private HashSet<ulong> _ignoreAddrList = [];
         private readonly Dictionary<string, OSCData> _ignoreAddrListTemp = [];
-        public static readonly byte[] RegularPingPath = "/avatar/parameters/VRCScaleOSC/RegularPing\0\0,f\0\0\0\0\0\0"u8.ToArray();
 
         public int SendTaskDelay
         {
@@ -49,7 +54,9 @@ namespace VRCScalerOSC.Service
         private readonly IPEndPoint? SendPEndPoint;
 
         public bool IsActive = false;
+        // Hash of the address => hash of its last value.
         private readonly ConcurrentDictionary<ulong, ulong> _tempCache = new();
+        /// <summary>Sets the addresses. The port is not opened before <see cref="Start"/>. An invalid RemoteIp becomes 127.0.0.1.</summary>
         public Service_VRCOSCProtocols(string RemoteIp = "", int SendPort = 9000, int ListenPort = 9001, int SendTaskDelay = 5)
         {
             _channelReceiveTask = Channel.CreateBounded<OSCDataEventArgs>(new BoundedChannelOptions(1000) { FullMode = BoundedChannelFullMode.DropNewest });
@@ -84,6 +91,7 @@ namespace VRCScalerOSC.Service
         }
 
 
+        /// <summary>Opens the receive port and starts sending and receiving. Throws when the port cannot be opened.</summary>
         public bool Start()
         {
             if (IsActive)
@@ -110,6 +118,7 @@ namespace VRCScalerOSC.Service
             Debug.WriteLine("OSC Protocol Start");
             return IsActive;
         }
+        /// <summary>Starts the task that receives the packets. <see cref="Start"/> calls it.</summary>
         public void RunReceiverListen()
         {
             _ctsReceive?.Cancel();
@@ -117,6 +126,7 @@ namespace VRCScalerOSC.Service
             var tokenReceive = _ctsReceive.Token;
             Task.Run(() => ReceiverListenAsync(tokenReceive), tokenReceive);
         }
+        /// <summary>Starts the task that raises OSCDataReceived for the received messages. <see cref="Start"/> calls it.</summary>
         public void RunReceiverProcess()
         {
             _ctsProcess?.Cancel();
@@ -124,6 +134,7 @@ namespace VRCScalerOSC.Service
             var tokenProcess = _ctsProcess.Token;
             _processTask = Task.Run(() => ReceiverProcessAsync(tokenProcess));
         }
+        /// <summary>Starts the task that sends the queue. <see cref="Start"/> calls it.</summary>
         public void RunSender()
         {
             _ctsSend?.Cancel();
@@ -132,12 +143,14 @@ namespace VRCScalerOSC.Service
             _senderTask = Task.Run(() => SenderAsync(tokenSend));
         }
 
+        /// <summary>Stops only the receiving, so that the last messages can still be sent.</summary>
         public void StopReceiver()
         {
             _ctsReceive?.Cancel();
             _ctsProcess?.Cancel();
             _processTask?.Wait(200); //Limited, the handler may be waiting for the UI thread
         }
+        /// <summary>Sends what is still in the queue and closes the port. Returns true when it is stopped.</summary>
         public bool Stop()
         {
             if (IsActive)
@@ -157,6 +170,7 @@ namespace VRCScalerOSC.Service
             return !IsActive;
         }
 
+        /// <summary>Same as <see cref="Stop"/>.</summary>
         public void Dispose()
         {
             Stop();
@@ -175,6 +189,7 @@ namespace VRCScalerOSC.Service
                 }
             }
         }
+        /// <summary>Whether the address is being ignored.</summary>
         public bool IgnoreAddrListContainsKey(string addr)
         {
             if (string.IsNullOrEmpty(addr))
@@ -183,6 +198,7 @@ namespace VRCScalerOSC.Service
             }
             return _ignoreAddrListTemp.ContainsKey(addr);
         }
+        /// <summary>Ignores the address of the message from now on, or addr when it is given.</summary>
         public void IgnoreAddrListAdd(OSCData data, string addr = "")
         {
             if (addr == "")
@@ -195,6 +211,7 @@ namespace VRCScalerOSC.Service
             }
         }
 
+        /// <summary>Receives the address again.</summary>
         public void IgnoreAddrListRemove(string addr)
         {
             if (_ignoreAddrListTemp.Remove(addr))
@@ -202,6 +219,7 @@ namespace VRCScalerOSC.Service
                 IgnoreAddrListUpdate();
             }
         }
+        /// <summary>Receives all addresses that contain the text again.</summary>
         public void IgnoreAddrListRemoveByKeyWord(string keyWord)
         {
             if (string.IsNullOrEmpty(keyWord))
@@ -225,6 +243,7 @@ namespace VRCScalerOSC.Service
                 IgnoreAddrListUpdate();
             }
         }
+        /// <summary>Receives all addresses again, also when their value has not changed.</summary>
         public void IgnoreAddrListClear()
         {
             _ignoreAddrListTemp?.Clear();
@@ -232,6 +251,7 @@ namespace VRCScalerOSC.Service
             _tempCache?.Clear();
         }
 
+        /// <summary>Returns the messages whose addresses are ignored.</summary>
         public OSCData[] IgnoreAddrListToArray()
         {
             return [.. _ignoreAddrListTemp.Values];
@@ -239,6 +259,7 @@ namespace VRCScalerOSC.Service
         #endregion
 
         #region OSC receiver
+        /// <summary>Receives the packets, drops the ignored and the unchanged ones, and puts the others into the receive queue.</summary>
         private async Task ReceiverListenAsync(CancellationToken ct)
         {
             while (!ct.IsCancellationRequested && _udpReceive != null && _channelReceiveTask != null)
@@ -246,6 +267,7 @@ namespace VRCScalerOSC.Service
                 try
                 {
                     var result = await _udpReceive.ReceiveAsync(ct);
+                    // The address ends at the first zero. For the tracking data that is "#bundle".
                     int nullIndex = result.Buffer.AsSpan().IndexOf((byte)0);
                     if (nullIndex < 0)
                     {
@@ -297,6 +319,7 @@ namespace VRCScalerOSC.Service
                 }
             }
         }
+        /// <summary>Takes the packets from the receive queue and raises OSCDataReceived for each one with a readable value.</summary>
         private async Task ReceiverProcessAsync(CancellationToken ct)
         {
             while (!ct.IsCancellationRequested && _channelReceiveTask != null)
@@ -341,6 +364,7 @@ namespace VRCScalerOSC.Service
         #endregion
 
         #region OSC Sender
+        /// <summary>Waits SendTaskDelay milliseconds between two messages, except while stopping.</summary>
         private async Task SenderAsync(CancellationToken ct)
         {
             using UdpClient udpSend = new();
@@ -381,6 +405,7 @@ namespace VRCScalerOSC.Service
             }
             udpSend.Dispose();
         }
+        /// <summary>Puts a finished message into the send queue. Does nothing while stopped.</summary>
         public bool SendOscMessage(byte[] Message)
         {
             if (IsActive && Message.Length != 0)
@@ -410,6 +435,7 @@ namespace VRCScalerOSC.Service
             }
             return true;
         }
+        /// <summary>Puts a message into the send queue. With debug it is also logged and reported through OSCDataSanded.</summary>
         public bool SendOscMessage(OSCData aData, bool debug = true)
         {
             if (aData.Message.Length != 0)

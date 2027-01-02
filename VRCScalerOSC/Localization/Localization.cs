@@ -1,5 +1,9 @@
 ﻿namespace VRCScalerOSC.Localization
 {
+    /// <summary>
+    /// The texts of the windows. To add one, add it to <see cref="Key"/>, add a property with the same name,
+    /// and add it to Text in the class of every language. The constructor connects them by the name.
+    /// </summary>
     public class Localization
     {
         public enum LocalizationId

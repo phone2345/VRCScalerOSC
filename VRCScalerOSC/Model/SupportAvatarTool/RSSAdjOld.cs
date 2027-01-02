@@ -4,11 +4,16 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.Model.SupportAvatarTool
 {
+    /// <summary>
+    /// Support for the avatar parameters of the older RSSAdj (Real Size Scale Adjuster). Version 2 uses those of <see cref="VRCScaler"/>.
+    /// The height is a value from 0 to 1 (AdjDisplay) in a range chosen with FlagDisplay. RealSize tells whether it is in meters.
+    /// </summary>
     public class RSSAdjOld(Controller_Scaler controller, ViewModel_Scaler viewModel) : SupportAvatarTool
     {
         private float RSSAdjScaleAdjDisplay = 0f;
         private float RSSAdjScaleMultiplier = 100f;
         private bool RSSAdjScaleRealSize = true;
+        /// <summary>Keeps the current and the default height of the avatar.</summary>
         public override void InitOSCFunctions(OscEventCollection supportAbatarToolOSCFuns)
         {
             supportAbatarToolOSCFuns.AddEvent("/avatar/parameters/ScaleFactorInverse", (IsInitialized, service, data) =>
@@ -28,6 +33,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             });
         }
+        /// <summary>RealSize, FlagDisplay and AdjDisplay start a scaling. The other parameters are set back to 0.</summary>
         public override Action<bool, Service_VRCOSCProtocols?, OSCData>? TryAddNewFunction(OSCData data)
         {
             if (data.Addr.StartsWith("/avatar/parameters/", StringComparison.Ordinal))
@@ -127,6 +133,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
             return null;
         }
+        /// <summary>Calculates the height in meters from the value, the range and RealSize. 0 means no change.</summary>
         private float ScaleModify()
         {
             float newEyeHeight;

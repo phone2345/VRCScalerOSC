@@ -4,20 +4,29 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.Model.SupportAvatarTool
 {
+    /// <summary>
+    /// The avatar menu of this application (ScalerOSCPathPrefix), the gesture scaling and the movement from the menu.
+    /// The parameters are listed in Docs/en-US/README.md. A button is answered with false, which makes the next press a new value:
+    /// a value that does not change is not received again, see <see cref="Service_VRCOSCProtocols"/>.
+    /// </summary>
     internal class VRCScaler(Controller_Scaler controller, ViewModel_Scaler viewModel) : SupportAvatarTool
     {
         private bool _muteState;
         private bool _earmuffsState;
         private bool _waitMtueDoubleClick;
+        // The trigger as reported by GripTriggerOSC. The gestures Neutral and ThumbsUp do not tell whether it is pressed.
         private bool _CtrlInputLeftHandTrigger = false;
         private bool _CtrlInputRightHandTrigger = false;
+        // The last values sent, so that only changes are sent.
         private float _prevMoveHorizontalValue;
         private float _prevMoveVerticalValue;
         private float _prevLookHorizontalValue;
         private float _prevLookVerticalValue;
         private System.Threading.Timer? _waitMtueDoubleClickTimer;
         private System.Threading.Timer? _setScaleGestureDelay;
+        // Heights saved with the menu, by their number. They replace DefaultHeightValueList until the application closes.
         private readonly Dictionary<int, float> _templateHeight = [];
+        /// <summary>Registers the buttons of the hands, the movement, and the commands and settings of the menu.</summary>
         public override void InitOSCFunctions(OscEventCollection functions)
         {
             #region Scaler
@@ -170,6 +179,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     }
                 }
             });
+            // Movement: up to 0.3 is the rest position. Rounded to 0.1, which sends less, and slower for an avatar below its default height.
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/Input/Horizontal", (isInitialized, service, data) =>
             {
                 float speed = 0;
@@ -437,7 +447,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             {
                 if (isInitialized && data.ValueF.HasValue && data.ValueF.Value != 0)
                 {
-                    controller.StartScaling(false, false, viewModel.CurrentEyeHeight * (1 + data.ValueF.Value / 100f)); //Scaling a input value in diff-percentage with smoothtime
+                    controller.StartScaling(false, false, viewModel.CurrentEyeHeight * (1 + data.ValueF.Value / 100f)); //Scaling a input value in diff-percentage without smoothtime
                 }
             });
             functions.AddEvent($"{controller.ScalerOSCPathPrefix}/SmoothScalingDiffPercentage", (isInitialized, service, data) =>
@@ -675,6 +685,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
             #endregion
         }
+        /// <summary>Handles the distance between the hands for the gesture scaling, and the buttons of the default heights.</summary>
         public override Action<bool, Service_VRCOSCProtocols?, OSCData>? TryAddNewFunction(OSCData initialData)
         {
             if (viewModel == null)
@@ -744,7 +755,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                                 }
                                 controller.GestureScaling(float.NaN);
                                 break;
-                            case 7: //Left Trigger+Grip & Right Trigger
+                            case 7: //Left Trigger+Grip & Right Grip
                                 if (viewModel.LeftHandTrigger && viewModel.LeftHandGrip && viewModel.RightHandGrip)
                                 {
                                     controller.GestureScaling(data.ValueF.Value);
@@ -826,6 +837,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             return null;
         }
         #region Get Scaler DefaultValue OSC
+        /// <summary>Reads the number in .../DefaultValue{number}/...</summary>
         private bool GetScalerDefaultValueIndex(OSCData data, out int index)
         {
             index = -1;
@@ -836,6 +848,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             var defaultValuePath = data.Addr[($"{controller.ScalerOSCPathPrefix}/DefaultValue").Length..];
             return (defaultValuePath.IndexOf('/') >= 0 && int.TryParse(defaultValuePath[..defaultValuePath.IndexOf('/')], out index) && index >= 0 && index < viewModel.DefaultHeightValueList.Count);
         }
+        /// <summary>Shows the heights in the menu while the avatar loads.</summary>
         private void GetScalerDefaultValue_Value(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (!isInitialized)
@@ -854,6 +867,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
 
             }
         }
+        /// <summary>True saves the current height, false deletes the saved one. While the avatar loads, the menu gets the state.</summary>
         private void GetScalerDefaultValue_SetValue(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -888,6 +902,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>Button: changes to the height with this number at once.</summary>
         private void GetScalerDefaultValue_Scaling(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -904,6 +919,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>Button: scales to the height with this number.</summary>
         private void GetScalerDefaultValue_Smooth(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -920,6 +936,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>Button: multiplies the current height by the value with this number at once.</summary>
         private void GetScalerDefaultValue_PercentageScaling(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -933,10 +950,11 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     }
                     valueF *= viewModel.CurrentEyeHeight;
                     valueF = valueF == 0f ? -1f : valueF;
-                    controller.StartScaling(viewModel.IsMultiplier, viewModel.FixedRate, valueF); //Scaling a input value in percentage without smoothtime
+                    controller.StartScaling(false, viewModel.FixedRate, valueF); //Scaling a input value in percentage without smoothtime
                 }
             }
         }
+        /// <summary>Button: changes the current height at once by the value with this number, 0.1 means 10% more.</summary>
         private void GetScalerDefaultValue_DiffPercentageScaling(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -950,10 +968,11 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     }
                     valueF = viewModel.CurrentEyeHeight * (1 + valueF);
                     valueF = valueF == 0f ? -1f : valueF;
-                    controller.StartScaling(viewModel.IsMultiplier, viewModel.FixedRate, valueF); //Scaling a input value in diff-percentage without smoothtime
+                    controller.StartScaling(false, viewModel.FixedRate, valueF); //Scaling a input value in diff-percentage without smoothtime
                 }
             }
         }
+        /// <summary>Button: scales to the current height multiplied by the value with this number.</summary>
         private void GetScalerDefaultValue_PercentageSmooth(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -967,10 +986,11 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     }
                     valueF *= viewModel.CurrentEyeHeight;
                     valueF = valueF == 0f ? -1f : valueF;
-                    controller.StartScaling(viewModel.IsMultiplier, viewModel.FixedRate, valueF, viewModel.ScalingTime, viewModel.ScalingRate);  //Scaling a input value in percentage with smoothtime
+                    controller.StartScaling(false, viewModel.FixedRate, valueF, viewModel.ScalingTime, viewModel.ScalingRate);  //Scaling a input value in percentage with smoothtime
                 }
             }
         }
+        /// <summary>Button: scales the current height by the value with this number, 0.1 means 10% more.</summary>
         private void GetScalerDefaultValue_DiffPercentageSmooth(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index))
@@ -984,10 +1004,11 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     }
                     valueF = viewModel.CurrentEyeHeight * (1 + valueF);
                     valueF = valueF == 0f ? -1f : valueF;
-                    controller.StartScaling(viewModel.IsMultiplier, viewModel.FixedRate, valueF, viewModel.ScalingTime, viewModel.ScalingRate); //Scaling a input value in diff-percentage with smoothtime
+                    controller.StartScaling(false, viewModel.FixedRate, valueF, viewModel.ScalingTime, viewModel.ScalingRate); //Scaling a input value in diff-percentage with smoothtime
                 }
             }
         }
+        /// <summary>Button: turns SetValue on, which saves the current height.</summary>
         private void GetScalerDefaultValue_Save(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (isInitialized && data.ValueB.HasValue && data.ValueB.Value && GetScalerDefaultValueIndex(data, out int index))
@@ -996,6 +1017,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 //SetScalerDefaultValue(index, service);
             }
         }
+        /// <summary>Button: turns SetValue off, which deletes the saved height.</summary>
         private void GetScalerDefaultValue_Delete(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (isInitialized && data.ValueB.HasValue && data.ValueB.Value && GetScalerDefaultValueIndex(data, out int index))
@@ -1004,6 +1026,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 //DeleteScalerDefaultValue(index, service);
             }
         }
+        /// <summary>Saves the height that was sent. A negative value deletes the saved one.</summary>
         private void GetScalerDefaultValue_InputValue(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (GetScalerDefaultValueIndex(data, out int index) && data.ValueF.HasValue && data.ValueF.Value != 0)
@@ -1019,9 +1042,9 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 service?.SendOscMessage(new OSCData($"{controller.ScalerOSCPathPrefix}/DefaultValue{index}/InputValue", "f", 0f));
             }
         }
+        /// <summary>Saves a height in meters, or the current one without a value, and shows it in the menu.</summary>
         private void SetScalerDefaultValue(int index, Service_VRCOSCProtocols? service, float value = float.MaxValue)
         {
-            _templateHeight.Add(index, -1f);
             if (value == float.MaxValue)
             {
                 value = viewModel.CurrentEyeHeight;
@@ -1036,6 +1059,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
             service?.SendOscMessage(new OSCData($"{controller.ScalerOSCPathPrefix}/DefaultValue{index}/Value", "f", _templateHeight[index]));
         }
+        /// <summary>Deletes the saved height. The menu shows the one of the setting file again.</summary>
         private void DeleteScalerDefaultValue(int index, Service_VRCOSCProtocols? service)
         {
             _templateHeight.Remove(index);// delete Default Height value
@@ -1043,6 +1067,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         }
 
         #endregion
+        /// <summary>Stops the movement and releases all buttons.</summary>
         public override void ResetOSCControlValues(Service_VRCOSCProtocols? service)
         {
             _prevMoveHorizontalValue = 0f;
@@ -1059,6 +1084,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Jump", "F"));
             service?.SendOscMessage(OSCData.GetFalseOSCData("/input/Run", "F"));
         }
+        /// <summary>Muting twice within a second sets the gesture mode from the buttons that are held at that moment.</summary>
         private void DoubleClickMuteCanSetGesture(bool isInitialized, Service_VRCOSCProtocols? service, OSCData data)
         {
             if (data.ValueB.HasValue)
@@ -1113,6 +1139,10 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             }
         }
+        /// <summary>
+        /// The mode for the buttons that are held, or 0 when it is already active or no mode fits.
+        /// The modes with more buttons come first, because they contain the others.
+        /// </summary>
         private int GetGestureAutoMode()
         {
             if (viewModel.LeftHandTrigger && viewModel.LeftHandGrip && viewModel.RightHandTrigger && viewModel.RightHandGrip)

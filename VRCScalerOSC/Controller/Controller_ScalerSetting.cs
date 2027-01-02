@@ -4,14 +4,20 @@ using VRCScalerOSC.Model;
 
 namespace VRCScalerOSC.Controller
 {
+    /// <summary>
+    /// Reads and writes the setting file: one name=value in a line, and # starts a comment.
+    /// Numbers always use a period, whatever the system uses. Unknown names, invalid values and file errors are ignored.
+    /// </summary>
     public class Controller_ScalerSetting
     {
+        /// <summary>Returns the settings of the file, or the default settings without a file.</summary>
         public static ScalerSetting ImportCustomSetting(string filePath)
         {
             ScalerSetting customSetting = new();
             ImportCustomSetting(customSetting, filePath);
             return customSetting;
         }
+        /// <summary>Changes the settings to those of the file. What is missing in the file stays as it is.</summary>
         public static void ImportCustomSetting(ScalerSetting customSetting, string filePath)
         {
             try
@@ -147,6 +153,7 @@ namespace VRCScalerOSC.Controller
             { }
             return;
         }
+        /// <summary>Without clear, a short list replaces only the first values and the others keep their default.</summary>
         private static void LoadUserDataList(List<float> list, string listString, bool clear = true)
         {
             if (listString != "")
@@ -173,6 +180,7 @@ namespace VRCScalerOSC.Controller
                 }
             }
         }
+        /// <summary>Writes the settings to the file and replaces an existing one.</summary>
         public static void ExportCustomSetting(ScalerSetting customSetting, string filePath, string productVersion)
         {
             try
@@ -223,6 +231,7 @@ namespace VRCScalerOSC.Controller
             catch
             { }
         }
+        /// <summary>Joins the numbers with |, rounded to two decimals.</summary>
         private static string ListToString(List<float> list)
         {
             string returnText = "";

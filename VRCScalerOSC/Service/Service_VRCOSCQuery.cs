@@ -10,27 +10,47 @@ using VRCScalerOSC.Model;
 namespace VRCScalerOSC.Service
 {
 
+    /// <summary>
+    /// Announces this application through OSCQuery, so that VRChat sends to its port, and finds VRChat to read the current avatar data.
+    /// VRChat sends the positions of the head and the wrists only to an application that asks for them here.
+    /// </summary>
     public class Service_VRCOSCQuery : IDisposable
     {
         private OSCQueryService? _service;
         private Service_OSCDiscovery? _discovery;
         private readonly System.Threading.Timer _networkChangedTimer;
+        private readonly bool _receiveAvatarParameters;
+        private readonly bool _receiveTracking;
+        private readonly bool _receiveUserCamera;
+        private readonly bool _receiveUserCameraPose;
         private static readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(5) };
         public int? TcpPort { get { return _service?.TcpPort; } }
         public int? OscPort { get { return _service?.OscPort; } }
         public string? HostIP { get { return _service?.HostIP.ToString(); } }
         public string? OscIP { get { return _service?.OscIP.ToString(); } }
+        // Every VRChat that was found, by its service name.
         public Dictionary<string, OSCQueryServiceProfile> ProfileList = [];
+        // Services that could not be reached. They are tried again after a restart or a network change.
         public List<string> IgnoreProfileList = [];
         public string? CurrentAvatarId = "";
         public delegate void EventHandler(OSCQueryServiceProfile? profile, List<OSCData> data);
         public event EventHandler? VRCDatareceived;
 
-        public Service_VRCOSCQuery()
+        /// <summary>Chooses what VRChat should send. Nothing is announced before <see cref="ReStart"/>.</summary>
+        /// <param name="receiveAvatarParameters">/avatar/parameters with the values of the avatar menu, and the change of the avatar.</param>
+        /// <param name="receiveTracking">/tracking/vrsystem, the positions of the head and the wrists.</param>
+        /// <param name="receiveUserCamera">/usercamera without the pose.</param>
+        /// <param name="receiveUserCameraPose">/usercamera/Pose, the position and rotation of the camera.</param>
+        public Service_VRCOSCQuery(bool receiveAvatarParameters = true, bool receiveTracking = true, bool receiveUserCamera = true, bool receiveUserCameraPose = true)
         {
+            _receiveAvatarParameters = receiveAvatarParameters;
+            _receiveTracking = receiveTracking;
+            _receiveUserCamera = receiveUserCamera;
+            _receiveUserCameraPose = receiveUserCameraPose;
             _networkChangedTimer = new System.Threading.Timer(_ => RefreshNetwork(), null, Timeout.Infinite, Timeout.Infinite);
         }
 
+        /// <summary>Stops the service for good.</summary>
         public void Dispose()
         {
             Stop();
@@ -98,6 +118,7 @@ namespace VRCScalerOSC.Service
             return profiles.Any(profile => IsLocalAddress(profile.address) && IsPortOpen(profile.address, profile.port));
         }
 
+        /// <summary>Whether the address belongs to this device: only then can a socket be bound to it.</summary>
         public static bool IsLocalAddress(IPAddress address)
         {
             if (IPAddress.IsLoopback(address))
@@ -172,6 +193,7 @@ namespace VRCScalerOSC.Service
                 }
             }
         }
+        /// <summary>Says goodbye to the other applications and closes the service.</summary>
         public void Stop()
         {
             using InvariantCulture _ = new();
@@ -191,28 +213,44 @@ namespace VRCScalerOSC.Service
         private sealed class InvariantCulture : IDisposable
         {
             private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
+            /// <summary>Switches the current thread to the invariant culture.</summary>
             public InvariantCulture() => CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+            /// <summary>Restores the culture of the thread.</summary>
             public void Dispose() => CultureInfo.CurrentCulture = _culture;
         }
 
+        /// <summary>The addresses VRChat should send. The library keeps only the first type added for an address.</summary>
         private void AddEndPoint()
         {
-            _service?.AddEndpoint<string>("/avatar/change", Attributes.AccessValues.WriteOnly);
-            _service?.AddEndpoint<int>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint<bool>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint<float>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint<bool>("/avatar/eyeheightscalingallowed", Attributes.AccessValues.WriteOnly);
-            _service?.AddEndpoint("/tracking/vrsystem/head/pose", "ffffff", Attributes.AccessValues.WriteOnly);
-            _service?.AddEndpoint("/tracking/vrsystem/leftwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
-            _service?.AddEndpoint("/tracking/vrsystem/rightwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+            // VRChat sends all parameters as soon as any address below /avatar is announced, so these belong together.
+            if (_receiveAvatarParameters)
+            {
+                _service?.AddEndpoint<string>("/avatar/change", Attributes.AccessValues.WriteOnly);
+                _service?.AddEndpoint<int>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
+                _service?.AddEndpoint<bool>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
+                _service?.AddEndpoint<float>("/avatar/parameters/*", Attributes.AccessValues.ReadWrite);
+                _service?.AddEndpoint<bool>("/avatar/eyeheightscalingallowed", Attributes.AccessValues.WriteOnly);
+            }
+            if (_receiveTracking)
+            {
+                _service?.AddEndpoint("/tracking/vrsystem/head/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+                _service?.AddEndpoint("/tracking/vrsystem/leftwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+                _service?.AddEndpoint("/tracking/vrsystem/rightwrist/pose", "ffffff", Attributes.AccessValues.WriteOnly);
+            }
             _service?.AddEndpoint<bool>("/CtrlInput/LeftTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
             _service?.AddEndpoint<bool>("/CtrlInput/LeftGripClick", Attributes.AccessValues.ReadWrite, [false]);
             _service?.AddEndpoint<bool>("/CtrlInput/RightTriggerClick", Attributes.AccessValues.ReadWrite, [false]);
             _service?.AddEndpoint<bool>("/CtrlInput/RightGripClick", Attributes.AccessValues.ReadWrite, [false]);
-            _service?.AddEndpoint<int>("/usercamera/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint<bool>("/usercamera/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint<float>("/usercamera/*", Attributes.AccessValues.ReadWrite);
-            _service?.AddEndpoint("/usercamera/Pose", "ffffff", Attributes.AccessValues.WriteOnly);
+            if (_receiveUserCamera)
+            {
+                _service?.AddEndpoint<int>("/usercamera/*", Attributes.AccessValues.ReadWrite);
+                _service?.AddEndpoint<bool>("/usercamera/*", Attributes.AccessValues.ReadWrite);
+                _service?.AddEndpoint<float>("/usercamera/*", Attributes.AccessValues.ReadWrite);
+            }
+            if (_receiveUserCameraPose)
+            {
+                _service?.AddEndpoint("/usercamera/Pose", "ffffff", Attributes.AccessValues.WriteOnly);
+            }
         }
         static int GetAvailablePort()
         {
@@ -253,6 +291,7 @@ namespace VRCScalerOSC.Service
             return Extensions.GetAvailableUdpPort();
         }
 
+        /// <summary>Reads all current values of a VRChat over HTTP. Waits for the answer, so do not call it on the UI thread.</summary>
         public bool GetVRCInitOSCData(OSCQueryServiceProfile profile, out List<OSCData> returnOSCDataList)
         {
             returnOSCDataList = [];
@@ -285,6 +324,7 @@ namespace VRCScalerOSC.Service
                 return false;
             }
         }
+        /// <summary>Turns the JSON tree of OSCQuery into a list of messages. Nodes without a value are left out.</summary>
         public static List<OSCData> ParseOscTree(string jsonResponse)
         {
             var resultList = new List<OSCData>();

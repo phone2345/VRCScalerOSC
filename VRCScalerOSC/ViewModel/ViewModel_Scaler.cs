@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 
 namespace VRCScalerOSC.ViewModel
 {
+    /// <summary>The state shown by the windows. It changes on worker threads, and the notifications go to the thread given by <see cref="SetContext"/>.</summary>
     public class ViewModel_Scaler : INotifyPropertyChanged
     {
         public static Version AppVersion
@@ -97,6 +98,7 @@ namespace VRCScalerOSC.ViewModel
         private float _currentEyeHeight = 1f;
         public float CurrentEyeHeight { get => _currentEyeHeight; set => SetProperty(ref _currentEyeHeight, value); }
 
+        // The height entered by the user, in the unit of IsMultiplier. CurrentTargetEyeHeight is the one of the running scaling, in meters.
         private float _targetEyeHeight = 10f;
         public float TargetEyeHeight { get => _targetEyeHeight; set => SetProperty(ref _targetEyeHeight, value); }
 
@@ -126,11 +128,15 @@ namespace VRCScalerOSC.ViewModel
         public int _gestureMode = 0;
         /// <summary>
         /// <para>0: disable</para>
-        /// <para>1: Left Trigger & Right Trigger</para>
-        /// <para>2: Left Grip & Right Grip</para>
-        /// <para>3: Left Trigger & Right Grip</para>
-        /// <para>4: Left Grip & Right Trigger</para>
-        /// <para>5: Left Trigger+Grip & Right Trigger+Grip</para>
+        /// <para>1: Left Trigger, Right Trigger</para>
+        /// <para>2: Left Grip, Right Grip</para>
+        /// <para>3: Left Trigger, Right Grip</para>
+        /// <para>4: Left Grip, Right Trigger</para>
+        /// <para>5: Left Trigger+Grip, Right Trigger+Grip</para>
+        /// <para>6: Left Trigger+Grip, Right Trigger</para>
+        /// <para>7: Left Trigger+Grip, Right Grip</para>
+        /// <para>8: Left Trigger, Right Trigger+Grip</para>
+        /// <para>9: Left Grip, Right Trigger+Grip</para>
         /// </summary>
         public int GestureMode { get => _gestureMode; set => SetProperty(ref _gestureMode, value); }
 
@@ -169,6 +175,7 @@ namespace VRCScalerOSC.ViewModel
         public List<float> ScalingRateDefaultList { get; } = [1.1f, 1.2f, 1.3f, 1.5f, 2f, 5f, 10f, 20f, 50f, 100f, 200f, 500f, 1000f, 2000f, 5000f, 10000f];
 
         // --- defaultHeightValue ---
+        // Number 0 stands for the default height of the avatar. From number 1 on they are replaced by MenuScaleValueList of the setting file.
         public List<float> DefaultHeightValueList { get; } = [ 0f,
             0.01f, 0.05f, 0.1f, 0.5f, 1f,
             1.5f, 2f, 3f, 5f, 10f,

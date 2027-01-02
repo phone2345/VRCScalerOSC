@@ -2,8 +2,10 @@
 
 namespace VRCScalerOSC.Model
 {
+    /// <summary>One scaling from the current to the target height. Every step multiplies the height by IterativeRate.</summary>
     public class ScaleData
     {
+        /// <summary>Milliseconds for a step.</summary>
         public float SmoothScalingIterativeTimeInterval
         {
             get { return 1000f / SmoothScalingIterativeTimesPerSecond; }
@@ -14,6 +16,7 @@ namespace VRCScalerOSC.Model
         public float HeightMin { get; }
         public float HeightMax { get; }
         public float ScalingTime { get; }
+        /// <summary>The time since the start, kept from the first read on. Read in seconds, but set in milliseconds.</summary>
         public float RealScalingTime
         {
             get
@@ -56,10 +59,12 @@ namespace VRCScalerOSC.Model
             HeightMax = eyeheightMax;
             _stopwatch = Stopwatch.StartNew();
         }
+        /// <summary>Every read goes on by one step.</summary>
         public float NextEyeheight
         {
             get
             {
+                // Below 5 cm a step would be less than 1 mm, so go on by 1 mm.
                 if (_heightNow < 0.05f && MathF.Abs(_heightNow - _heightNow * _iterativeRate) < 0.001f)
                 {
                     if (_iterativeRate > 1)

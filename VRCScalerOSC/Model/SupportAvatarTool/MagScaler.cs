@@ -5,6 +5,10 @@ using VRCScalerOSC.ViewModel;
 
 namespace VRCScalerOSC.Model.SupportAvatarTool
 {
+    /// <summary>
+    /// Support for the avatar parameters of MagScaler. The menu sends the index of a multiple of the default height, or goes some entries up or down.
+    /// NextScale, LowerScale and RaiseScale belong to the newer version, Scaled, Smaller and Larger to the older one.
+    /// </summary>
     public class MagScaler(Controller_Scaler controller, ViewModel_Scaler viewModel) : SupportAvatarTool
     {
         private const int NewScale1xIndex = 73;
@@ -294,7 +298,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             { 50, 1f },
             { 51, 1.25f },
             { 52, 1.6f },
-            { 53, 2.5f },
+            { 53, 2f },
             { 54, 2.5f },
             { 55, 3f },
             { 56, 4f },
@@ -354,6 +358,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
 
         private float ScaleFactor = 1f;
 
+        /// <summary>Keeps the current height, the default height and the scale of the avatar.</summary>
         public override void InitOSCFunctions(OscEventCollection supportAbatarToolOSCFuns)
         {
             supportAbatarToolOSCFuns.AddEvent("/avatar/parameters/ScaleFactor", (isInitialized, service, data) =>
@@ -380,6 +385,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                 }
             });
         }
+        /// <summary>Finds the handler by a part of the name, because the parameters may have a prefix.</summary>
         public override Action<bool, Service_VRCOSCProtocols?, OSCData>? TryAddNewFunction(OSCData initialData)
         {
             if (initialData.Addr.StartsWith("/avatar/parameters/", StringComparison.Ordinal))
@@ -471,6 +477,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             return null;
         }
 
+        /// <summary>Scales to the entry of the table. 0 and the index of the default height (1x) do nothing.</summary>
         private void SetScale(int? oscValue, FrozenDictionary<int, float> mapping, int scale1xIndex)
         {
             if (oscValue == null || oscValue == 0 || oscValue == scale1xIndex)
@@ -483,6 +490,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             }
         }
 
+        /// <summary>Goes some entries up or down in the table, starting from the current scale.</summary>
         private void JumpScale(bool? oscValue, int jumps, IReadOnlyList<KeyValuePair<int, float>> sortedScaleList)
         {
             if (oscValue == null || oscValue == false)
@@ -551,6 +559,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
             StartScaling(nextEyeHeight);
         }
 
+        /// <summary>Scales to a height in meters, limited to 0.01 to 10000, with the time or the rate set in the window.</summary>
         private void StartScaling(float scale)
         {
             if (scale < 0.01f)
