@@ -143,9 +143,9 @@ Since gesture scaling relies on the GestureLeft and GestureRight parameters in t
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ❌\* | ✅ |
+| ThumbsUp | 7 | ✅\* | ✅ |
 
-Note: The Neutral and ThumbsUp gestures do not tell whether the trigger is pressed, so it counts as released (❌\*). With GripTriggerOSC, described below, the actual trigger state is used instead.
+Note: The Neutral and ThumbsUp gestures do not tell whether the trigger is pressed, so it counts as released for Neutral (❌\*) and as pressed for ThumbsUp (✅\*). With GripTriggerOSC, described below, the actual trigger state is used instead.
 
 **Actual button states with GripTriggerOSC**
 

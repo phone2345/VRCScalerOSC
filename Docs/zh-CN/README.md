@@ -142,9 +142,9 @@ A: 请于发布VRC Scaler OSC的网站或Discord频道寻求作者协助。
 | Victory | 4 | ❌ | ❌ |  
 | RockNRoll | 5 | ✅ | ❌ |  
 | HandGun | 6 | ❌ | ✅ |  
-| ThumbsUp | 7 | ❌\* | ✅ |
+| ThumbsUp | 7 | ✅\* | ✅ |
 
-注: Neutral与ThumbsUp无法从手势判断板机键是否按下，因此视为未按下(❌\*)。若搭配下述的GripTriggerOSC，则以实际的板机键状态为准。
+注: Neutral与ThumbsUp无法从手势判断板机键是否按下，因此Neutral视为未按下(❌\*)，ThumbsUp视为按下(✅\*)。若搭配下述的GripTriggerOSC，则以实际的板机键状态为准。
 
 **搭配GripTriggerOSC取得实际按键状态**
 

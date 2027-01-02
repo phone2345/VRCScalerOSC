@@ -45,7 +45,7 @@ VRChat 只会把控制器坐标发送给通过 OSCQuery 登记的程序。本程
 
 1. 在 VRChat 设置中开启“通过OSC共享头显和手柄信息”。
 2. 用菜单参数 `/Gesture/Mode`（1 ~ 9）或双击麦克风键选择手势。
-   - Android 版只能以 VRChat 手势判断按键，不支持 GripTriggerOSC。ThumbsUp 手势只视为按下抓握键，要同时按下扳机键与抓握键请用 Fist 手势。
+   - Android 版只能以 VRChat 手势判断按键，不支持 GripTriggerOSC。ThumbsUp 手势与 Fist 相同，视为同时按下扳机键与抓握键。
 
 收到坐标后，小窗口会显示“已收到控制器坐标”。
 

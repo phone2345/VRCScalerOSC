@@ -143,9 +143,9 @@ VR 모드:
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ❌\* | ✅ |
+| ThumbsUp | 7 | ✅\* | ✅ |
 
-참고: Neutral과 ThumbsUp은 제스처만으로 트리거가 눌렸는지 알 수 없으므로 누르지 않은 것으로 처리합니다(❌\*). 아래의 GripTriggerOSC를 사용하면 실제 트리거 상태를 따릅니다.
+참고: Neutral과 ThumbsUp은 제스처만으로 트리거가 눌렸는지 알 수 없으므로 Neutral은 누르지 않은 것(❌\*)으로, ThumbsUp은 누른 것(✅\*)으로 처리합니다. 아래의 GripTriggerOSC를 사용하면 실제 트리거 상태를 따릅니다.
 
 **GripTriggerOSC로 실제 버튼 상태 사용**
 

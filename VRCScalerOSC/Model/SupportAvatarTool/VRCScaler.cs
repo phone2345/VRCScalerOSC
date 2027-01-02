@@ -14,9 +14,10 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
         private bool _muteState;
         private bool _earmuffsState;
         private bool _waitMtueDoubleClick;
-        // The trigger as reported by GripTriggerOSC. The gestures Neutral and ThumbsUp do not tell whether it is pressed.
-        private bool _CtrlInputLeftHandTrigger = false;
-        private bool _CtrlInputRightHandTrigger = false;
+        // The trigger as reported by GripTriggerOSC, or null without it. The gestures Neutral and ThumbsUp do not tell whether it is pressed.
+        // Without it ThumbsUp counts like Fist: pressing the microphone button moves the thumb, which changes one to the other and back.
+        private bool? _CtrlInputLeftHandTrigger;
+        private bool? _CtrlInputRightHandTrigger;
         // The last values sent, so that only changes are sent.
         private float _prevMoveHorizontalValue;
         private float _prevMoveVerticalValue;
@@ -39,7 +40,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     switch (data.ValueI.Value)
                     {
                         case 0: //Neutral
-                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger;
+                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger ?? false;
                             viewModel.LeftHandGrip = false;
                             break;
                         case 1: //Fist
@@ -67,7 +68,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                             viewModel.LeftHandGrip = true;
                             break;
                         case 7: //ThumbsUp
-                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger;
+                            viewModel.LeftHandTrigger = _CtrlInputLeftHandTrigger ?? true;
                             viewModel.LeftHandGrip = true;
                             break;
                     }
@@ -80,7 +81,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                     switch (data.ValueI.Value)
                     {
                         case 0: //Neutral
-                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger;
+                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger ?? false;
                             viewModel.RightHandGrip = false;
                             break;
                         case 1: //Fist
@@ -108,7 +109,7 @@ namespace VRCScalerOSC.Model.SupportAvatarTool
                             viewModel.RightHandGrip = true;
                             break;
                         case 7: //ThumbsUp
-                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger;
+                            viewModel.RightHandTrigger = _CtrlInputRightHandTrigger ?? true;
                             viewModel.RightHandGrip = true;
                             break;
                     }

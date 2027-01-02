@@ -142,9 +142,9 @@ VR模式：
 | Victory | 4 | ❌ | ❌ |
 | RockNRoll | 5 | ✅ | ❌ |
 | HandGun | 6 | ❌ | ✅ |
-| ThumbsUp | 7 | ❌\* | ✅ |
+| ThumbsUp | 7 | ✅\* | ✅ |
 
-註: Neutral與ThumbsUp無法從手勢判斷板機鍵是否按下，因此視為未按下(❌\*)。若搭配下述的GripTriggerOSC，則以實際的板機鍵狀態為準。
+註: Neutral與ThumbsUp無法從手勢判斷板機鍵是否按下，因此Neutral視為未按下(❌\*)，ThumbsUp視為按下(✅\*)。若搭配下述的GripTriggerOSC，則以實際的板機鍵狀態為準。
 
 **搭配GripTriggerOSC取得實際按鍵狀態**
 
